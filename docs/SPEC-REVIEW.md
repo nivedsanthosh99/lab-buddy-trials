@@ -46,8 +46,8 @@ timing.
 | **Custody verbs (13 of them)** | v1: create, move, take (partial), used up, dispose, return, transfer owner. Lend / check-out / check-in later. |
 | **Freeze–thaw counter** | Only counts when people actually use check-out; hidden otherwise (same "no fake precision" rule). |
 | **Fuzzy search + synonyms** | v1: normalised matching (case, spaces, hyphens: "Tris-HCl" = "tris hcl") + per-item aliases + "did you mean" using a small Python library. Works on SQLite and Postgres with no search server. |
-| **Roles: 7 roles + per-node permissions** | v1: admin / member / viewer. The data model allows more later. |
-| **Multi-lab, multi-department** | v1: one lab per install, but `lab_id` on everything so multi-lab is a later upgrade, not a rewrite. |
+| **Roles: 7 roles + per-node permissions** | Adopted and extended: 8 built-in roles, custom roles, groups with subgroups, permissions per freezer/box/item type. See [PERMISSIONS.md](PERMISSIONS.md). |
+| **Multi-lab, multi-department** | Free: one lab per install. Multi-lab and Institute → Department → Lab hierarchies are **premium**. `lab_id` on everything from day one. |
 | **Audit log with DB role separation** | Not possible on SQLite. v1: append-only audit table enforced in app code + soft deletes + reason on edits. v2: hash chain + `verify` command (works on both databases). |
 | **Magic-link login** | Needs an email server (an extra moving part). v1: password login; magic link turns on only if email settings are given. |
 | **`docker compose up`** | Replace with our single container (`docker run`, SQLite in `/data`). Compose only for the optional Postgres/Caddy setups. |
@@ -77,8 +77,8 @@ timing.
 
 ## 4. Watch-outs
 
-- **Box-lid QR with login-free read-only view:** make it opt-in per box, using an
-  unguessable link that can be revoked. Freezer contents can be sensitive (patient samples).
+- **Box-lid QR codes:** private by default (only people with access can open them).
+  A login-free public link is opt-in per box, unguessable, and revocable. See [PERMISSIONS.md](PERMISSIONS.md).
 - **Sheet widget:** agree with "stop investing in it". Make scan flows and
   paste-a-column the main path.
 - **Space Grotesk in dense grids:** test legibility at small sizes in the 9×9
@@ -127,7 +127,7 @@ Railway and PikaPods host unmodified open-source apps, so AGPL doesn't block the
 7. **Labels:** templates + designer, PDF output, sheet start-position picker.
 8. **Import/export:** wizard with preview and undo; full CSV export; backup button.
 9. **Bench mode:** scan, take, put, find (online).
-10. **Admin:** 3 roles, audit log, dashboard (expiring, low stock, pending scans, nearly-full units).
+10. **Admin:** groups + subgroups, built-in and custom roles, per-node permissions, private QR codes ([PERMISSIONS.md](PERMISSIONS.md)), audit log, dashboard (expiring, low stock, pending scans, nearly-full units).
 11. **Ops:** single container, SQLite/Postgres, migrations with auto-backup, `/health`.
 
 **v1.1:** offboarding, comments, dead-stock report, pull lists, rack-scanner CSV, ⌘K.

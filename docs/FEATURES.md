@@ -87,7 +87,7 @@ every derivation by hand. Instead:
 - Full backup and restore for admins.
 
 ### Users
-- Labs (teams), with 3 roles: admin, member, viewer.
+- Groups and subgroups, built-in and custom roles, permissions per freezer/box/item type, private QR codes. See [PERMISSIONS.md](PERMISSIONS.md).
 - Automatic history on every item: created, moved, edited, used up (who + when).
 
 ---

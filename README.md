@@ -7,3 +7,4 @@ visual editor, inventory, and label design and printing.
 - [Tech stack](docs/STACK.md)
 - [Distribution & marketplaces](docs/DISTRIBUTION.md)
 - [Review of the design blueprint & UX spec](docs/SPEC-REVIEW.md)
+- [Users, groups & permissions](docs/PERMISSIONS.md)
