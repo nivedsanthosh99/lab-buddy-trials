@@ -139,10 +139,12 @@ That works for:
 
 ## Open-source essentials
 
-- **Easy to install:** one `docker compose up` for the whole app. Clear docs
-  for a single lab server or a small cloud machine.
+- **Easy to install:** one container and one data folder. One `docker run`
+  command, or one-click deploy on Railway/Render/Fly.io (see [STACK.md](STACK.md)).
+- **Setup in the browser:** first run asks for lab name and admin account, with no config files.
 - **Safe upgrades:** database migrations tested on every release; a backup is
-  made before upgrading.
+  made automatically before upgrading.
+- **Backup button:** admins can download the whole lab's data as one file.
 - **Stable data model:** few, well-chosen tables so contributors and other
   tools can rely on them.
 - **REST API** with docs, so labs can script their own imports or integrations.
