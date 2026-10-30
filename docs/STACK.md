@@ -2,47 +2,44 @@
 
 ## Recommendation
 
-Keep **React + Tailwind** on the front end and **Django** on the back end. It is
-a good fit: Django gives you an admin panel, auth, permissions, and migrations
-out of the box, and that saves a lot of time for a data-heavy app like this.
+**React + Tailwind on the front end, Django on the back end.** Django comes with
+login, permissions, an admin panel, and migrations, which an open-source app
+needs to be reliable and easy for contributors to understand.
+
+Because this will be self-hosted by labs with little IT help, the stack is
+kept small: fewer moving parts means fewer support issues.
 
 ## Back end
 
-- **Django + Django REST Framework** (or **Django Ninja** for a lighter, typed API).
-- **PostgreSQL** — use JSONB for custom fields per sample type, and full-text search.
-- **django-simple-history** or **django-auditlog** for the audit trail.
-- **Celery + Redis** for alerts, expiry checks, and bulk imports.
-- **django-allauth** for login and later SSO.
+- **Django + Django REST Framework** (with auto-generated API docs via drf-spectacular).
+- **PostgreSQL** as the main database. JSONB for optional custom fields;
+  built-in full-text search (no separate search server).
+- **django-simple-history** for item history.
+- **Background jobs:** skip Celery + Redis in v1. Use a simple scheduled
+  management command (or django-q2) for daily low-stock/expiry checks.
+- **PDF labels:** generated on the server (ReportLab), so output looks the same
+  on every browser and printer.
 
 ## Front end
 
-- **React + TypeScript + Vite + Tailwind**.
+- **React + TypeScript + Vite + Tailwind.**
 - **TanStack Query** for API data, **React Router** for pages.
-- **shadcn/ui** components (fits Tailwind well).
-- **dnd-kit** for drag-and-drop in the box and freezer editors.
-- **Konva** (react-konva) for the label designer canvas.
-- **bwip-js** for barcodes; **html5-qrcode** or **ZXing** for phone camera scanning.
+- **shadcn/ui** for accessible components.
+- **dnd-kit** for drag-and-drop in the box view.
+- **ZXing** (or html5-qrcode) for phone camera scanning.
+- The built front end is served by Django, so one container runs the whole app.
 
-## Printing
+## Deployment
 
-- PDF sheets: generate on the server (WeasyPrint/ReportLab) or the browser.
-- Zebra: send ZPL. Brady/DYMO: use their SDKs.
-- Browsers can't reach USB printers directly, so plan a small local print
-  agent later (Python or Go) that the web app talks to.
+- `docker compose up` with two services: app + Postgres.
+- Environment variables for settings; a sample `.env` file in the repo.
+- Built-in backup command (database dump + uploaded files).
 
-## Alternatives worth knowing
+## Alternatives considered
 
-- **Full TypeScript (Next.js + Prisma/Drizzle)**: one language end to end, but
-  you rebuild auth, admin, and permissions yourself.
-- **Supabase**: fast start with auth and Postgres, but complex lab logic and
-  printing get awkward.
-- **FastAPI**: faster API, but no built-in admin or ORM migrations story as
-  complete as Django's.
+- **Full TypeScript (Next.js + Prisma):** one language, but you'd build auth,
+  admin, and permissions yourself.
+- **Supabase:** quick start, but harder to self-host as one simple package.
+- **FastAPI:** fast and modern, but less built in than Django for this kind of app.
 
-Verdict: stick with Django + React. Add TypeScript on the front end and
-PostgreSQL from day one.
-
-## Hosting
-
-- Start with Docker Compose (Django, Postgres, Redis, front end).
-- Many labs want on-premise installs for data rules, so keep it self-hostable.
+Verdict: Django + React (TypeScript) + PostgreSQL, packaged with Docker Compose.

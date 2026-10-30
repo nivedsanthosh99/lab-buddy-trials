@@ -1,110 +1,156 @@
 # Lab Buddy — Feature Plan
 
-Lab Buddy is a lab management app, built first for bio labs, but designed so
-chemistry, materials, clinical, and teaching labs can use it too.
-
-Priority key: **P0** = MVP, **P1** = next, **P2** = later.
-
----
-
-## 1. Storage & freezer management (core)
-
-- **P0** Storage hierarchy: Building → Room → Freezer/Fridge/LN2 dewar/Shelf → Rack → Box → Position.
-- **P0** Visual box editor: grid view (9x9, 10x10, 8x12 plates, custom sizes), color by sample type or owner, drag-and-drop to move samples.
-- **P0** Visual freezer editor: draw shelves and racks so the screen matches the real freezer.
-- **P0** Search "where is it?" by name, ID, owner, tag, or barcode, with a highlighted path to the slot.
-- **P1** Bulk actions: move a whole box, add a 96-well plate from CSV, aliquot one sample into N tubes.
-- **P1** Freeze/thaw counter per sample, with warnings past a limit.
-- **P1** Lineage: parent → aliquot → derived sample (e.g. tissue → RNA → cDNA).
-- **P1** Empty-slot finder: "find me 20 free spots in a -80".
-- **P2** Freezer failure plan: one click to list everything in a freezer and suggest where to move it.
-- **P2** Temperature monitoring: connect to sensors (or manual logs), alerts by email/Slack/SMS.
-
-## 2. Inventory (reagents, consumables, equipment parts)
-
-- **P0** Item catalog: name, vendor, catalog #, lot #, CAS #, location, quantity, unit, expiry.
-- **P0** Low-stock and expiry alerts.
-- **P1** Order requests: request → approve → ordered → received, with cost tracking per grant.
-- **P1** Barcode scan to check in/out or "use up" an item (phone camera works).
-- **P1** Vendor quick-add: paste a product URL or catalog # to fill fields.
-- **P2** Budget dashboard by grant, project, or person.
-
-## 3. Labels & printing
-
-- **P0** Label designer: drag text, barcodes (Code128, DataMatrix, QR), dates, and fields onto a template.
-- **P0** Presets for common cryo labels and tube tops.
-- **P1** Direct printing to Brady, Zebra (ZPL), and DYMO printers; PDF sheets for normal printers.
-- **P1** Batch print from a box or a search result.
-- **P2** Small local "print agent" app so the web app can reach USB printers.
-
-## 4. Samples & biology-specific records
-
-- **P1** Sample types with custom fields: plasmids, strains, cell lines, antibodies, primers, oligos, tissues, patient samples.
-- **P1** Plasmid/primer records with sequence upload (GenBank/FASTA) and a simple map viewer.
-- **P1** Cell line passage tracking and mycoplasma test dates.
-- **P2** Biosafety level and hazard tags per sample and per location.
-
-## 5. Equipment & shared resources
-
-- **P1** Equipment booking calendar (microscopes, PCR machines, hoods, centrifuges).
-- **P1** Maintenance and calibration schedules with reminders.
-- **P2** QR sticker on each machine linking to manual, SOP, and booking page.
-
-## 6. Protocols & notes
-
-- **P1** Protocol library with versions.
-- **P2** Light lab notebook: link entries to the samples and reagents used.
-
-## 7. Safety & compliance
-
-- **P1** Chemical inventory with hazard classes and SDS links.
-- **P1** Full audit log: who moved, used, or deleted what and when.
-- **P2** Training records: who is trained on which equipment.
-- **P2** Waste tracking and disposal logs.
-- **P2** Reports for safety inspections.
-
-## 8. People & permissions
-
-- **P0** Users, labs (teams), and roles: admin, member, viewer.
-- **P1** Sample ownership and handover when someone leaves the lab.
-- **P1** Sharing across labs (core facilities, collaborators).
-- **P2** SSO (Google, Microsoft, university login).
-
-## 9. Quality of life
-
-- **P0** Mobile-friendly UI for use at the freezer.
-- **P1** CSV/Excel import and export (labs come from spreadsheets).
-- **P1** Activity feed and notifications.
-- **P2** Offline mode for basements with bad signal.
-- **P2** AI helper: "where are my HEK293 stocks?", spreadsheet cleanup on import, label text suggestions.
-- **P2** Public API and webhooks.
+Lab Buddy is an open-source lab management app, built first for bio labs.
+The goal is a small set of features that are solid and fast to use, not a long
+list that nobody keeps up to date.
 
 ---
 
-## Ideas for non-bio users
+## Guiding principles
 
-| Who | What they would use |
+1. **People only enter what they would write on the tube.** If it isn't on
+   the label or in their head at the bench, don't ask for it.
+2. **One required field: the name.** Everything else is optional or has a default.
+3. **Most data comes in bulk, not by hand:** paste from Excel, import a CSV,
+   or fill a whole box at once.
+4. **The app should do the bookkeeping.** Log who moved what, when it was
+   created, and where it is, without asking.
+5. **Every action takes 3 taps or fewer at the freezer**, on a phone with gloves on.
+6. **No lock-in.** Everything can be exported to CSV at any time.
+7. **If a feature needs constant upkeep to stay accurate, leave it out**
+   (or make it a by-product of something people do anyway).
+
+---
+
+## What a user actually enters
+
+| Field | Required? | How it gets filled |
+| --- | --- | --- |
+| Name / label text | Yes | Typed, pasted, or imported |
+| Location (box + slot) | Yes, implied | Clicking a slot in the box view sets it |
+| Type (plasmid, cell line, reagent…) | No | Defaults to the box's usual type |
+| Owner | No | The logged-in user |
+| Date | No | Today |
+| Concentration / volume | No | Optional free text, e.g. "50 ng/µL" |
+| Notes | No | Free text |
+| Custom fields | No | Set per type by the lab admin, all optional |
+
+Things like lot numbers, passage numbers, and expiry dates are optional
+custom fields, not built-in requirements.
+
+---
+
+## On sample family trees
+
+A full parent → child tree is hard to keep accurate, because nobody records
+every derivation by hand. Instead:
+
+- **Aliquot button:** "Split this into N tubes" creates the copies and links
+  them to the original automatically. No extra typing.
+- **Optional "made from" field:** a plain link to another sample. If people
+  skip it, nothing breaks.
+- **No tree diagram in v1.** Showing "made from" and "aliquots" on the sample
+  page is enough.
+
+---
+
+## v1: core (must be solid)
+
+### Storage
+- Locations: Freezer/Fridge/Dewar/Shelf → (optional Rack) → Box → Slot.
+  Racks are optional because many labs don't track them.
+- **Box view:** grid of slots (9x9, 10x10, 8x12, custom). Click an empty slot
+  to add, click a filled slot to view. Drag to move.
+- **Fill a box fast:** paste a column from Excel and it fills slots in order.
+- **Search:** one box that searches names, notes, and custom fields, and shows
+  the freezer → box → slot path.
+- **Move / take out / mark as used up**, with the history saved automatically.
+
+### Inventory (reagents & consumables)
+- Same item model as samples, with an optional quantity and a "low stock at" number.
+- Low-stock list on the dashboard. (Expiry alerts only if the item has an expiry date.)
+- "Used one" / "Used up" buttons. No forced stock counting.
+
+### Labels
+- 3–5 built-in templates for common cryo tube and box labels.
+- Fields: name, date, owner, short ID, QR code.
+- Print to **PDF** (works with any printer and label sheet).
+- Print one label, a whole box, or a selection.
+
+### Barcodes / QR
+- Every item gets a short ID and QR code automatically.
+- Scan with a phone camera to open the item. No scanner hardware needed.
+
+### Import / export
+- CSV/Excel import with a column-matching step and a preview before saving.
+- Export anything (a box, a freezer, search results, or everything) to CSV.
+- Full backup and restore for admins.
+
+### Users
+- Labs (teams), with 3 roles: admin, member, viewer.
+- Automatic history on every item: created, moved, edited, used up (who + when).
+
+---
+
+## v2: useful additions
+
+- Direct printing to Zebra (ZPL) and Brady/DYMO label printers.
+- Custom label template editor.
+- Equipment booking calendar.
+- Order requests (request → ordered → received).
+- Simple "empty slots" finder across freezers.
+- Handover: reassign all of a person's items when they leave.
+- Freezer failure helper: list a freezer's contents and suggest free space elsewhere.
+- Sequence file attachments (GenBank/FASTA) for plasmids and primers.
+- SSO (Google, Microsoft, university login).
+
+## Later / community-driven
+
+- Temperature sensor integrations.
+- Chemical hazard tags and SDS links.
+- Offline mode.
+- AI helpers (natural-language search, cleaning messy spreadsheets on import).
+- Plugins for field-specific needs.
+
+## Left out on purpose
+
+- Full electronic lab notebook (other good open-source tools already exist).
+- Forced freeze/thaw counting (nobody logs every thaw).
+- Detailed lineage trees (see above).
+- Budget and grant accounting.
+
+---
+
+## Who else can use it
+
+The core is generic: **location → container → item with optional custom fields.**
+That works for:
+
+| Who | Main use |
 | --- | --- |
-| Chemistry labs | Chemical inventory, hazard tags, SDS links, cabinet storage maps |
-| Clinical / biobanks | Consent and patient-ID fields, chain of custody, strict audit logs |
-| Materials / physics labs | Sample tracking, equipment booking, part inventory |
-| Teaching labs | Kit inventory, student checkouts, prep lists per class |
-| Core facilities | Booking, billing per user/lab, service requests |
-| Food / QC labs | Lot tracking, expiry, retention samples |
-| Makerspaces / hardware | Parts bins, tool checkout, labels |
-| Small warehouses / restaurants | Shelf maps, stock levels, expiry, labels |
-
-Keep the core generic ("location → container → item with custom fields") so
-these groups can use it without bio-specific code.
+| Chemistry labs | Chemical inventory on shelves and in cabinets |
+| Clinical / biobanks | Sample locations and history |
+| Teaching labs | Kit inventory and checkouts |
+| Core facilities | Shared storage and, later, booking |
+| Makerspaces / hardware labs | Parts bins and labels |
+| Small stores / kitchens | Shelf maps, stock levels, labels |
 
 ---
 
-## Suggested MVP (first release)
+## Open-source essentials
 
-1. Login, labs, roles
-2. Storage hierarchy + visual box grid
-3. Samples and inventory items with custom fields
-4. Search and "where is it?"
-5. Label designer + PDF printing
-6. CSV import/export
-7. Audit log
+- **Easy to install:** one `docker compose up` for the whole app. Clear docs
+  for a single lab server or a small cloud machine.
+- **Safe upgrades:** database migrations tested on every release; a backup is
+  made before upgrading.
+- **Stable data model:** few, well-chosen tables so contributors and other
+  tools can rely on them.
+- **REST API** with docs, so labs can script their own imports or integrations.
+- **Tests** for the core flows (add, move, search, import, print) and CI on
+  every pull request.
+- **Demo data** loaded with one command, so people can try it in a minute.
+- **Docs:** user guide with screenshots, admin/install guide, contributor guide.
+- **Translations** ready from the start (Django and React both support this).
+- **Accessible UI:** keyboard use, good contrast, large touch targets.
+- **License:** AGPL-3.0 if you want hosted copies to stay open, or MIT/Apache-2.0
+  if you want the widest use (including by companies).
