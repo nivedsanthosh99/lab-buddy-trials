@@ -5,3 +5,4 @@ visual editor, inventory, and label design and printing.
 
 - [Feature plan](docs/FEATURES.md)
 - [Tech stack](docs/STACK.md)
+- [Distribution & marketplaces](docs/DISTRIBUTION.md)

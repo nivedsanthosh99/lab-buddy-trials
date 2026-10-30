@@ -61,6 +61,11 @@ docker run -d -p 8000:8000 -v labbuddy-data:/data --name labbuddy ghcr.io/<org>/
 - **Render** blueprint (`render.yaml`) with a persistent disk.
 - **Fly.io** (`fly.toml`) with a volume.
 
+**2b. Marketplaces (some pay the creator)**
+- Railway template, PikaPods, Elestio (revenue share to the author).
+- DigitalOcean and Vultr 1-Click VM images (adds Caddy for HTTPS).
+- Details and payouts: see [DISTRIBUTION.md](DISTRIBUTION.md).
+
 **3. Self-hosting app stores** (where a lot of small labs and hobbyists install apps)
 - Coolify, CapRover, Unraid, TrueNAS, Umbrel, YunoHost.
 - DigitalOcean Marketplace 1-Click later, once there are users.
