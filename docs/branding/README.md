@@ -4,6 +4,8 @@ Twenty brand directions for LabFetch, the open-source lab inventory and freezer-
 
 Open **[gallery.html](gallery.html)** to see all 20 side by side with their fonts and colours.
 
+Follow-up: **[lab-grid/](lab-grid/README.md)** has 20 marks that combine the Good Boy labrador (#1) with the Found Slot grid (#5) ([gallery](lab-grid/gallery.html)).
+
 ---
 
 ## 1. Research: how the directions were built
