@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabFetch Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+/*
+ * LabFetch design system — Nitrile Comfort
+ * Tokens for every theme. Import once, then use var(--lf-*).
+ *   Light (default) · Dark (follows the device, or data-theme="dark")
+ *   High contrast: add data-contrast="high" to <html> (works with light and dark)
+ * Generated from design-system/tokens/tokens.json. Every colour pair is checked against WCAG 2.2 (see README).
+ */
+:root {
+  --lf-font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lf-font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --lf-text-caption: 0.750rem;
+  --lf-leading-caption: 1.45;
+  --lf-weight-caption: 400;
+  --lf-text-small: 0.875rem;
+  --lf-leading-small: 1.5;
+  --lf-weight-small: 400;
+  --lf-text-body: 1.000rem;
+  --lf-leading-body: 1.55;
+  --lf-weight-body: 400;
+  --lf-text-lead: 1.125rem;
+  --lf-leading-lead: 1.55;
+  --lf-weight-lead: 400;
+  --lf-text-h3: 1.250rem;
+  --lf-leading-h3: 1.35;
+  --lf-weight-h3: 700;
+  --lf-text-h2: 1.500rem;
+  --lf-leading-h2: 1.3;
+  --lf-weight-h2: 700;
+  --lf-text-h1: 1.875rem;
+  --lf-leading-h1: 1.2;
+  --lf-weight-h1: 700;
+  --lf-text-display: 2.250rem;
+  --lf-leading-display: 1.15;
+  --lf-weight-display: 700;
+  --lf-space-1: 0.250rem;
+  --lf-space-2: 0.500rem;
+  --lf-space-3: 0.750rem;
+  --lf-space-4: 1.000rem;
+  --lf-space-5: 1.250rem;
+  --lf-space-6: 1.500rem;
+  --lf-space-8: 2.000rem;
+  --lf-space-10: 2.500rem;
+  --lf-space-12: 3.000rem;
+  --lf-space-16: 4.000rem;
+  --lf-radius-sm: 6px;
+  --lf-radius-md: 12px;
+  --lf-radius-lg: 16px;
+  --lf-radius-full: 9999px;
+  --lf-size-target: 48px;
+  --lf-size-target-compact: 40px;
+  --lf-size-target-large: 56px;
+  --lf-size-input-height: 48px;
+  --lf-size-icon: 20px;
+  --lf-duration-fast: 120ms;
+  --lf-duration-base: 200ms;
+  --lf-duration-slow: 320ms;
+  --lf-ease: cubic-bezier(0.2, 0, 0, 1);
+  --lf-box: #1B1530;
+  --lf-box-slot: #4A426A;
+  --lf-box-empty: #302A4A;
+  --lf-found: #B79CFF;
+  --lf-brand-coat: #E8B84A;
+  --lf-brand-ear: #B9852A;
+  --lf-brand-nose: #2B2118;
+  --lf-bg: #F4F0E7;
+  --lf-surface: #FBF7F0;
+  --lf-surface-raised: #FEFCF8;
+  --lf-subtle: #EDE9E1;
+  --lf-text: #2D2D35;
+  --lf-muted: #63646B;
+  --lf-divider: #E0DCD4;
+  --lf-outline: #928E88;
+  --lf-primary: #7263B8;
+  --lf-on-primary: #FFFFFF;
+  --lf-success: #0B7F66;
+  --lf-success-bg: #D5F1E7;
+  --lf-success-text: #096954;
+  --lf-warning: #C47E0F;
+  --lf-warning-bg: #FAE6CF;
+  --lf-warning-text: #815106;
+  --lf-danger: #B71824;
+  --lf-danger-bg: #FEE2DF;
+  --lf-danger-text: #A53231;
+  --lf-info: #216DB2;
+  --lf-info-bg: #DBECFD;
+  --lf-info-text: #285F95;
+  --lf-shadow-sm: 0 1px 2px rgb(45 45 53 / 0.06);
+  --lf-shadow-md: 0 4px 12px rgb(45 45 53 / 0.08);
+  --lf-shadow-lg: 0 12px 32px rgb(45 45 53 / 0.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lf-bg: #17171C;
+    --lf-surface: #202026;
+    --lf-surface-raised: #292930;
+    --lf-subtle: #2B2B31;
+    --lf-text: #DEDAD3;
+    --lf-muted: #999791;
+    --lf-divider: #35353B;
+    --lf-outline: #6A6B71;
+    --lf-primary: #9F95DA;
+    --lf-on-primary: #17171C;
+    --lf-success: #5FB49A;
+    --lf-success-bg: #1A372E;
+    --lf-success-text: #77B6A1;
+    --lf-warning: #EEB775;
+    --lf-warning-bg: #3F2C15;
+    --lf-warning-text: #CAA06E;
+    --lf-danger: #CA635D;
+    --lf-danger-bg: #492421;
+    --lf-danger-text: #E48F88;
+    --lf-info: #71A2D4;
+    --lf-info-bg: #213243;
+    --lf-info-text: #85ACD3;
+    --lf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --lf-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+    --lf-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --lf-bg: #17171C;
+  --lf-surface: #202026;
+  --lf-surface-raised: #292930;
+  --lf-subtle: #2B2B31;
+  --lf-text: #DEDAD3;
+  --lf-muted: #999791;
+  --lf-divider: #35353B;
+  --lf-outline: #6A6B71;
+  --lf-primary: #9F95DA;
+  --lf-on-primary: #17171C;
+  --lf-success: #5FB49A;
+  --lf-success-bg: #1A372E;
+  --lf-success-text: #77B6A1;
+  --lf-warning: #EEB775;
+  --lf-warning-bg: #3F2C15;
+  --lf-warning-text: #CAA06E;
+  --lf-danger: #CA635D;
+  --lf-danger-bg: #492421;
+  --lf-danger-text: #E48F88;
+  --lf-info: #71A2D4;
+  --lf-info-bg: #213243;
+  --lf-info-text: #85ACD3;
+  --lf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --lf-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --lf-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+:root[data-contrast="high"] {
+  --lf-bg: #F7F7F7;
+  --lf-surface: #FEFEFE;
+  --lf-surface-raised: #FEFEFE;
+  --lf-subtle: #E4E4E4;
+  --lf-text: #121212;
+  --lf-muted: #575757;
+  --lf-divider: #DEDEDE;
+  --lf-outline: #929292;
+  --lf-primary: #0557AA;
+  --lf-on-primary: #FFFFFF;
+  --lf-success: #14836A;
+  --lf-success-bg: #D7F9ED;
+  --lf-success-text: #0E5B49;
+  --lf-warning: #C98218;
+  --lf-warning-bg: #FFEDD9;
+  --lf-warning-text: #6F470A;
+  --lf-danger: #BB1F28;
+  --lf-danger-bg: #FEEBE9;
+  --lf-danger-text: #9E131D;
+  --lf-info: #2671B6;
+  --lf-info-bg: #E6F2FF;
+  --lf-info-text: #0A528D;
+  --lf-text-body: 1.125rem;
+  --lf-size-target: 56px;
+  --lf-size-input-height: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-contrast="high"]:not([data-theme="light"]) {
+    --lf-bg: #0E1011;
+    --lf-surface: #171A1C;
+    --lf-surface-raised: #252728;
+    --lf-subtle: #292929;
+    --lf-text: #EBEBEB;
+    --lf-muted: #A6A6A6;
+    --lf-divider: #2E2E2E;
+    --lf-outline: #676767;
+    --lf-primary: #72AEFA;
+    --lf-on-primary: #0E1011;
+    --lf-success: #35B191;
+    --lf-success-bg: #0E3329;
+    --lf-success-text: #75CAB0;
+    --lf-warning: #FEB65B;
+    --lf-warning-bg: #3C260A;
+    --lf-warning-text: #E4AD6B;
+    --lf-danger: #D64E4B;
+    --lf-danger-bg: #471C1A;
+    --lf-danger-text: #FF9A92;
+    --lf-info: #5B9CDC;
+    --lf-info-bg: #192D41;
+    --lf-info-text: #8BBDF0;
+  }
+}
+:root[data-contrast="high"][data-theme="dark"] {
+  --lf-bg: #0E1011;
+  --lf-surface: #171A1C;
+  --lf-surface-raised: #252728;
+  --lf-subtle: #292929;
+  --lf-text: #EBEBEB;
+  --lf-muted: #A6A6A6;
+  --lf-divider: #2E2E2E;
+  --lf-outline: #676767;
+  --lf-primary: #72AEFA;
+  --lf-on-primary: #0E1011;
+  --lf-success: #35B191;
+  --lf-success-bg: #0E3329;
+  --lf-success-text: #75CAB0;
+  --lf-warning: #FEB65B;
+  --lf-warning-bg: #3C260A;
+  --lf-warning-text: #E4AD6B;
+  --lf-danger: #D64E4B;
+  --lf-danger-bg: #471C1A;
+  --lf-danger-text: #FF9A92;
+  --lf-info: #5B9CDC;
+  --lf-info-bg: #192D41;
+  --lf-info-text: #8BBDF0;
+}
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="normal"]) {
+    --lf-bg: #F7F7F7;
+    --lf-surface: #FEFEFE;
+    --lf-surface-raised: #FEFEFE;
+    --lf-subtle: #E4E4E4;
+    --lf-text: #121212;
+    --lf-muted: #575757;
+    --lf-divider: #DEDEDE;
+    --lf-outline: #929292;
+    --lf-primary: #0557AA;
+    --lf-on-primary: #FFFFFF;
+    --lf-success: #14836A;
+    --lf-success-bg: #D7F9ED;
+    --lf-success-text: #0E5B49;
+    --lf-warning: #C98218;
+    --lf-warning-bg: #FFEDD9;
+    --lf-warning-text: #6F470A;
+    --lf-danger: #BB1F28;
+    --lf-danger-bg: #FEEBE9;
+    --lf-danger-text: #9E131D;
+    --lf-info: #2671B6;
+    --lf-info-bg: #E6F2FF;
+    --lf-info-text: #0A528D;
+  }
+}
+
+/* Base rules every screen gets */
+html { font-family: var(--lf-font-sans); font-size: 100%; }
+body { background: var(--lf-bg); color: var(--lf-text); font-size: var(--lf-text-body); line-height: var(--lf-leading-body); }
+code, kbd, .lf-mono { font-family: var(--lf-font-mono); font-variant-numeric: slashed-zero; }
+table, .lf-numeric { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---- specimen layout (uses only the tokens above). Layout: sticky theme bar, then token sections and a component sheet. ---- */
+* { box-sizing: border-box; }
+body { margin: 0; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--lf-surface-raised); border-bottom: 1px solid var(--lf-divider); box-shadow: var(--lf-shadow-sm); }
+.bar-in { max-width: 1180px; margin: 0 auto; padding: var(--lf-space-3) var(--lf-space-4); display: flex; flex-wrap: wrap; gap: var(--lf-space-3) var(--lf-space-6); align-items: center; }
+.brand { display: flex; align-items: center; gap: var(--lf-space-3); font-weight: 700; font-size: var(--lf-text-h3); flex: 1; min-width: 220px; }
+.brand svg { width: 36px; height: 36px; }
+.seg { display: inline-flex; border: 1.5px solid var(--lf-outline); border-radius: var(--lf-radius-full); overflow: hidden; }
+.seg button { font: inherit; font-size: var(--lf-text-small); font-weight: 700; color: var(--lf-text); background: var(--lf-surface); border: 0; padding: 0 var(--lf-space-4); min-height: 40px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--lf-primary); color: var(--lf-on-primary); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: var(--lf-space-10) var(--lf-space-4) var(--lf-space-16); display: grid; gap: var(--lf-space-10); }
+h1 { font-size: var(--lf-text-h1); line-height: var(--lf-leading-h1); margin: 0; text-wrap: balance; }
+h2 { font-size: var(--lf-text-h2); line-height: var(--lf-leading-h2); margin: 0 0 var(--lf-space-4); }
+h3 { font-size: var(--lf-text-h3); line-height: var(--lf-leading-h3); margin: 0 0 var(--lf-space-3); }
+.lede { color: var(--lf-muted); font-size: var(--lf-text-lead); max-width: 70ch; margin: var(--lf-space-3) 0 0; }
+.card { background: var(--lf-surface); border: 1px solid var(--lf-divider); border-radius: var(--lf-radius-lg); padding: var(--lf-space-6); box-shadow: var(--lf-shadow-sm); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--lf-space-6); }
+.logos { display: flex; flex-wrap: wrap; gap: var(--lf-space-6); align-items: end; }
+.logos figure { margin: 0; display: grid; gap: var(--lf-space-2); justify-items: center; font-size: var(--lf-text-caption); color: var(--lf-muted); }
+.logos .tile { padding: var(--lf-space-3); border-radius: var(--lf-radius-md); border: 1px solid var(--lf-divider); }
+.sw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--lf-space-2) var(--lf-space-6); }
+.sw li { display: grid; grid-template-columns: 36px 1fr; column-gap: var(--lf-space-3); align-items: center; }
+.sw .chip { width: 36px; height: 36px; border-radius: var(--lf-radius-sm); box-shadow: inset 0 0 0 1px var(--lf-divider); grid-row: span 2; }
+.sw code { font-size: var(--lf-text-small); }
+.sw em { font-style: normal; font-size: var(--lf-text-caption); color: var(--lf-muted); }
+.tr { display: grid; grid-template-columns: 150px 1fr; gap: var(--lf-space-4); align-items: baseline; padding: var(--lf-space-2) 0; border-bottom: 1px solid var(--lf-divider); }
+.tr code { color: var(--lf-muted); font-size: var(--lf-text-small); }
+.glyphs { display: flex; flex-wrap: wrap; gap: var(--lf-space-8); font-size: var(--lf-text-h2); margin-top: var(--lf-space-4); }
+.glyphs small { display: block; font-size: var(--lf-text-caption); color: var(--lf-muted); font-family: var(--lf-font-sans); }
+.btns { display: flex; flex-wrap: wrap; gap: var(--lf-space-3); }
+.btn { font: inherit; font-weight: 700; min-height: var(--lf-size-target); padding: 0 var(--lf-space-6); border-radius: var(--lf-radius-md); cursor: pointer; transition: background var(--lf-duration-fast) var(--lf-ease); display: inline-flex; align-items: center; gap: var(--lf-space-2); }
+.btn-primary { background: var(--lf-primary); color: var(--lf-on-primary); border: 0; }
+.btn-secondary { background: var(--lf-surface); color: var(--lf-text); border: 1.5px solid var(--lf-outline); }
+.btn-secondary:hover { background: var(--lf-subtle); }
+.btn-danger { background: var(--lf-surface); color: var(--lf-danger-text); border: 1.5px solid var(--lf-danger); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.field { display: grid; gap: var(--lf-space-2); max-width: 420px; }
+.field label { font-weight: 700; font-size: var(--lf-text-small); }
+.field input { font: inherit; min-height: var(--lf-size-input-height); padding: 0 var(--lf-space-4); background: var(--lf-surface); color: var(--lf-text); border: 1.5px solid var(--lf-outline); border-radius: var(--lf-radius-md); }
+.field .help { font-size: var(--lf-text-caption); color: var(--lf-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--lf-space-2); }
+.st { font-size: var(--lf-text-small); font-weight: 700; padding: var(--lf-space-1) var(--lf-space-3); border-radius: var(--lf-radius-full); }
+.st-success { background: var(--lf-success-bg); color: var(--lf-success-text); } .st-warning { background: var(--lf-warning-bg); color: var(--lf-warning-text); }
+.st-danger { background: var(--lf-danger-bg); color: var(--lf-danger-text); } .st-info { background: var(--lf-info-bg); color: var(--lf-info-text); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: var(--lf-space-3); padding: var(--lf-space-3) var(--lf-space-4); border: 1px solid var(--lf-divider); border-radius: var(--lf-radius-md); background: var(--lf-surface); }
+.row + .row { margin-top: var(--lf-space-2); }
+.row:hover { background: var(--lf-subtle); }
+.row b { display: block; }
+.row .path { font-family: var(--lf-font-mono); font-size: var(--lf-text-small); color: var(--lf-muted); }
+.id { font-family: var(--lf-font-mono); font-variant-numeric: slashed-zero; font-size: var(--lf-text-small); background: var(--lf-info-bg); color: var(--lf-info-text); padding: 2px var(--lf-space-2); border-radius: var(--lf-radius-sm); white-space: nowrap; }
+.box { background: var(--lf-box); border-radius: var(--lf-radius-md); padding: var(--lf-space-3); display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 420px; }
+.box i { aspect-ratio: 1; border-radius: var(--lf-radius-sm); background: var(--lf-box-empty); }
+.box i.fill { background: var(--lf-box-slot); }
+.box i.found { background: var(--lf-found); box-shadow: 0 0 0 2px var(--lf-box), 0 0 0 4px var(--lf-found); }
+.empty { display: flex; gap: var(--lf-space-4); align-items: center; border: 1.5px dashed var(--lf-outline); border-radius: var(--lf-radius-lg); padding: var(--lf-space-4); }
+.empty svg { width: 88px; height: 88px; flex: none; }
+.empty p { margin: 0 0 var(--lf-space-3); color: var(--lf-muted); }
+.label { background: #FFFFFF; color: #000000; border: 1px solid #000000; border-radius: 4px; width: 300px; padding: 10px 12px; display: grid; grid-template-columns: 1fr 64px; gap: 10px; font-family: var(--lf-font-sans); }
+.label .lid { font-family: var(--lf-font-mono); font-variant-numeric: slashed-zero; font-weight: 700; font-size: 20px; }
+.label small { font-size: 11px; display: block; }
+.qr { width: 64px; height: 64px; background: conic-gradient(#000 25%, #fff 0 50%, #000 0 75%, #fff 0) 0 0/16px 16px; outline: 4px solid #000; outline-offset: -4px; }
+.toast { display: flex; gap: var(--lf-space-3); align-items: center; background: var(--lf-surface-raised); border: 1px solid var(--lf-divider); box-shadow: var(--lf-shadow-md); border-radius: var(--lf-radius-md); padding: var(--lf-space-3) var(--lf-space-4); max-width: 420px; }
+.toast b { color: var(--lf-success-text); }
+.toast a { margin-left: auto; color: var(--lf-primary); font-weight: 700; }
+table { border-collapse: collapse; width: 100%; font-size: var(--lf-text-small); }
+th, td { text-align: left; padding: var(--lf-space-2); border-bottom: 1px solid var(--lf-divider); }
+th { color: var(--lf-muted); font-weight: 700; }
+td.num, th.num { text-align: right; }
+.tbl { overflow-x: auto; }
+.rules { margin: 0; padding-left: var(--lf-space-6); display: grid; gap: var(--lf-space-2); max-width: 75ch; }
+.space { display: flex; align-items: end; gap: var(--lf-space-4); flex-wrap: wrap; }
+.space > div > div { background: var(--lf-primary); opacity: .85; border-radius: 2px; }
+.space span { display: block; font-size: var(--lf-text-caption); color: var(--lf-muted); text-align: center; margin-top: var(--lf-space-1); }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } .tr { grid-template-columns: 1fr; gap: 0; } }
+</style></head>
+<body>
+<div class="bar"><div class="bar-in">
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><rect x="10" y="10" width="100" height="100" rx="16" fill="#1B1530"/><rect x="16.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><circle cx="88.0" cy="58.0" r="16" fill="none" stroke="#B79CFF" stroke-width="3.5"/><g transform="translate(88.0 59.0) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/></g><g transform="translate(88.0 59.0) scale(0.34)"><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g></svg>LabFetch design system</div>
+  <div class="seg" id="g-theme" role="group" aria-label="Theme"><button type="button" id="t-auto" aria-pressed="true">Auto</button><button type="button" id="t-light" aria-pressed="false">Light</button><button type="button" id="t-dark" aria-pressed="false">Dark</button></div>
+  <div class="seg" id="g-contrast" role="group" aria-label="Contrast"><button type="button" id="c-normal" aria-pressed="true">Standard</button><button type="button" id="c-high" aria-pressed="false">High contrast</button></div>
+</div></div>
+<main class="wrap">
+<header><h1>Nitrile Comfort</h1><p class="lede">Built for long sessions at the bench: warm off-white, charcoal text, Atkinson Hyperlegible, a calm nitrile purple and 48 px targets for gloved hands. Use the buttons above to see every theme. This page is styled entirely with the system's own tokens.</p></header>
+
+<section class="card"><h2>Logo</h2><div class="logos">
+  <figure><div class="tile" style="background:var(--lf-bg)"><svg width="96" height="96" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><rect x="10" y="10" width="100" height="100" rx="16" fill="#1B1530"/><rect x="16.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><circle cx="88.0" cy="58.0" r="16" fill="none" stroke="#B79CFF" stroke-width="3.5"/><g transform="translate(88.0 59.0) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/></g><g transform="translate(88.0 59.0) scale(0.34)"><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g></svg></div>App icon</figure>
+  <figure><div class="tile" style="background:var(--lf-bg)"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><rect x="10" y="10" width="100" height="100" rx="16" fill="#1B1530"/><rect x="16.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><circle cx="88.0" cy="58.0" r="16" fill="none" stroke="#B79CFF" stroke-width="3.5"/><g transform="translate(88.0 59.0) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/></g><g transform="translate(88.0 59.0) scale(0.34)"><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g></svg><svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><rect x="10" y="10" width="100" height="100" rx="16" fill="#1B1530"/><rect x="16.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="16.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="46.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76.0" y="76.0" width="24" height="24" rx="5.3" fill="#4A426A"/><circle cx="88.0" cy="58.0" r="16" fill="none" stroke="#B79CFF" stroke-width="3.5"/><g transform="translate(88.0 59.0) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/></g><g transform="translate(88.0 59.0) scale(0.34)"><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g></svg></div>32 and 16 px</figure>
+  <figure><div class="tile" style="background:#fff"><svg width="64" height="64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><rect x="10" y="10" width="100" height="100" rx="16" fill="#000000"/><rect x="16.0" y="16.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><rect x="46.0" y="16.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><rect x="76.0" y="16.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><rect x="16.0" y="46.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><rect x="46.0" y="46.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><rect x="16.0" y="76.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><rect x="46.0" y="76.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><rect x="76.0" y="76.0" width="24" height="24" rx="5.3" fill="#FFFFFF"/><circle cx="88.0" cy="58.0" r="16" fill="none" stroke="#FFFFFF" stroke-width="3.5"/><g transform="translate(88.0 59.0) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#FFFFFF"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#FFFFFF"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#FFFFFF"/></g><g transform="translate(88.0 59.0) scale(0.34)"><circle cx="-10" cy="-2" r="4" fill="#000000"/><circle cx="10" cy="-2" r="4" fill="#000000"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#000000"/></g></svg></div>Black only (labels)</figure>
+  <figure><div class="tile" style="background:#000"><svg width="64" height="64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><rect x="10" y="10" width="100" height="100" rx="16" fill="#FFFFFF"/><rect x="16.0" y="16.0" width="24" height="24" rx="5.3" fill="#000000"/><rect x="46.0" y="16.0" width="24" height="24" rx="5.3" fill="#000000"/><rect x="76.0" y="16.0" width="24" height="24" rx="5.3" fill="#000000"/><rect x="16.0" y="46.0" width="24" height="24" rx="5.3" fill="#000000"/><rect x="46.0" y="46.0" width="24" height="24" rx="5.3" fill="#000000"/><rect x="16.0" y="76.0" width="24" height="24" rx="5.3" fill="#000000"/><rect x="46.0" y="76.0" width="24" height="24" rx="5.3" fill="#000000"/><rect x="76.0" y="76.0" width="24" height="24" rx="5.3" fill="#000000"/><circle cx="88.0" cy="58.0" r="16" fill="none" stroke="#000000" stroke-width="3.5"/><g transform="translate(88.0 59.0) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#000000"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#000000"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#000000"/></g><g transform="translate(88.0 59.0) scale(0.34)"><circle cx="-10" cy="-2" r="4" fill="#FFFFFF"/><circle cx="10" cy="-2" r="4" fill="#FFFFFF"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#FFFFFF"/></g></svg></div>Reversed</figure>
+  <figure><div class="tile" style="background:var(--lf-bg)"><svg width="96" height="96" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><g transform="rotate(22 100 70)"><rect x="58" y="26" width="42" height="42" rx="6" fill="#1B1530"/><rect x="63.0" y="31.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="76.5" y="31.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="90.0" y="31.0" width="9" height="9" rx="2.0" fill="#B79CFF"/><rect x="63.0" y="44.5" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="76.5" y="44.5" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="90.0" y="44.5" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="63.0" y="58.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="76.5" y="58.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="90.0" y="58.0" width="9" height="9" rx="2.0" fill="#4A426A"/></g><g transform="translate(54 52) scale(0.8)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/></g><g transform="translate(54 52) scale(0.8)"><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g><rect x="16" y="72" width="78" height="34" rx="8" fill="#1B1530"/><rect x="22.0" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="34.3" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="46.6" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="58.9" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="71.2" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="83.5" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="22.0" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="34.3" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="46.6" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="58.9" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="71.2" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="83.5" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/></svg></div>Empty states</figure>
+</div></section>
+
+<section class="card"><h2>Colour</h2><ul class="sw"><li><span class="chip" style="background:var(--lf-bg)"></span><code>--lf-bg</code><em>Page background</em></li><li><span class="chip" style="background:var(--lf-surface)"></span><code>--lf-surface</code><em>Cards, lists, inputs</em></li><li><span class="chip" style="background:var(--lf-surface-raised)"></span><code>--lf-surface-raised</code><em>Menus, popovers, dialogs</em></li><li><span class="chip" style="background:var(--lf-subtle)"></span><code>--lf-subtle</code><em>Hover and selected rows</em></li><li><span class="chip" style="background:var(--lf-text)"></span><code>--lf-text</code><em>Body text</em></li><li><span class="chip" style="background:var(--lf-muted)"></span><code>--lf-muted</code><em>Secondary text, captions</em></li><li><span class="chip" style="background:var(--lf-divider)"></span><code>--lf-divider</code><em>Decorative lines (not for inputs)</em></li><li><span class="chip" style="background:var(--lf-outline)"></span><code>--lf-outline</code><em>Input and button borders (3:1)</em></li><li><span class="chip" style="background:var(--lf-primary)"></span><code>--lf-primary</code><em>Main actions, links, focus ring</em></li><li><span class="chip" style="background:var(--lf-on-primary)"></span><code>--lf-on-primary</code><em>Text on primary</em></li><li><span class="chip" style="background:var(--lf-success)"></span><code>--lf-success</code><em>Success icon and indicator</em></li><li><span class="chip" style="background:var(--lf-success-bg)"></span><code>--lf-success-bg</code><em>Success chip background</em></li><li><span class="chip" style="background:var(--lf-success-text)"></span><code>--lf-success-text</code><em>Success chip text</em></li><li><span class="chip" style="background:var(--lf-warning)"></span><code>--lf-warning</code><em>Warning icon and indicator</em></li><li><span class="chip" style="background:var(--lf-warning-bg)"></span><code>--lf-warning-bg</code><em>Warning chip background</em></li><li><span class="chip" style="background:var(--lf-warning-text)"></span><code>--lf-warning-text</code><em>Warning chip text</em></li><li><span class="chip" style="background:var(--lf-danger)"></span><code>--lf-danger</code><em>Danger icon and indicator</em></li><li><span class="chip" style="background:var(--lf-danger-bg)"></span><code>--lf-danger-bg</code><em>Danger chip background</em></li><li><span class="chip" style="background:var(--lf-danger-text)"></span><code>--lf-danger-text</code><em>Danger chip text</em></li><li><span class="chip" style="background:var(--lf-info)"></span><code>--lf-info</code><em>Info icon and indicator</em></li><li><span class="chip" style="background:var(--lf-info-bg)"></span><code>--lf-info-bg</code><em>Info chip background</em></li><li><span class="chip" style="background:var(--lf-info-text)"></span><code>--lf-info-text</code><em>Info chip text</em></li><li><span class="chip" style="background:var(--lf-box)"></span><code>--lf-box</code><em>Box background</em></li><li><span class="chip" style="background:var(--lf-box-slot)"></span><code>--lf-box-slot</code><em>Filled slot</em></li><li><span class="chip" style="background:var(--lf-box-empty)"></span><code>--lf-box-empty</code><em>Empty slot</em></li><li><span class="chip" style="background:var(--lf-found)"></span><code>--lf-found</code><em>Found slot</em></li></ul></section>
+
+<section class="grid2">
+  <div class="card"><h2>Type</h2><div class="tr"><code>caption · 12/17</code><span style="font-size:var(--lf-text-caption);line-height:var(--lf-leading-caption);font-weight:400">Find any tube in seconds</span></div><div class="tr"><code>small · 14/21</code><span style="font-size:var(--lf-text-small);line-height:var(--lf-leading-small);font-weight:400">Find any tube in seconds</span></div><div class="tr"><code>body · 16/25</code><span style="font-size:var(--lf-text-body);line-height:var(--lf-leading-body);font-weight:400">Find any tube in seconds</span></div><div class="tr"><code>lead · 18/28</code><span style="font-size:var(--lf-text-lead);line-height:var(--lf-leading-lead);font-weight:400">Find any tube in seconds</span></div><div class="tr"><code>h3 · 20/27</code><span style="font-size:var(--lf-text-h3);line-height:var(--lf-leading-h3);font-weight:700">Find any tube in seconds</span></div><div class="tr"><code>h2 · 24/31</code><span style="font-size:var(--lf-text-h2);line-height:var(--lf-leading-h2);font-weight:700">Find any tube in seconds</span></div><div class="tr"><code>h1 · 30/36</code><span style="font-size:var(--lf-text-h1);line-height:var(--lf-leading-h1);font-weight:700">Find any tube in seconds</span></div><div class="tr"><code>display · 36/41</code><span style="font-size:var(--lf-text-display);line-height:var(--lf-leading-display);font-weight:700">Find any tube in seconds</span></div>
+    <div class="glyphs"><div>Il1 O0 8B 5S<small>Atkinson Hyperlegible Next</small></div><div class="lf-mono">LF-70Q1 Il1<small>Atkinson Hyperlegible Mono</small></div></div></div>
+  <div class="card"><h2>Space and size</h2>
+    <div class="space"><div><div style="width:4px;height:4px"></div><span>1</span></div><div><div style="width:8px;height:8px"></div><span>2</span></div><div><div style="width:12px;height:12px"></div><span>3</span></div><div><div style="width:16px;height:16px"></div><span>4</span></div><div><div style="width:20px;height:20px"></div><span>5</span></div><div><div style="width:24px;height:24px"></div><span>6</span></div><div><div style="width:32px;height:32px"></div><span>8</span></div><div><div style="width:40px;height:40px"></div><span>10</span></div><div><div style="width:48px;height:48px"></div><span>12</span></div></div>
+    <h3 style="margin-top:var(--lf-space-6)">Radius</h3>
+    <div class="btns"><div style="width:72px;height:48px;border:1.5px solid var(--lf-outline);border-radius:var(--lf-radius-sm);display:grid;place-items:center;font-size:var(--lf-text-caption)">sm</div><div style="width:72px;height:48px;border:1.5px solid var(--lf-outline);border-radius:var(--lf-radius-md);display:grid;place-items:center;font-size:var(--lf-text-caption)">md</div><div style="width:72px;height:48px;border:1.5px solid var(--lf-outline);border-radius:var(--lf-radius-lg);display:grid;place-items:center;font-size:var(--lf-text-caption)">lg</div><div style="width:72px;height:48px;border:1.5px solid var(--lf-outline);border-radius:var(--lf-radius-full);display:grid;place-items:center;font-size:var(--lf-text-caption)">full</div></div>
+    <h3 style="margin-top:var(--lf-space-6)">Touch target</h3>
+    <p style="margin:0;color:var(--lf-muted)">48 px minimum (56 px in high contrast), 8 px apart. Gloved fingers are less precise than bare ones.</p></div>
+</section>
+
+<section class="card"><h2>Components</h2><div class="grid2">
+  <div style="display:grid;gap:var(--lf-space-6);align-content:start">
+    <div><h3>Buttons</h3><div class="btns"><button type="button" class="btn btn-primary">Take out</button><button type="button" class="btn btn-secondary">Move</button><button type="button" class="btn btn-danger">✕ Dispose</button><button type="button" class="btn btn-secondary" disabled>Print</button></div></div>
+    <div class="field"><label for="f1">Search samples</label><input id="f1" value="pUC19"><span class="help">Name, ID, notes or custom fields</span></div>
+    <div><h3>Status</h3><div class="chips"><span class="st st-success">✓ In stock</span><span class="st st-warning">! Low stock</span><span class="st st-danger">✕ Expired</span><span class="st st-info">i Shared</span></div></div>
+    <div><h3>Search results</h3>
+      <div class="row"><div><b>pUC19-GFP</b><span class="path">−80 #2 › Box 4 › B4</span></div><span class="id">LF-70Q1</span></div>
+      <div class="row"><div><b>pUC19-mCherry</b><span class="path">−80 #2 › Box 4 › B5</span></div><span class="id">LF-8B5S</span></div></div>
+    <div class="toast"><b>✓ Good find!</b><span>Took out pUC19-GFP</span><a href="#undo">Undo</a></div>
+  </div>
+  <div style="display:grid;gap:var(--lf-space-6);align-content:start">
+    <div><h3>Box view</h3><div class="box"><i class="fill" title="A1"></i><i class="fill" title="A2"></i><i class="fill" title="A3"></i><i class="" title="A4"></i><i class="fill" title="A5"></i><i class="fill" title="A6"></i><i class="" title="A7"></i><i class="" title="A8"></i><i class="fill" title="B1"></i><i class="fill" title="B2"></i><i class="fill" title="B3"></i><i class="found" title="B4"></i><i class="fill" title="B5"></i><i class="" title="B6"></i><i class="" title="B7"></i><i class="" title="B8"></i><i class="fill" title="C1"></i><i class="fill" title="C2"></i><i class="" title="C3"></i><i class="fill" title="C4"></i><i class="" title="C5"></i><i class="" title="C6"></i><i class="" title="C7"></i><i class="" title="C8"></i><i class="fill" title="D1"></i><i class="" title="D2"></i><i class="fill" title="D3"></i><i class="" title="D4"></i><i class="" title="D5"></i><i class="fill" title="D6"></i><i class="" title="D7"></i><i class="" title="D8"></i><i class="" title="E1"></i><i class="fill" title="E2"></i><i class="" title="E3"></i><i class="" title="E4"></i><i class="" title="E5"></i><i class="" title="E6"></i><i class="" title="E7"></i><i class="" title="E8"></i><i class="fill" title="F1"></i><i class="" title="F2"></i><i class="" title="F3"></i><i class="" title="F4"></i><i class="fill" title="F5"></i><i class="" title="F6"></i><i class="" title="F7"></i><i class="" title="F8"></i></div></div>
+    <div class="empty"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="LabFetch"><title>LabFetch</title><g transform="rotate(22 100 70)"><rect x="58" y="26" width="42" height="42" rx="6" fill="#1B1530"/><rect x="63.0" y="31.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="76.5" y="31.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="90.0" y="31.0" width="9" height="9" rx="2.0" fill="#B79CFF"/><rect x="63.0" y="44.5" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="76.5" y="44.5" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="90.0" y="44.5" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="63.0" y="58.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="76.5" y="58.0" width="9" height="9" rx="2.0" fill="#4A426A"/><rect x="90.0" y="58.0" width="9" height="9" rx="2.0" fill="#4A426A"/></g><g transform="translate(54 52) scale(0.8)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/></g><g transform="translate(54 52) scale(0.8)"><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g><rect x="16" y="72" width="78" height="34" rx="8" fill="#1B1530"/><rect x="22.0" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="34.3" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="46.6" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="58.9" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="71.2" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="83.5" y="79.0" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="22.0" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="34.3" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="46.6" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="58.9" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="71.2" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/><rect x="83.5" y="91.3" width="8" height="8" rx="2.0" fill="#4A426A"/></svg><div><b>No boxes yet</b><p>Add a box, then paste a column from Excel to fill it.</p><button type="button" class="btn btn-primary">Add your first box</button></div></div>
+    <div><h3>Printed label (always black on white)</h3><div class="label"><div><div class="lid">LF-70Q1</div><b>pUC19-GFP</b><small>50 ng/µL · NK · 2026-10-31</small></div><div class="qr" aria-hidden="true"></div></div></div>
+  </div>
+</div></section>
+
+<section class="card"><h2>Accessibility checks</h2><div class="tbl"><table>
+<thead><tr><th>Pair</th><th class="num">Light</th><th class="num">Dark</th><th class="num">HC light</th><th class="num">HC dark</th></tr></thead><tbody><tr><td>Body text</td><td class="num">12.8</td><td class="num">11.6</td><td class="num">18.6</td><td class="num">14.7</td></tr><tr><td>Body text on page</td><td class="num">12.0</td><td class="num">12.8</td><td class="num">17.5</td><td class="num">16.0</td></tr><tr><td>Secondary text</td><td class="num">5.5</td><td class="num">5.5</td><td class="num">7.2</td><td class="num">7.2</td></tr><tr><td>Button text</td><td class="num">5.0</td><td class="num">6.6</td><td class="num">7.1</td><td class="num">8.3</td></tr><tr><td>Link / primary on surface</td><td class="num">4.7</td><td class="num">6.0</td><td class="num">7.1</td><td class="num">7.6</td></tr><tr><td>Focus ring vs page</td><td class="num">4.4</td><td class="num">6.6</td><td class="num">6.6</td><td class="num">8.3</td></tr><tr><td>Input border</td><td class="num">3.1</td><td class="num">3.1</td><td class="num">3.1</td><td class="num">3.1</td></tr><tr><td>Success chip text</td><td class="num">5.6</td><td class="num">5.5</td><td class="num">7.1</td><td class="num">7.1</td></tr><tr><td>Warning chip text</td><td class="num">5.6</td><td class="num">5.5</td><td class="num">7.1</td><td class="num">7.1</td></tr><tr><td>Danger chip text</td><td class="num">5.5</td><td class="num">5.5</td><td class="num">7.1</td><td class="num">7.1</td></tr><tr><td>Info chip text</td><td class="num">5.5</td><td class="num">5.5</td><td class="num">7.1</td><td class="num">7.1</td></tr><tr><td>Success icon</td><td class="num">4.6</td><td class="num">6.5</td><td class="num">4.6</td><td class="num">6.5</td></tr><tr><td>Warning icon</td><td class="num">3.1</td><td class="num">9.0</td><td class="num">3.1</td><td class="num">10.0</td></tr><tr><td>Danger icon</td><td class="num">6.2</td><td class="num">4.2</td><td class="num">6.2</td><td class="num">4.2</td></tr><tr><td>Info icon</td><td class="num">5.0</td><td class="num">6.0</td><td class="num">5.1</td><td class="num">6.0</td></tr><tr><td>Found slot vs box</td><td class="num">7.7</td><td class="num">7.7</td><td class="num">7.7</td><td class="num">7.7</td></tr></tbody></table></div>
+<p style="color:var(--lf-muted);margin:var(--lf-space-3) 0 0">WCAG 2.2 contrast ratios. Targets: 4.5:1 text (7:1 in high contrast), 3:1 borders, icons and focus ring. All pass. Status colours stay distinct under simulated colour blindness (closest ΔE 0.084).</p></section>
+
+<section class="card"><h2>Rules</h2><ol class="rules">
+<li>One primary button per screen. Everything else is secondary.</li>
+<li>Status is always icon + word + colour.</li>
+<li>Mono font for IDs, locations, quantities and barcode text, with a slashed zero.</li>
+<li>The found slot is the only highlight on a screen.</li>
+<li>Destructive actions are outlined, confirmed and undoable.</li>
+<li>Labels and box maps print in black only.</li>
+<li>No pure white backgrounds and no pure black text. No pure black in dark mode.</li>
+</ol></section>
+</main>
+<script>
+const root = document.documentElement;
+function press(group, id) { document.querySelectorAll(group + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.id === id))); }
+const segs = document.querySelectorAll('.seg');
+document.getElementById('t-auto').onclick = () => { root.removeAttribute('data-theme'); press('#g-theme', 't-auto'); };
+document.getElementById('t-light').onclick = () => { root.setAttribute('data-theme', 'light'); press('#g-theme', 't-light'); };
+document.getElementById('t-dark').onclick = () => { root.setAttribute('data-theme', 'dark'); press('#g-theme', 't-dark'); };
+document.getElementById('c-normal').onclick = () => { root.setAttribute('data-contrast', 'normal'); press('#g-contrast', 'c-normal'); };
+document.getElementById('c-high').onclick = () => { root.setAttribute('data-contrast', 'high'); press('#g-contrast', 'c-high'); };
+</script>
+</body></html>
