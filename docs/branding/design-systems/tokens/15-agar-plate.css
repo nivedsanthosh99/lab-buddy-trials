@@ -1,0 +1,57 @@
+/* LabFetch design system 15: Agar Plate
+   Sans: Rubik · Mono: Source Code Pro · radius 14px · touch target 48px · body 16px */
+:root {
+  --lf-bg: #FAF6F0;
+  --lf-surface: #FFFEFC;
+  --lf-text: #20190E;
+  --lf-muted: #7C7365;
+  --lf-divider: #E3DDD3;
+  --lf-outline: #9A9284;
+  --lf-primary: #A0608C;
+  --lf-on-primary: #FFFFFF;
+  --lf-success: #14836A;
+  --lf-success-bg: #D7F9ED;
+  --lf-success-text: #097B63;
+  --lf-warning: #C98218;
+  --lf-warning-bg: #FFEDD9;
+  --lf-warning-text: #976007;
+  --lf-danger: #BB1F28;
+  --lf-danger-bg: #FEEBE9;
+  --lf-danger-text: #C13B3B;
+  --lf-info: #2672B6;
+  --lf-info-bg: #E6F2FF;
+  --lf-info-text: #2F6FAD;
+  --lf-box: #2D2A32;
+  --lf-box-slot: #595362;
+  --lf-box-empty: #403C47;
+  --lf-found: #F2C14E;
+  --lf-font-sans: "Rubik", system-ui, sans-serif;
+  --lf-font-mono: "Source Code Pro", ui-monospace, monospace;
+  --lf-radius: 14px;
+  --lf-target: 48px;
+  --lf-text-base: 16px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --lf-bg: #140E05;
+  --lf-surface: #1F180C;
+  --lf-text: #EEEBE5;
+  --lf-muted: #888277;
+  --lf-divider: #332D24;
+  --lf-outline: #6C655B;
+  --lf-primary: #D096BC;
+  --lf-on-primary: #140E05;
+  --lf-success: #34B091;
+  --lf-success-bg: #0E3329;
+  --lf-success-text: #4FA48B;
+  --lf-warning: #FEB55B;
+  --lf-warning-bg: #3C260A;
+  --lf-warning-text: #BE8847;
+  --lf-danger: #D54E4A;
+  --lf-danger-bg: #471C1A;
+  --lf-danger-text: #DC726C;
+  --lf-info: #5B9BDC;
+  --lf-info-bg: #192D41;
+  --lf-info-text: #6798C9;
+  color-scheme: dark;
+}

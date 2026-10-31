@@ -1,0 +1,57 @@
+/* LabFetch design system 16: Instrument
+   Sans: Geist · Mono: Geist Mono · radius 3px · touch target 44px · body 16px */
+:root {
+  --lf-bg: #F8F6F5;
+  --lf-surface: #FFFEFD;
+  --lf-text: #1D1A18;
+  --lf-muted: #777471;
+  --lf-divider: #E0DDDB;
+  --lf-outline: #969290;
+  --lf-primary: #C0551A;
+  --lf-on-primary: #FFFFFF;
+  --lf-success: #14836A;
+  --lf-success-bg: #D7F9ED;
+  --lf-success-text: #097B63;
+  --lf-warning: #C98218;
+  --lf-warning-bg: #FFEDD9;
+  --lf-warning-text: #976007;
+  --lf-danger: #BB1F28;
+  --lf-danger-bg: #FEEBE9;
+  --lf-danger-text: #C13B3B;
+  --lf-info: #2672B6;
+  --lf-info-bg: #E6F2FF;
+  --lf-info-text: #2F6FAD;
+  --lf-box: #141414;
+  --lf-box-slot: #47443F;
+  --lf-box-empty: #2C2B28;
+  --lf-found: #F25C05;
+  --lf-font-sans: "Geist", system-ui, sans-serif;
+  --lf-font-mono: "Geist Mono", ui-monospace, monospace;
+  --lf-radius: 3px;
+  --lf-target: 44px;
+  --lf-text-base: 16px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --lf-bg: #120F0C;
+  --lf-surface: #1D1815;
+  --lf-text: #ECEBE9;
+  --lf-muted: #85827F;
+  --lf-divider: #302D2B;
+  --lf-outline: #686663;
+  --lf-primary: #F88852;
+  --lf-on-primary: #120F0C;
+  --lf-success: #34B091;
+  --lf-success-bg: #0E3329;
+  --lf-success-text: #4FA48B;
+  --lf-warning: #FEB55B;
+  --lf-warning-bg: #3C260A;
+  --lf-warning-text: #BE8847;
+  --lf-danger: #D54E4A;
+  --lf-danger-bg: #471C1A;
+  --lf-danger-text: #DC726C;
+  --lf-info: #5B9BDC;
+  --lf-info-bg: #192D41;
+  --lf-info-text: #6798C9;
+  color-scheme: dark;
+}

@@ -6,6 +6,8 @@ Open **[gallery.html](gallery.html)** to see all 20 side by side with their font
 
 Follow-up: **[lab-grid/](lab-grid/README.md)** has 20 marks that combine the Good Boy labrador (#1) with the Found Slot grid (#5) ([gallery](lab-grid/gallery.html)).
 
+Design systems: **[design-systems/](design-systems/README.md)** has 20 complete colour and type systems built around the Lab in the Slot and Pop-up Box marks, with measured contrast, colour-blindness and font-legibility results ([gallery](design-systems/gallery.html), [CSS tokens](design-systems/tokens/)).
+
 ---
 
 ## 1. Research: how the directions were built
