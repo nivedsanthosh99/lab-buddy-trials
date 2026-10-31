@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 15 Bulk check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--bg:#fff;--s1:#fff;--s2:#f3f6f7;--line:#dde4e6;--ink:#0e1a1d;--mute:#5b6b70;--acc:#0c8599;--acc-bg:#e3f6f9;--new:#e6fcf5;--mark-line:#fff}
+[data-theme=dark]{--bg:#0b1214;--s1:#111a1d;--s2:#172326;--line:#253336;--ink:#e3eef0;--mute:#8aa0a5;--acc:#3bc9db;--acc-bg:#0f3238;--new:#0f2a22;--mark-line:#111a1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Hanken Grotesk',system-ui,sans-serif}
+.mono{font-family:'Fragment Mono',monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}
+.steps{display:flex;align-items:center;gap:8px;margin-left:30px;font-size:13px;color:var(--mute)}
+.steps span{display:flex;align-items:center;gap:6px}.steps i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:12px 'Fragment Mono';font-style:normal}
+.steps .on{color:var(--ink);font-weight:600}.steps .on i{background:var(--acc);border-color:var(--acc);color:#fff}.steps .ok i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps hr{width:24px;border:0;border-top:1px solid var(--line)}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--s1);color:var(--ink);font:600 13px 'Hanken Grotesk';cursor:pointer}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}[data-theme=dark] .b.p{color:#04262b}
+.wrap{display:grid;grid-template-columns:1fr 470px;height:calc(100vh - 59px);min-height:680px}
+.left{padding:20px 24px;overflow:auto;border-right:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 4px}
+.lede{color:var(--mute);margin:0 0 16px}
+.target{display:flex;gap:10px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;flex-wrap:wrap}
+.sel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--s1);border-radius:5px;padding:4px 8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--s1);position:sticky;top:0}
+th .req{color:var(--acc)}
+td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);height:34px}
+td:last-child{border-right:0}
+td>div{padding:6px 8px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+tr.pasted td{background:var(--new)}
+td.focus{outline:2px solid var(--acc);outline-offset:-2px}
+.sug{font-size:11px;color:var(--warn);margin-left:auto}
+.err{color:var(--bad)}
+.paste{display:flex;align-items:center;gap:10px;margin-top:12px;border:1.5px dashed var(--line);border-radius:8px;padding:12px;color:var(--mute);font-size:13px}
+.right{padding:20px 24px;background:var(--s2);overflow:auto}
+.right h3{margin:0;font-size:13px;color:var(--mute);font-weight:600}
+.dir{display:flex;gap:6px;margin:10px 0}
+.dir span{border:1px solid var(--line);border-radius:5px;padding:4px 10px;font-size:12px;background:var(--s1);color:var(--mute)}.dir span.on{border-color:var(--acc);color:var(--acc);background:var(--acc-bg)}
+.grid{display:grid;grid-template-columns:18px repeat(9,1fr);gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:10px}
+.ax{font:11px 'Fragment Mono';color:var(--mute);display:grid;place-items:center}
+.c{aspect-ratio:1;border-radius:4px;border:1px solid var(--line);display:grid;place-items:center;font:10px 'Fragment Mono';color:var(--mute);position:relative}
+.c.old{background:var(--s2)}
+.c.new{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.c.clash{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+.c.next{border:2px dashed var(--acc)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.sum div{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:10px}.sum b{display:block;font-size:20px}.sum small{color:var(--mute);font-size:12px}
+.note{font-size:13px;background:var(--s1);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:6px;padding:10px 12px;margin-bottom:8px}
+</style></head><body>
+<header><div class="brand"><span data-mark="24" style="color:var(--ink)"></span>LabFetch</div>
+<div class="steps"><span class="ok"><i>✓</i>Where</span><hr><span class="on"><i>2</i>What</span><hr><span><i>3</i>Labels</span></div>
+<div class="r"><span data-theme-btn></span><button class="b">Save draft</button><button class="b p">Check in 12 items <span data-icon="chevron"></span></button></div></header>
+<div class="wrap">
+<section class="left">
+  <h1>Check in a batch</h1><p class="lede">Paste from Excel or type. Only the name is needed — the rest has sensible defaults you can change later.</p>
+  <div class="target"><span data-icon="box"></span>Into <span class="sel"><b>Oligos · Box 2</b> ▾</span> starting at <span class="sel mono">C4 ▾</span> filling <span class="sel">across rows ▾</span>
+    <span style="margin-left:auto;color:var(--mute)">Defaults: type <b style="color:var(--ink)">Oligo</b> · owner <b style="color:var(--ink)">you</b> · date <b style="color:var(--ink)">today</b></span></div>
+  <table><thead><tr><th style="width:56px">Slot</th><th>Name <span class="req">*</span></th><th style="width:120px">Type</th><th style="width:120px">Conc.</th><th style="width:80px">Owner</th><th>Notes</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="paste"><span data-icon="import"></span>Paste more rows here (⌘V) — columns are matched by header, or by order if there’s no header.<span class="r mono">or drop .csv / .xlsx</span></div>
+</section>
+<aside class="right">
+  <h3>LIVE PREVIEW · OLIGOS · BOX 2</h3>
+  <div class="dir"><span class="on">Across rows →</span><span>Down columns ↓</span><span>Only empty slots</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="sum"><div><small>New</small><b class="mono" style="color:var(--acc)">12</b></div><div><small>Already here</small><b class="mono">31</b></div><div><small>Free after</small><b class="mono">38</b></div></div>
+  <div class="note"><b>D2 is taken</b> by “gRNA-07”. Row 8 will skip to <span class="mono">D3</span> unless you choose otherwise. <a style="color:var(--acc)">Change</a></div>
+  <div class="note" style="border-left-color:var(--acc)"><b>“oligo” and “Oligo”</b> look like the same type. We’ll use <b>Oligo</b>.</div>
+  <div style="font-size:12px;color:var(--mute);margin-top:12px"><span data-icon="undo" data-size="12"></span> You can undo the whole batch for 30 days.</div>
+</aside></div>
+<script>
+const rows=[['C4','F-1123 fwd','Oligo','100 µM','NS',''],['C5','R-1124 rev','Oligo','100 µM','NS',''],['C6','gRNA-08','Oligo','',  'NS','targets exon 2'],['C7','gRNA-09','oligo','','NS',''],['C8','qPCR-GAPDH F','Oligo','10 µM','AK',''],['C9','qPCR-GAPDH R','Oligo','10 µM','AK',''],['D1','T7 fwd','Oligo','10 µM','',''],['D3','SP6 rev','Oligo','10 µM','','D2 taken → moved'],['D4','M13 fwd','Oligo','','',''],['D5','M13 rev','Oligo','','',''],['D6','',  'Oligo','','',''],['D7','pGEX seq 5′','Oligo','','','']];
+document.getElementById('tb').innerHTML=rows.map((r,i)=>`<tr class="pasted"><td><div class=mono>${r[0]}</div></td><td class="${i===10?'focus':''}"><div>${r[1]||'<span class=err>Name needed</span>'}</div></td><td><div>${LF.glyph('oligo')}${r[2]}${r[2]==='oligo'?'<span class=sug>→ Oligo</span>':''}</div></td><td><div class=mono>${r[3]||'<span style="color:var(--mute)">—</span>'}</div></td><td><div class=mono>${r[4]||'<span style="color:var(--mute)">NS</span>'}</div></td><td><div style="color:var(--mute)">${r[5]}</div></td></tr>`).join('');
+const R='ABCDEFGHI',newSet=new Set(rows.map(r=>r[0]));const g=document.getElementById('grid');
+g.innerHTML='<div></div>'+[...Array(9)].map((_,i)=>`<div class=ax>${i+1}</div>`).join('');
+for(let r=0;r<9;r++){g.innerHTML+=`<div class=ax>${R[r]}</div>`;for(let c=1;c<=9;c++){const p=R[r]+c;let cl='';
+ if(newSet.has(p))cl='new';else if(p==='D2')cl='clash';else if(p==='D8')cl='next';else if(r<2||(r===2&&c<4)||(r>4&&(r*c)%3===0))cl='old';
+ g.innerHTML+=`<div class="c ${cl}">${cl==='new'?p:cl==='old'?LF.glyph('oligo',10,'var(--mute)'):cl==='clash'?'!':''}</div>`}}
+LF.hydrate();
+</script></body></html>

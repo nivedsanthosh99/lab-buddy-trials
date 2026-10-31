@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 20 Lab setup & access</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Ubuntu+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--bg:#f4f5f7;--s1:#fff;--s2:#f7f8fa;--line:#e1e4e9;--ink:#12141a;--mute:#626876;--acc:#1971c2;--acc-bg:#e7f1fb;--mark-line:#fff}
+[data-theme=dark]{--bg:#0c0d10;--s1:#14161b;--s2:#1a1d23;--line:#292d35;--ink:#e7e9ee;--mute:#949aa7;--acc:#4dabf7;--acc-bg:#12283c;--mark-line:#14161b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Onest,system-ui,sans-serif}
+.mono{font-family:'Ubuntu Sans Mono',monospace;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--s1);border-right:1px solid var(--line);padding:16px 12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;padding:0 6px 16px}
+.side h6{margin:14px 8px 4px;font-size:11px;color:var(--mute);font-weight:500}
+.side a{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;color:var(--ink)}.side a.on{background:var(--acc-bg);color:var(--acc);font-weight:500}
+main{padding:24px 32px;max-width:1240px}
+.top{display:flex;align-items:center;gap:12px}
+h1{margin:0;font-size:22px}.sub{color:var(--mute);margin:2px 0 18px}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--s1);color:var(--ink);font:500 13px Onest}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}[data-theme=dark] .b.p{color:#04182a}
+.cols{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:8px}
+.card .hd{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-weight:600}
+.g{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.g.sub1{padding-left:34px}.g.sub2{padding-left:54px}.g.on{background:var(--acc-bg)}
+.g .n{margin-left:auto;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:500;color:var(--mute);font-size:12px;text-align:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:14px}
+td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+.lv{display:inline-block;min-width:58px;font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
+.lv.edit{background:var(--acc-bg);color:var(--acc);border-color:transparent}.lv.use{border-color:var(--ink);color:var(--ink)}.lv.own{background:var(--ink);color:var(--s1);border-color:var(--ink)}
+.lv.inh{border-style:dashed}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;font-size:13px;color:var(--mute)}
+.qr{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:14px;align-items:center}
+.tog{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;display:inline-block;vertical-align:middle}.tog::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--s1)}
+.tog.on{background:var(--acc)}.tog.on::after{left:16px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
+.whoami{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.whoami div{border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12px;color:var(--mute)}.whoami b{display:block;color:var(--ink);font-size:13px}
+</style></head><body>
+<div class="app">
+<aside class="side"><div class="brand"><span data-mark="24" style="color:var(--ink)"></span>LabFetch</div>
+  <h6>Lab</h6><a data-icon="home"> Overview</a><a data-icon="freezer"> Storage</a><a data-icon="list"> Items</a>
+  <h6>Admin</h6><a class="on" data-icon="users"> People &amp; access</a><a data-icon="tag"> Item types &amp; fields</a><a data-icon="import"> Import / backup</a><a data-icon="gear"> Settings</a>
+  <div style="margin:20px 8px 0"><span data-theme-btn></span></div></aside>
+<main>
+  <div class="top"><h1>People &amp; access</h1><div class="r"><button class="b"><span data-icon="eye"></span>Preview as…</button><button class="b p"><span data-icon="plus"></span>Invite people</button></div></div>
+  <div class="sub">Give access to groups, not individuals. Rights pass down: a freezer → its racks → boxes → items.</div>
+  <div class="cols">
+    <div class="card"><div class="hd"><span data-icon="users"></span>Groups<span class="r mono" style="font-weight:400;color:var(--mute)">23 people</span></div>
+      <div class="g"><b>Protein lab</b><span class="n mono">23</span></div>
+      <div class="g sub1 on">Protein team<span class="n mono">8</span></div>
+      <div class="g sub2">Rotation students<span class="n mono">3</span></div>
+      <div class="g sub1">Cell biology team<span class="n mono">9</span></div>
+      <div class="g sub1">Lab managers<span class="n mono">2</span></div>
+      <div class="g" style="color:var(--mute)">Core facility (guests)<span class="n mono">4</span></div>
+      <div class="note"><span data-icon="lock"></span>People who leave keep read-only history. Their items move to whoever you choose.</div></div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card"><div class="hd">What “Protein team” can do<span class="r" style="font-weight:400;font-size:12px;color:var(--mute)">Dashed = inherited from the parent</span></div>
+        <table><thead><tr><th>Storage</th><th>View</th><th>Take / put</th><th>Add &amp; edit</th><th>Move boxes</th><th>Manage</th></tr></thead><tbody id="tb"></tbody></table>
+        <div class="note"><span data-icon="alert" style="color:var(--warn)"></span><span><b style="color:var(--ink)">Rotation students</b> can take from Protein boxes but can’t edit or move them. <a style="color:var(--acc)">Change</a></span></div></div>
+      <div class="card"><div class="hd"><span data-icon="scan"></span>QR codes on tubes and box lids</div>
+        <div class="row"><span class="tog on"></span><div><b>Private by default</b><br><span style="color:var(--mute)">Scanning opens the item only for signed-in lab members.</span></div></div>
+        <div class="row"><span class="tog"></span><div><b>Public link for Box “Teaching kits · 1”</b><br><span style="color:var(--mute)">Anyone with the lid code sees names and slots. Can be revoked any time.</span></div><span class="r mono" style="color:var(--mute)">off</span></div></div>
+      <div class="card"><div class="hd">Preview: what Ana (rotation student) sees</div>
+        <div class="whoami"><div><b>−80 °C Freezer 2</b>View, take from Protein racks</div><div><b>LN₂ Dewar</b>Hidden — not in her groups</div><div><b>Pending scans</b>Only her own</div></div></div>
+    </div>
+  </div>
+</main></div>
+<script>
+const L={o:'<span class="lv own">Manage</span>',e:'<span class="lv edit">Yes</span>',u:'<span class="lv use">Yes</span>',n:'<span class=lv>—</span>'};
+const inh=s=>s.replace('class="lv','class="lv inh');
+const rows=[['freezer','−80 °C Freezer 2','u','u','e','n','n'],['','  Rack B (Protein)','u','u','e','e','n',1],['','    Plasmids · Box 3','u','u','e','e','n',2],['freezer','−20 °C Freezer','u','u','e','n','n'],['freezer','LN₂ Dewar','n','n','n','n','n'],['freezer','4 °C Cold room','u','u','u','n','n']];
+document.getElementById('tb').innerHTML=rows.map(r=>`<tr><td style="padding-left:${14+(r[7]||0)*18}px">${r[0]?LF.icon('freezer',14):LF.icon('box',13)} ${r[1].trim()}</td>${r.slice(2,7).map(k=>r[7]===2?inh(L[k]):L[k]).join('').replace(/<span/g,'<td><span').replace(/<\/span>/g,'</span></td>')}</tr>`).join('');
+LF.hydrate();
+</script></body></html>

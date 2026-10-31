@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 18 Space planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--bg:#fafafa;--s1:#fff;--s2:#f2f2f2;--line:#e2e2e2;--ink:#111;--mute:#666;--acc:#d9480f;--h0:#f1f3f5;--h1:#c5e3f6;--h2:#7fb8e6;--h3:#3a7cc4;--h4:#1c4f8f;--mark-line:#fff}
+[data-theme=dark]{--bg:#0c0c0c;--s1:#151515;--s2:#1c1c1c;--line:#2b2b2b;--ink:#eee;--mute:#999;--acc:#ff7a3d;--h0:#1c1c1c;--h1:#16324a;--h2:#1f5684;--h3:#3a86c8;--h4:#8cc4f2;--mark-line:#151515}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Schibsted Grotesk',system-ui,sans-serif}
+.mono{font-family:'Azeret Mono',monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:20px;padding:12px 28px;border-bottom:1px solid var(--line);background:var(--s1)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}
+nav{display:flex;gap:18px;color:var(--mute)}nav b{color:var(--ink)}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:3px;background:var(--s1);color:var(--ink);font:500 13px 'Schibsted Grotesk'}
+.b.p{background:var(--ink);color:var(--s1);border-color:var(--ink)}
+.wrap{padding:24px 28px;display:grid;grid-template-columns:1fr 380px;gap:28px}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--s1);margin:18px 0}
+.kpis div{padding:14px 16px;border-right:1px solid var(--line)}.kpis div:last-child{border:0}
+.kpis small{color:var(--mute);font-size:12px}.kpis b{display:block;font:600 24px 'Azeret Mono'}
+.units{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.u{background:var(--s1);border:1px solid var(--line);padding:12px}
+.u.alert{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.u .h{display:flex;justify-content:space-between;align-items:baseline}.u .h b{font-size:13px}
+.hm{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:10px 0}
+.hm i{aspect-ratio:1.4}
+.u small{color:var(--mute);font-size:12px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-top:14px}
+.legend i{width:22px;height:10px;display:inline-block}
+.panel{background:var(--s1);border:1px solid var(--line);padding:18px;margin-bottom:16px}
+.panel h3{margin:0 0 4px;font-size:15px}
+.step{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border:0}
+.n{width:24px;height:24px;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 12px 'Azeret Mono'}
+.step small{color:var(--mute);display:block}
+.mv{display:grid;grid-template-columns:1fr 18px 1fr;gap:6px;align-items:center;font-size:12px;margin-top:6px}
+.mv span{border:1px solid var(--line);padding:4px 6px;background:var(--s2)}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:110px 1fr 50px;gap:8px;align-items:center;font-size:12px}
+.bar .t{height:10px;background:var(--s2);position:relative}.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--h3)}.bar .t em{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(45deg,var(--acc) 0 3px,transparent 3px 6px)}
+</style></head><body>
+<header><div class="brand"><span data-mark="24" style="color:var(--ink)"></span>LabFetch</div>
+<nav><span>Storage</span><b>Space</b><span>Items</span><span>Inventory</span><span>Labels</span></nav>
+<div class="r"><span data-theme-btn></span><button class="b"><span data-icon="print"></span>Print freezer maps</button></div></header>
+<div class="wrap"><section>
+  <h1>Storage space</h1><div class="sub">Counted from real box capacities. Units without a box size show no percentage.</div>
+  <div class="kpis"><div><small>Free slots, all −80 °C</small><b>1,204</b></div><div><small>Boxes</small><b>180</b></div><div><small>Untouched &gt; 2 years</small><b>612</b></div><div><small>Owned by people who left</small><b style="color:var(--acc)">340</b></div></div>
+  <div class="units" id="units"></div>
+  <div class="legend">Fill per rack <i style="background:var(--h0)"></i>empty <i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i>full <span style="margin-left:16px">⚠ = above 80%</span></div>
+  <div class="panel" style="margin-top:22px"><h3>What fills the space</h3><div class="sub">Freezer 1 by type. Hatched = not touched in 2 years.</div>
+    <div class="bars" id="bars"></div></div>
+</section>
+<aside>
+  <div class="panel"><h3 style="display:flex;align-items:center;gap:8px"><span data-icon="alert" style="color:var(--acc)"></span>Freezer 1 failure plan</h3><div class="sub">If Freezer 1 fails tonight, here is where its 46 boxes can go.</div>
+    <div class="step"><span class="n">1</span><div><b>Freezer 2 · Rack D, E</b><small>Room for 28 boxes. Same room, 30 s walk.</small><div class="mv mono"><span>F1 · Racks A–C</span>→<span>F2 · D1–E4</span></div></div></div>
+    <div class="step"><span class="n">2</span><div><b>LN₂ Dewar · Canes 9–14</b><small>Room for 12 cell-line boxes only.</small><div class="mv mono"><span>F1 · Rack D</span>→<span>Dewar · 9–14</span></div></div></div>
+    <div class="step"><span class="n">3</span><div><b>Core facility −80 (shared)</b><small>6 boxes. Needs a booking.</small></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="b p">Print move sheet</button><button class="b">Save plan</button></div></div>
+  <div class="panel"><h3>Free up space</h3><div class="sub">Ask owners first. Nothing is deleted without them.</div>
+    <div class="step"><span class="n">A</span><div><b>340 items from JL &amp; TP</b><small>Both left in 2025. Assign to a current member.</small></div></div>
+    <div class="step"><span class="n">B</span><div><b>612 items not touched in 2 years</b><small>Send owners a “keep or toss” list.</small></div></div>
+    <div class="step"><span class="n">C</span><div><b>9 boxes under 20% full</b><small>Merge into 3 boxes, frees 6 rack spots.</small></div></div></div>
+</aside></div>
+<script>
+const lv=v=>v<.1?'--h0':v<.35?'--h1':v<.6?'--h2':v<.85?'--h3':'--h4';
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+document.getElementById('units').innerHTML=LF.freezers.map((f,i)=>{let cells='';for(let k=0;k<20;k++){const v=Math.min(1,Math.max(0,f.used+(rnd()-.5)*.7));cells+=`<i style="background:var(${lv(v)})"></i>`}
+ return `<div class="u ${f.used>.8?'alert':''}"><div class=h><b>${f.name}</b>${f.used>.8?'<span style="color:var(--acc)">⚠</span>':''}</div><div class=hm>${cells}</div><div class=h><span class=mono style="font-size:20px;font-weight:600">${Math.round(f.used*100)}%</span><small>${f.boxes} boxes</small></div><small>${f.room}</small></div>`}).join('');
+document.getElementById('bars').innerHTML=[['Cell lines',.34,.12],['Plasmids',.26,.09],['Samples',.18,.11],['Antibodies',.08,.02],['Unlabelled',.06,.05]].map(b=>`<div class=bar><span>${b[0]}</span><span class=t><i style="width:${b[1]*250}%"></i><em style="width:${b[2]*250}%"></em></span><span class=mono style="text-align:right">${Math.round(b[1]*100)}%</span></div>`).join('');
+LF.hydrate();
+</script></body></html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 12 Task-first home</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--bg:#fff;--s1:#fff;--s2:#f4f5f4;--line:#dfe2df;--ink:#121614;--mute:#5b625e;--acc:#0b7a53;--acc-bg:#e3f4ec;--mark-line:#fff}
+[data-theme=dark]{--bg:#0f1211;--s1:#151918;--s2:#1c2120;--line:#2a302e;--ink:#e6ebe8;--mute:#8d9792;--acc:#34d399;--acc-bg:#123326;--mark-line:#151918}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:64px 1fr 340px;min-height:100vh}
+.rail{border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0;background:var(--s1)}
+.rail a{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;color:var(--mute)}.rail a.on{background:var(--ink);color:var(--bg)}
+.main{padding:28px 40px;max-width:1000px}
+.date{color:var(--mute);font-size:13px;display:flex;gap:16px;align-items:center}
+h1{font-size:28px;font-weight:600;margin:6px 0 20px;letter-spacing:-.01em}
+.tasks{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line)}
+.task{padding:16px 16px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;cursor:pointer;min-height:150px;position:relative}
+.task:last-child{border-right:0}.task:hover{background:var(--s2)}
+.task.on{background:var(--ink);color:var(--bg)}.task.on .d{color:var(--bg);opacity:.75}
+.task .k{position:absolute;top:12px;right:12px;font-size:11px;border:1px solid currentColor;border-radius:3px;padding:0 5px;opacity:.6}
+.task b{font-size:16px;font-weight:600;margin-top:auto}.task .d{color:var(--mute);font-size:12.5px}
+.fetch{display:flex;align-items:center;gap:10px;border:1px solid var(--ink);border-top:0;padding:14px 16px;font-size:16px}
+.fetch .ph{color:var(--mute)}.fetch .hint{margin-left:auto;font-size:12px;color:var(--mute)}
+h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:34px 0 10px;display:flex;align-items:center;gap:10px}
+h2 span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mute)}
+.needs{border:1px solid var(--line)}
+.nrow{display:grid;grid-template-columns:28px 1fr auto auto;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}.nrow:last-child{border:0}
+.nrow .ct{font-size:20px;font-weight:600}.nrow small{color:var(--mute);display:block}
+.b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--s1);color:var(--ink);font:500 13px 'IBM Plex Sans';cursor:pointer}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}[data-theme=dark] .b.p{color:#06281b}
+.resume{display:grid;grid-template-columns:auto 1fr;gap:20px;border:1px solid var(--line);padding:16px}
+.mini{display:grid;grid-template-columns:repeat(9,16px);gap:3px}
+.mini i{width:16px;height:16px;border-radius:2px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center}
+.mini i.s{outline:2px solid var(--acc);outline-offset:1px}
+.side{border-left:1px solid var(--line);background:var(--s1);padding:24px}
+.side .top{display:flex;align-items:center;gap:8px;margin-bottom:24px}
+.feed .ev{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.av{width:28px;height:28px;border-radius:4px;background:var(--s2);display:grid;place-items:center;font-size:11px;font-weight:600}
+.feed small{color:var(--mute)}
+.fz{display:grid;grid-template-columns:1fr 70px 40px;gap:8px;align-items:center;padding:6px 0;font-size:13px}
+.bar{height:6px;background:var(--s2);border:1px solid var(--line)}.bar i{display:block;height:100%;background:var(--ink)}
+</style></head><body>
+<div class="app">
+<nav class="rail"><span data-mark="28" style="margin-bottom:14px;color:var(--ink)"></span><a class="on" data-icon="home"></a><a data-icon="freezer"></a><a data-icon="list"></a><a data-icon="cart"></a><a data-icon="tag"></a><a data-icon="import"></a><a data-icon="gear" style="margin-top:auto"></a></nav>
+<main class="main">
+  <div class="date"><span class="mono">TUE 31 OCT 2026</span><span>Protein lab · B-wing</span><span style="margin-left:auto" data-theme-btn></span></div>
+  <h1>What are you doing, Nived?</h1>
+  <div class="tasks">
+    <div class="task on"><span class="k mono">1</span><span data-icon="search" data-size="22"></span><b>Find</b><span class="d">Where is something? Shows freezer, rack, box, slot.</span></div>
+    <div class="task"><span class="k mono">2</span><span data-icon="take" data-size="22"></span><b>Take out</b><span class="d">Scan or pick, then one tap. Logged for you.</span></div>
+    <div class="task"><span class="k mono">3</span><span data-icon="box" data-size="22"></span><b>Put away</b><span class="d">We suggest the next free slot in the right box.</span></div>
+    <div class="task"><span class="k mono">4</span><span data-icon="plus" data-size="22"></span><b>Check in new</b><span class="d">One tube, a whole box, or paste from Excel.</span></div>
+    <div class="task"><span class="k mono">5</span><span data-icon="cart" data-size="22"></span><b>Request</b><span class="d">Ask for an order. We check if the lab already has it.</span></div>
+  </div>
+  <div class="fetch"><span data-icon="search" data-size="18"></span><span class="ph">Fetch by name, ID, owner… or scan a tube now</span><span class="hint mono">↵ open · ⇥ actions</span></div>
+
+  <h2>Pick up where you left off <span>Yesterday 17:42</span></h2>
+  <div class="resume"><div class="mini" id="mini"></div>
+    <div><div style="color:var(--mute);font-size:12px">−80 °C Freezer 2 › Rack B</div><div style="font-size:18px;font-weight:600">Plasmids · Box 3</div>
+    <div style="margin:6px 0 12px;color:var(--mute)">You checked in 4 aliquots of <b style="color:var(--ink)">pET28a-GFP</b>. 2 still need names.</div>
+    <div style="display:flex;gap:8px"><button class="b p">Name 2 tubes</button><button class="b"><span data-icon="print"></span>Print 4 labels</button><button class="b">Open box</button></div></div></div>
+
+  <h2>Needs you <span>Only things you can act on</span></h2>
+  <div class="needs">
+    <div class="nrow"><span data-icon="clock" style="color:var(--warn)"></span><div><b>3 scanned tubes have no name</b><small>Scanned at the freezer by you and AK. Fill in when you’re at a desk.</small></div><span class="ct mono">3</span><button class="b">Fill in</button></div>
+    <div class="nrow"><span data-icon="cart" style="color:var(--bad)"></span><div><b>Running low: Tris-HCl 1M, 200 µL tips, anti-GAPDH</b><small>Based on “low stock at”. No counting needed.</small></div><span class="ct mono">3</span><button class="b">Request all</button></div>
+    <div class="nrow"><span data-icon="users" style="color:var(--mute)"></span><div><b>JL leaves on 15 Nov — 212 items need a new owner</b><small>Hand them over in one step, by box or by type.</small></div><span class="ct mono">212</span><button class="b">Hand over</button></div>
+    <div class="nrow"><span data-icon="alert" style="color:var(--warn)"></span><div><b>−80 °C Freezer 1 is 82% full</b><small>1,204 free slots in Freezer 2. Move a rack?</small></div><span class="ct mono">82%</span><button class="b">Find space</button></div>
+  </div>
+</main>
+<aside class="side">
+  <div class="top"><b>Today in the lab</b><span style="margin-left:auto;color:var(--mute);font-size:12px">Logged automatically</span></div>
+  <div class="feed" id="feed"></div>
+  <h2 style="margin-top:28px">Storage</h2><div id="fz"></div>
+</aside>
+</div>
+<script>
+document.getElementById('mini').innerHTML=LF.slots.map((s,i)=>`<i class="${i===22?'s':''}">${s.type?LF.glyph(s.type,10):''}</i>`).join('');
+document.getElementById('feed').innerHTML=LF.activity.map(a=>`<div class=ev><span class="av mono">${a[0]}</span><div>${a[1]}<small class=mono style="display:block">${a[2]} · ${a[3]} ago</small></div></div>`).join('');
+document.getElementById('fz').innerHTML=LF.freezers.map(f=>`<div class=fz><span>${f.name}</span><span class=bar><i style="width:${f.used*100}%;${f.used>.8?'background:var(--warn)':''}"></i></span><span class="mono" style="text-align:right;color:var(--mute)">${Math.round(f.used*100)}%</span></div>`).join('');
+LF.hydrate();
+</script></body></html>

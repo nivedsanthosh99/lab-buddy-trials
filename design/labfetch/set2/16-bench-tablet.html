@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 16 Bench tablet</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--page:#d9dde3;--bg:#fff;--s1:#fff;--s2:#eef1f4;--line:#c9d0d8;--ink:#000;--mute:#4a5562;--acc:#1c63d6;--hi:#ffe14d;--hi-ink:#000;--mark-line:#fff}
+[data-theme=dark]{--page:#2a2e33;--bg:#000;--s1:#0d0f12;--s2:#181b20;--line:#363c45;--ink:#fff;--mute:#aab3bf;--acc:#ffe14d;--hi:#ffe14d;--hi-ink:#000;--mark-line:#0d0f12}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:18px/1.35 'Atkinson Hyperlegible',system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+.mono{font-family:'Atkinson Hyperlegible Mono',monospace;font-variant-numeric:tabular-nums}
+.cap{position:fixed;top:16px;left:24px;font-size:14px;color:var(--mute);display:flex;gap:12px;align-items:center}
+.tab{width:1240px;height:820px;background:#111;border-radius:36px;padding:22px;box-shadow:0 30px 70px #0005}
+.sc{width:100%;height:100%;background:var(--bg);border-radius:18px;overflow:hidden;display:grid;grid-template-rows:72px 1fr 96px}
+.top{display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:2px solid var(--line)}
+.mode{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}.mode span{padding:10px 22px;font-weight:700;font-size:17px}.mode span.on{background:var(--ink);color:var(--bg)}
+.r{margin-left:auto;display:flex;gap:12px;align-items:center}
+.pill{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:16px;font-weight:700}
+.mid{display:grid;grid-template-columns:1fr 470px;gap:0}
+.res{padding:24px 28px;display:flex;flex-direction:column;gap:14px}
+.ty{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--mute);font-weight:700}
+.nm{font-size:52px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.facts{display:flex;gap:28px;font-size:20px}
+.where{display:flex;align-items:center;gap:20px;border:3px solid var(--ink);border-radius:16px;padding:16px 20px}
+.where .slot{font:700 84px/1 'Atkinson Hyperlegible Mono';background:var(--hi);color:var(--hi-ink);padding:6px 16px;border-radius:10px}
+.where .path{font-size:22px;line-height:1.35}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:auto}
+.big{height:112px;border-radius:16px;border:3px solid var(--ink);background:var(--s1);color:var(--ink);font:700 22px 'Atkinson Hyperlegible';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.big.p{background:var(--acc);border-color:var(--acc);color:#fff}[data-theme=dark] .big.p{color:#000}
+.big small{font-size:14px;font-weight:400;opacity:.8}
+.boxp{border-left:2px solid var(--line);padding:24px;background:var(--s2)}
+.boxp h3{margin:0 0 12px;font-size:18px}
+.grid{display:grid;grid-template-columns:28px repeat(9,1fr);gap:5px}
+.ax{display:grid;place-items:center;font:700 16px 'Atkinson Hyperlegible Mono';color:var(--mute)}
+.c{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--s1);display:grid;place-items:center}
+.c.e{background:transparent;border-style:dashed}
+.c.s{background:var(--hi);border:4px solid var(--ink);transform:scale(1.15)}
+.c.s svg{color:#000!important}
+.hint{margin-top:14px;font-size:16px;color:var(--mute)}
+.bot{display:flex;align-items:center;gap:16px;padding:0 24px;border-top:2px solid var(--line)}
+.scanbtn{flex:1;height:68px;border-radius:14px;background:var(--ink);color:var(--bg);font:700 22px 'Atkinson Hyperlegible';display:flex;align-items:center;justify-content:center;gap:12px;border:0}
+.sm{height:68px;border-radius:14px;border:2px solid var(--line);background:var(--s1);color:var(--ink);font:700 18px 'Atkinson Hyperlegible';padding:0 22px;display:flex;align-items:center;gap:10px}
+.q{background:var(--hi);color:var(--hi-ink);border-radius:999px;padding:2px 10px;font-size:16px}
+</style></head><body>
+<div class="cap"><span data-theme-btn></span>Bench mode · tablet on the freezer door. All targets ≥ 20 mm for gloves. Hyperlegible type.</div>
+<div class="tab"><div class="sc">
+  <div class="top"><span data-mark="34" style="color:var(--ink)"></span><b style="font-size:20px">Freezer 2</b>
+    <div class="mode" style="margin-left:20px"><span class="on">Find</span><span>Take</span><span>Put</span><span>New</span></div>
+    <div class="r"><span class="pill"><span data-icon="users" data-size="18"></span>Nived S.</span><span class="pill"><span data-icon="scan" data-size="18"></span>Scanner ready</span></div></div>
+  <div class="mid">
+    <div class="res">
+      <div class="ty">${''}</div>
+      <div class="nm">pET28a-GFP</div>
+      <div class="facts mono"><span>LF-3MK</span><span>120 ng/µL</span><span>40 µL</span><span>3 aliquots</span></div>
+      <div class="where"><span class="slot">C5</span><div class="path"><b>Rack B</b> · shelf 2, 2nd from left<br>Plasmids · Box 3<br><span style="color:var(--mute);font-size:18px">Row C, 5th from left</span></div></div>
+      <div class="acts">
+        <button class="big p"><span data-icon="take" data-size="30"></span>Take one<small>3 left after</small></button>
+        <button class="big"><span data-icon="check" data-size="30"></span>Used up<small>empties C5</small></button>
+        <button class="big"><span data-icon="move" data-size="30"></span>Move<small>scan new slot</small></button>
+        <button class="big"><span data-icon="box" data-size="30"></span>Put back<small>same slot</small></button>
+      </div>
+    </div>
+    <div class="boxp"><h3>Plasmids · Box 3</h3><div class="grid" id="grid"></div><div class="hint">Tap any slot to see what’s in it. Tap an empty one to add.</div></div>
+  </div>
+  <div class="bot"><button class="sm"><span data-icon="undo" data-size="22"></span>Undo</button><button class="scanbtn"><span data-icon="scan" data-size="26"></span>Scan the next tube</button><button class="sm"><span data-icon="keyboard" data-size="22"></span>Type</button><button class="sm"><span data-icon="clock" data-size="22"></span>Later <span class="q mono">3</span></button></div>
+</div></div>
+<script>
+document.querySelector('.ty').innerHTML=LF.glyph('plasmid',22)+' Plasmid · Nived S. · made 12 Mar';
+const g=document.getElementById('grid');g.innerHTML='<div></div>'+[...Array(9)].map((_,i)=>`<div class=ax>${i+1}</div>`).join('');
+LF.slots.forEach((s,i)=>{if(s.col===0)g.innerHTML+=`<div class=ax>${s.pos[0]}</div>`;g.innerHTML+=`<div class="c ${i===22?'s':s.type?'':'e'}">${s.type?LF.glyph(s.type,16):''}</div>`});
+LF.hydrate();
+</script></body></html>
