@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · Direction A</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../set2/tokens.css">
+<script src="../shared/data.js"></script><script src="../set2/kit.js"></script>
+<style>
+[data-theme=light]{--bg:#f5f7f9;--s1:#fff;--s2:#f7f9fb;--s3:#eef2f5;--line:#e1e6eb;--ink:#13202a;--mute:#5f6e7b;--acc:#0f7c86;--acc-ink:#fff;--acc-bg:#e3f3f4;--sel:#fff6d6;--new:#e8f8f1;--metal:#cdd4db;--mark-line:#fff}
+[data-theme=dark]{--bg:#0c1013;--s1:#12171b;--s2:#161c21;--line:#252d34;--s3:#1b2228;--ink:#e6ecf0;--mute:#8d9aa5;--acc:#3cc8d4;--acc-ink:#04262a;--acc-bg:#0f2f33;--sel:#3a3313;--new:#0f2a22;--metal:#323b44;--mark-line:#12171b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Public Sans',system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-size:.93em}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:224px 1fr;grid-template-rows:54px 1fr;height:100vh;min-height:720px}
+/* top bar */
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--s1);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;width:192px}
+.search{flex:1;max-width:600px;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--s2);color:var(--mute)}
+.search input{flex:1;border:0;background:none;outline:none;font:inherit;color:var(--ink)}
+.k{font:11px 'JetBrains Mono';border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mute)}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--s1);font-weight:500;font-size:13px;white-space:nowrap}
+.b:hover{background:var(--s3)}
+.b.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.b.sm{height:26px;padding:0 9px;font-size:12px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--acc-bg);color:var(--acc);display:grid;place-items:center;font:600 11px 'JetBrains Mono'}
+/* nav */
+nav{background:var(--s1);border-right:1px solid var(--line);padding:12px 10px;overflow:auto}
+nav a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--s3)}nav a.on{background:var(--acc-bg);color:var(--acc)}
+nav a .n{margin-left:auto;font:11px 'JetBrains Mono';color:var(--mute)}
+nav h6{margin:16px 10px 4px;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+nav .fz{font-weight:400;font-size:13px}
+nav .meter{width:30px;height:4px;border-radius:2px;background:var(--s3);margin-left:auto;overflow:hidden}nav .meter i{display:block;height:100%;background:var(--mute)}
+main{overflow:auto;position:relative}
+.view{display:none;min-height:100%}.view.on{display:block}
+.page{padding:20px 24px}
+.crumb{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.crumb button{border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:3px 9px;display:inline-flex;gap:6px;align-items:center;font-size:12.5px}
+.crumb button.on{border-color:var(--acc);color:var(--acc);background:var(--acc-bg);font-weight:600}
+.th{display:flex;align-items:center;gap:10px;margin:12px 0 14px}
+h1{margin:0;font-size:22px;letter-spacing:-.01em}
+.badge{font:11px 'JetBrains Mono';padding:2px 7px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:10px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px}.tabs span{padding:8px 0;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs span.on{color:var(--ink);border-color:var(--acc);font-weight:500}
+/* storage */
+.storage{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:calc(100vh - 54px)}
+.split{display:grid;grid-template-columns:176px 184px auto;gap:14px;align-items:start}
+.col h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.fridge{background:var(--s3);border:2px solid var(--metal);border-radius:8px;padding:8px;display:grid;gap:6px}
+.fridge .disp{display:flex;justify-content:space-between;font:11px 'JetBrains Mono';color:var(--mute)}
+.shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-top:2px solid var(--metal);padding-top:5px}
+.rack{height:34px;border:1px solid var(--line);background:var(--s1);border-radius:3px;display:grid;place-items:center;font:10px 'JetBrains Mono';color:var(--mute);position:relative}
+.rack.on{border:2px solid var(--acc);color:var(--acc);font-weight:600}
+.rack.hit::after{content:"";position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--t-oligo);border:2px solid var(--s1)}
+.bx{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);background:var(--s1);border-radius:7px;padding:7px 9px;font-size:12.5px;margin-bottom:6px;width:100%;text-align:left}
+.bx.on{border:2px solid var(--acc);background:var(--acc-bg)}
+.bx .f{font:11px 'JetBrains Mono';color:var(--mute)}
+.boxcard{padding:14px}
+.tool{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;background:var(--s1);padding:3px 9px;color:var(--mute);font-size:12px}.seg button.on{background:var(--s3);color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:18px repeat(9,38px);grid-auto-rows:38px;gap:4px}
+.ax{display:grid;place-items:center;font:11px 'JetBrains Mono';color:var(--mute)}
+.slot{border-radius:50%;border:1.5px solid var(--line);background:var(--s2);display:grid;place-items:center;padding:0;position:relative;transition:transform .08s}
+.slot:hover{transform:scale(1.08)}
+.slot.e{background:transparent;border-style:dashed}
+.slot.sel{border:2.5px solid var(--acc);box-shadow:0 0 0 3px var(--acc-bg)}
+.slot.pend::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px dashed var(--warn)}
+.slot.dim{opacity:.25}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mute)}.legend span{display:inline-flex;gap:5px;align-items:center}
+aside.ins{background:var(--s1);border-left:1px solid var(--line);padding:0;overflow:auto}
+.blk{padding:16px 18px;border-bottom:1px solid var(--line)}
+.ins h2{margin:4px 0 2px;font-size:19px}
+dl{display:grid;grid-template-columns:104px 1fr;gap:7px 10px;margin:0;font-size:13px}dt{color:var(--mute)}dd{margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.acts .b{justify-content:flex-start}
+.empty{color:var(--mute);text-align:center;padding:40px 20px}
+/* items table */
+.qrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.qbox{flex:1;display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:6px 10px;color:var(--mute)}
+.chip{background:var(--acc-bg);color:var(--acc);border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600}
+.chip.g{background:var(--s3);color:var(--ink)}
+.bulk{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--sel);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+.tbl{border:1px solid var(--line);border-radius:0 0 10px 10px;overflow:hidden;background:var(--s1)}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--s2)}
+td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--s2)}
+tr.s td{background:var(--sel)!important}
+.cb{width:15px;height:15px;border:1.5px solid var(--mute);border-radius:3px;display:inline-grid;place-items:center;vertical-align:-3px;font-size:10px}
+tr.s .cb{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.lnk{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px dashed var(--line)}.lnk:hover{color:var(--acc);border-color:var(--acc)}
+.drawer{position:fixed;top:54px;right:0;bottom:0;width:440px;background:var(--s1);border-left:1px solid var(--line);box-shadow:-12px 0 30px #0002;padding:18px;overflow:auto;transform:translateX(100%);transition:transform .2s}
+.drawer.open{transform:none}
+.steps{display:flex;gap:6px;margin:10px 0 14px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
+.map{display:grid;grid-template-columns:1fr 16px 1fr;gap:7px 6px;align-items:center;font-size:13px}
+.map .src{font:12px 'JetBrains Mono';background:var(--s3);border-radius:5px;padding:5px 8px}
+.map .dst{border:1px solid var(--line);border-radius:5px;padding:4px 8px;display:flex;justify-content:space-between}
+.map .dst.new{border-style:dashed;color:var(--mute)}
+.ok{color:var(--ok);font-weight:700}
+.note{font-size:13px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:6px;padding:9px 11px;margin-top:10px;background:var(--s1)}
+/* check in */
+.ci{display:grid;grid-template-columns:1fr 440px;min-height:calc(100vh - 54px)}
+.target{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.pick{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);background:var(--s2);border-radius:6px;padding:3px 8px;font-weight:600}
+.sheet td{padding:0;border-right:1px solid var(--line);height:34px}.sheet td:last-child{border-right:0}
+.sheet td>div{padding:6px 10px;display:flex;align-items:center;gap:6px}
+.sheet tr.n td{background:var(--new)}
+.sheet td.focus{outline:2px solid var(--acc);outline-offset:-2px}
+.err{color:var(--bad)}.sug{font-size:11px;color:var(--warn);margin-left:auto}
+.paste{display:flex;align-items:center;gap:10px;margin-top:10px;border:1.5px dashed var(--line);border-radius:10px;padding:12px;color:var(--mute);font-size:13px}
+.prev{background:var(--s2);border-left:1px solid var(--line);padding:20px}
+.pgrid{display:grid;grid-template-columns:16px repeat(9,1fr);gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:10px}
+.pc{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:9px 'JetBrains Mono';color:var(--mute)}
+.pc.old{background:var(--s3)}.pc.new{background:var(--acc-bg);border-color:var(--acc);color:var(--acc);font-weight:600}.pc.clash{border:2px solid var(--bad);color:var(--bad)}.pc.next{border:2px dashed var(--acc)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.sum div{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.sum b{display:block;font:600 20px 'JetBrains Mono'}.sum small{color:var(--mute);font-size:12px}
+.stepper{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.stepper span{display:flex;gap:6px;align-items:center}.stepper i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:11px 'JetBrains Mono';font-style:normal}.stepper .on{color:var(--ink);font-weight:600}.stepper .on i{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.stepper .ok2 i{background:var(--ink);border-color:var(--ink);color:var(--s1)}.stepper hr{width:20px;border:0;border-top:1px solid var(--line)}
+/* item */
+.item{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:20px 24px}
+.fam{display:grid;grid-template-columns:180px 50px 180px 50px 1fr;align-items:center}
+.node{border:1px solid var(--line);border-radius:7px;padding:9px 11px;background:var(--s2);font-size:13px}.node small{display:block;color:var(--mute);font:11px 'JetBrains Mono'}
+.node.me{border:2px solid var(--acc);background:var(--acc-bg)}.node.gone{opacity:.55;border-style:dashed}
+.conn{height:2px;background:var(--line);position:relative}.conn::after{content:attr(data-l);position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--mute);white-space:nowrap}
+.kids{display:flex;flex-direction:column;gap:6px;border-left:2px solid var(--line);padding-left:12px}
+.tl{position:relative}.tl::before{content:"";position:absolute;left:119px;top:16px;bottom:16px;width:2px;background:var(--line)}
+.ev{display:grid;grid-template-columns:96px 28px 1fr auto;gap:12px;padding:9px 0;align-items:start}
+.ev .t{text-align:right;color:var(--mute);font:12px 'JetBrains Mono';padding-top:4px}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;position:relative;z-index:1}
+.ev small{display:block;color:var(--mute)}
+.diff{display:inline-flex;gap:6px;font:12px 'JetBrains Mono';background:var(--s2);border:1px solid var(--line);border-radius:4px;padding:2px 8px;margin-top:4px}.diff s{color:var(--bad)}.diff ins{text-decoration:none;color:var(--ok)}
+.sec{padding:16px 18px}.sec h3{margin:0 0 4px;font-size:15px}.sec .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.toast{position:fixed;left:calc(50% + 112px);bottom:20px;transform:translateX(-50%) translateY(80px);opacity:0;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--s1);padding:8px 10px 8px 14px;border-radius:8px;font-size:13px;transition:.2s}
+.toast.on{transform:translateX(-50%);opacity:1}
+.toast .b{background:transparent;border-color:#ffffff40;color:var(--s1);height:26px}
+</style></head><body>
+<div class="app">
+<header class="bar">
+  <div class="brand"><span data-mark="26" style="color:var(--ink)"></span>LabFetch</div>
+  <label class="search"><span data-icon="search"></span><input id="q" placeholder="Fetch anything: name, ID, owner, note…"><span class="k">⌘K</span></label>
+  <div class="r"><button class="b"><span data-icon="scan"></span>Scan</button><a class="b p" href="#check-in" style="text-decoration:none"><span data-icon="plus"></span>Check in</a><span data-theme-btn></span><span class="av">NS</span></div>
+</header>
+<nav>
+  <a href="#storage" data-v="storage"><span data-icon="freezer"></span>Storage</a>
+  <a href="#items" data-v="items"><span data-icon="list"></span>Items<span class="n">4,812</span></a>
+  <a href="#check-in" data-v="check-in"><span data-icon="plus"></span>Check in</a>
+  <a href="#item" data-v="item"><span data-icon="history"></span>Last opened item</a>
+  <a><span data-icon="clock"></span>Pending details<span class="n">3</span></a>
+  <a><span data-icon="cart"></span>Low stock<span class="n">3</span></a>
+  <a><span data-icon="tag"></span>Labels</a>
+  <h6>Freezers</h6><div id="navfz"></div>
+  <h6>Lab</h6><a><span data-icon="users"></span>People &amp; access</a><a><span data-icon="gear"></span>Settings</a>
+</nav>
+<main>
+<!-- STORAGE -->
+<section class="view" id="v-storage"><div class="storage"><div class="page">
+  <div class="crumb"><button><span data-icon="map" data-size="13"></span>B214 · Cold store</button><span data-icon="chevron" data-size="12"></span><button>−80 °C Freezer 2</button><span data-icon="chevron" data-size="12"></span><button>Rack B</button><span data-icon="chevron" data-size="12"></span><button class="on" id="crumbBox">Plasmids · Box 3</button></div>
+  <div class="th"><h1 id="boxTitle">Plasmids · Box 3</h1><span class="badge">9×9</span><span class="badge" id="fill"></span>
+    <div class="r"><button class="b"><span data-icon="import"></span>Paste a column</button><button class="b"><span data-icon="print"></span>Box map</button><button class="b"><span data-icon="tag"></span>Labels</button></div></div>
+  <div class="split">
+    <div class="col"><h4>Freezer 2 · front</h4><div class="fridge"><div class="disp"><span>−80 °C</span><span>64%</span></div><div id="fridge" style="display:contents"></div></div>
+      <div style="font-size:12px;color:var(--mute);margin-top:8px">Dots mark search matches.</div></div>
+    <div class="col"><h4>Rack B · shelf 2</h4><div id="boxes"></div></div>
+    <div class="col card boxcard"><div class="tool">Colour by <div class="seg" id="colorBy"><button class="on" data-c="type">Type</button><button data-c="owner">Owner</button><button data-c="none">None</button></div><span class="r" id="selInfo"></span></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend" id="legend"></div></div>
+  </div>
+</div>
+<aside class="ins" id="ins"></aside></div></section>
+
+<!-- ITEMS -->
+<section class="view" id="v-items"><div class="page">
+  <div class="th"><h1>Items</h1><span class="badge">4,812</span><div class="r"><button class="b"><span data-icon="import"></span>Export CSV</button><button class="b p" id="openImport"><span data-icon="import"></span>Import…</button></div></div>
+  <div class="qrow"><div class="qbox"><span data-icon="filter"></span><span class="chip">freezer: −80 °C 2</span><span class="chip g">box: Plasmids · Box 3</span><span>add a filter…</span></div><button class="b">Columns</button><button class="b">Save view</button></div>
+  <div class="bulk"><span class="cb">✓</span><b id="nsel">3 selected</b><button class="b sm"><span data-icon="print"></span>Print labels</button><button class="b sm"><span data-icon="move"></span>Move to…</button><button class="b sm"><span data-icon="users"></span>Change owner</button><span class="r" style="color:var(--mute)">Tip: paste into any column to fill it</span></div>
+  <div class="tbl"><table><thead><tr><th style="width:34px"></th><th>Name</th><th>ID</th><th>Type</th><th>Location</th><th>Conc.</th><th>Owner</th><th>Added</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<div class="drawer" id="drawer">
+  <div style="display:flex;align-items:center"><b style="font-size:17px">Import plasmids.xlsx</b><button class="b sm r" id="closeImport"><span data-icon="x"></span></button></div>
+  <div style="color:var(--mute);font-size:13px">Step 2 of 3 · Match columns</div><div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+  <div class="card" style="padding:14px"><b>5 of 6 columns matched</b><div style="color:var(--mute);font-size:13px;margin:2px 0 12px">Only “Name” is required. Unmatched columns become notes.</div>
+    <div class="map"><span class="src">Plasmid</span>→<span class="dst"><b>Name</b><span class="ok">✓</span></span><span class="src">Box/Pos</span>→<span class="dst">Location<span class="ok">✓</span></span><span class="src">ng/ul</span>→<span class="dst">Concentration<span class="ok">✓</span></span><span class="src">Who</span>→<span class="dst">Owner<span class="ok">✓</span></span><span class="src">Date</span>→<span class="dst">Date added<span class="ok">✓</span></span><span class="src">Resistance</span>→<span class="dst new">+ New field ▾</span></div></div>
+  <div class="note"><b>2 rows</b> point to taken slots (C5, D1). They’ll go to the next free slot unless you choose otherwise.</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="b">Back</button><button class="b p">Preview 118 items</button></div>
+  <div style="color:var(--mute);font-size:12px;text-align:right;margin-top:8px">The whole import can be undone in one click.</div>
+</div></section>
+
+<!-- CHECK IN -->
+<section class="view" id="v-check-in"><div class="ci"><div class="page">
+  <div class="stepper"><span class="ok2"><i>✓</i>Where</span><hr><span class="on"><i>2</i>What</span><hr><span><i>3</i>Labels</span><div class="r"><button class="b">Save draft</button><button class="b p" id="doCheckin">Check in 12 items</button></div></div>
+  <div class="th"><h1>Check in a batch</h1></div>
+  <div class="target"><span data-icon="box"></span>Into <span class="pick">Oligos · Box 2 ▾</span> from <span class="pick mono">C4 ▾</span> filling <span class="pick">across rows ▾</span><span class="r" style="color:var(--mute)">Defaults: <b style="color:var(--ink)">Oligo</b> · <b style="color:var(--ink)">you</b> · <b style="color:var(--ink)">today</b></span></div>
+  <div class="tbl" style="border-radius:10px"><table class="sheet"><thead><tr><th style="width:60px">Slot</th><th>Name <span style="color:var(--acc)">*</span></th><th style="width:130px">Type</th><th style="width:110px">Conc.</th><th style="width:70px">Owner</th><th>Notes</th></tr></thead><tbody id="sheet"></tbody></table></div>
+  <div class="paste"><span data-icon="import"></span>Paste more rows (⌘V). Columns are matched by header, or by order.<span class="r mono">or drop .csv / .xlsx</span></div>
+</div>
+<aside class="prev"><div style="font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Live preview · Oligos · Box 2</div>
+  <div class="pgrid" id="pgrid"></div>
+  <div class="sum"><div><small>New</small><b style="color:var(--acc)">12</b></div><div><small>Already here</small><b>31</b></div><div><small>Free after</small><b>38</b></div></div>
+  <div class="note"><b>D2 is taken</b> by gRNA-07. Row 8 moves to <span class="mono">D3</span>. <a style="color:var(--acc)">Change</a></div>
+  <div class="note" style="border-left-color:var(--acc)">“oligo” and “Oligo” look like the same type. We’ll use <b>Oligo</b>.</div>
+</aside></div></section>
+
+<!-- ITEM -->
+<section class="view" id="v-item"><div class="item"><div>
+  <div class="crumb"><a href="#storage" class="lnk" style="font-weight:400">Plasmids · Box 3</a><span data-icon="chevron" data-size="12"></span>C5</div>
+  <div class="th"><span id="itemGlyph"></span><h1>pET28a-GFP</h1><span class="badge">LF-3MK</span><div class="r"><button class="b p"><span data-icon="take"></span>Take one</button><button class="b"><span data-icon="move"></span>Move</button><button class="b"><span data-icon="split"></span>Aliquot</button><button class="b"><span data-icon="tag"></span>Label</button></div></div>
+  <div class="tabs"><span>Details</span><span class="on">History &amp; family</span><span>Files</span><span>Comments · 2</span></div>
+  <div class="card sec" style="margin-bottom:16px"><h3>Family</h3><div class="sub">Built from actions like aliquot and “made from”. Nobody draws this by hand.</div>
+    <div class="fam"><div class="node gone"><small>LF-1A0 · used up</small><b>pET28a (Addgene)</b></div><div class="conn" data-l="made from"></div><div class="node"><small>LF-2Q9 · Box 1 · A4</small><b>pET28a</b></div><div class="conn" data-l="cloned GFP"></div>
+    <div class="kids"><div class="node me"><small>LF-3MK · Box 3 · C5</small><b>pET28a-GFP</b> · this tube</div><div style="display:flex;gap:6px"><div class="node" style="flex:1"><small>-A1 · C6</small>aliquot</div><div class="node" style="flex:1"><small>-A2 · C7</small>aliquot</div><div class="node gone" style="flex:1"><small>-A3</small>used up</div></div></div></div></div>
+  <div class="card sec"><h3>History</h3><div class="sub">Every change keeps who, when and why. It can’t be edited or deleted.</div><div class="tl" id="tl"></div></div>
+</div>
+<aside><div class="card sec" style="margin-bottom:16px"><h3>Right now</h3><dl style="margin-top:10px"><dt>Where</dt><dd>−80 °C Freezer 2 › Rack B › Box 3 · <b class="mono">C5</b></dd><dt>Concentration</dt><dd class="mono">120 ng/µL</dd><dt>Left</dt><dd class="mono">35 µL</dd><dt>Owner</dt><dd>Nived S.</dd><dt>Visible to</dt><dd>Protein lab</dd><dt>Notes</dt><dd>Midiprep, sequence verified (T7 fwd).</dd></dl></div>
+  <div class="card sec" style="display:flex;gap:12px;align-items:center"><svg width="70" height="70" viewBox="-1 -1 23 23" style="background:#fff;border-radius:6px" id="qr"></svg><div style="font-size:13px;color:var(--mute)"><span data-icon="lock" data-size="12"></span> Private QR. Opens only for lab members.<br><a class="lnk" style="font-weight:500">Print label</a></div></div></aside>
+</div></section>
+</main></div>
+<div class="toast" id="toast"><span data-icon="check"></span><span id="toastMsg"></span><button class="b" id="undo"><span data-icon="undo"></span>Undo</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const owners={NS:'#0f7c86',AK:'#b25e00',MR:'#7b5cd6',JL:'#c4321f',TP:'#4a7a2a'};
+let selected=22,colorBy='type';
+// nav freezers
+$('navfz').innerHTML=LF.freezers.map(f=>`<a class=fz href="#storage">${f.name}<span class=meter><i style="width:${f.used*100}%;${f.used>.8?'background:var(--warn)':''}"></i></span></a>`).join('');
+// fridge
+let fh='';for(let s=1;s<=4;s++){fh+='<div class=shelf>';for(let r=0;r<5;r++){const on=s===2&&r===1;fh+=`<div class="rack ${on?'on hit':''} ${s===3&&r===3?'hit':''}">${'ABCDE'[r]}${s}</div>`}fh+='</div>'}$('fridge').innerHTML=fh;
+$('boxes').innerHTML=[['Plasmids · Box 1','73/81'],['Plasmids · Box 2','61/81'],['Plasmids · Box 3',LF.filled+'/81'],['Oligos · Box 1','40/81'],['Antibodies · Box 1','22/81'],['Free space','']].map((b,i)=>`<button class="bx ${i===2?'on':''}" ${b[1]?'':'style="border-style:dashed;color:var(--mute)"'}>${LF.icon('box',14)}<span>${b[0]}</span><span class=f>${b[1]}</span></button>`).join('');
+function drawGrid(){
+  let h='<div></div>'+[...Array(9)].map((_,i)=>`<div class=ax>${i+1}</div>`).join('');
+  LF.slots.forEach((s,i)=>{if(s.col===0)h+=`<div class=ax>${s.pos[0]}</div>`;
+    const col=colorBy==='type'?LF.typeVar(s.type):colorBy==='owner'?owners[s.owner]:'var(--mute)';
+    h+=`<button class="slot ${s.type?'':'e'} ${i===selected?'sel':''} ${s.pending?'pend':''}" data-i=${i} title="${s.pos} · ${s.name||'empty'}">${s.type?LF.glyph(s.type,16,col):''}</button>`});
+  $('grid').innerHTML=h;
+  $('grid').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;drawGrid();drawIns()});
+  $('legend').innerHTML=colorBy==='owner'?Object.entries(owners).map(([k,c])=>`<span><i style="width:10px;height:10px;border-radius:50%;background:${c}"></i>${k}</span>`).join(''):Object.keys(LF.types).map(k=>`<span>${LF.glyph(k)}${LF.types[k].label}</span>`).join('')+`<span><i style="width:12px;height:12px;border:2px dashed var(--warn);border-radius:50%"></i>Needs details</span>`;
+}
+function drawIns(){
+  const s=LF.slots[selected];$('selInfo').innerHTML=`<span class=mono>${s.pos}</span> selected`;
+  if(!s.type){$('ins').innerHTML=`<div class=blk><div class=mono style="color:var(--mute)">Box 3 · ${s.pos}</div><h2>Empty slot</h2></div><div class=blk><div class=acts style="grid-template-columns:1fr"><a class="b p" href="#check-in" style="text-decoration:none">${LF.icon('plus')}Add item here</a><button class=b>${LF.icon('import')}Paste a column from here</button><button class=b>${LF.icon('move')}Move an item here</button></div></div><div class=empty>Tip: scan a tube while this slot is selected to put it here.</div>`;return}
+  const x=selected===22?LF.selected:{...s,conc:'—',volume:'—',madeFrom:'—',notes:'—',history:[['Created','by import','12 Mar']]};
+  $('ins').innerHTML=`<div class=blk><div style="display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12.5px">${LF.glyph(s.type)}${LF.types[s.type].label}<span class=mono style="margin-left:auto">${s.id}</span></div><h2>${s.name}</h2><div class=mono style="color:var(--mute)">Box 3 · ${s.pos}${s.pending?' · <span style="color:var(--warn)">needs details</span>':''}</div></div>
+  <div class=blk><dl><dt>Concentration</dt><dd class=mono>${x.conc}</dd><dt>Volume</dt><dd class=mono>${x.volume}</dd><dt>Owner</dt><dd>${s.owner}</dd><dt>Made from</dt><dd>${x.madeFrom}</dd><dt>Notes</dt><dd>${x.notes}</dd></dl></div>
+  <div class=blk><div class=acts><button class="b p" onclick="toast('Took 1 × ${s.name}')">${LF.icon('take')}Take one</button><button class=b>${LF.icon('move')}Move</button><button class=b>${LF.icon('split')}Aliquot</button><button class=b onclick="toast('Marked ${s.name} as used up')">${LF.icon('trash')}Used up</button></div>
+  <a class=lnk href="#item" style="display:inline-block;margin-top:12px;font-weight:500">Open full history &amp; family →</a></div>
+  <div class=blk><b style="font-size:13px">Recent</b>${x.history.map(h=>`<div style="display:flex;gap:8px;font-size:12.5px;padding:5px 0">${h[0]}<span class=mono style="margin-left:auto;color:var(--mute)">${h[1]} · ${h[2]}</span></div>`).join('')}</div>`;
+}
+$('colorBy').querySelectorAll('button').forEach(b=>b.onclick=()=>{colorBy=b.dataset.c;$('colorBy').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawGrid()});
+$('fill').textContent=LF.filled+'/81';
+// items table
+const rows=[LF.selected,...LF.slots.filter((s,i)=>s.type&&i!==22).slice(0,19)];const concs=['120 ng/µL','85 ng/µL','1 µg/µL','—','250 ng/µL','40 ng/µL'];const sel=new Set([0,1,2]);
+function drawTable(){$('tb').innerHTML=rows.map((s,i)=>`<tr class="${sel.has(i)?'s':''}" data-i=${i}><td><span class=cb>${sel.has(i)?'✓':''}</span></td><td><a class=lnk href="#item">${s.name}</a></td><td class=mono>${s.id}</td><td>${LF.glyph(s.type)} ${LF.types[s.type].label}</td><td style="color:var(--mute)">F2 › B › Box 3 · <b class=mono style="color:var(--ink)">${s.pos}</b></td><td class=mono>${concs[i%6]}</td><td class=mono>${s.owner}</td><td class=mono style="color:var(--mute)">2026-03-${String(i%27+1).padStart(2,'0')}</td></tr>`).join('');
+ $('tb').querySelectorAll('tr').forEach(tr=>tr.querySelector('.cb').onclick=()=>{const i=+tr.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);$('nsel').textContent=sel.size+' selected';drawTable()})}
+$('openImport').onclick=()=>$('drawer').classList.add('open');$('closeImport').onclick=()=>$('drawer').classList.remove('open');
+// check-in sheet
+const ci=[['C4','F-1123 fwd','Oligo','100 µM','NS',''],['C5','R-1124 rev','Oligo','100 µM','NS',''],['C6','gRNA-08','Oligo','','NS','targets exon 2'],['C7','gRNA-09','oligo','','NS',''],['C8','qPCR-GAPDH F','Oligo','10 µM','AK',''],['C9','qPCR-GAPDH R','Oligo','10 µM','AK',''],['D1','T7 fwd','Oligo','10 µM','',''],['D3','SP6 rev','Oligo','10 µM','','D2 taken → moved'],['D4','M13 fwd','Oligo','','',''],['D5','M13 rev','Oligo','','',''],['D6','','Oligo','','',''],['D7','pGEX seq 5′','Oligo','','','']];
+$('sheet').innerHTML=ci.map((r,i)=>`<tr class=n><td><div class=mono>${r[0]}</div></td><td class="${i===10?'focus':''}"><div>${r[1]||'<span class=err>Name needed</span>'}</div></td><td><div>${LF.glyph('oligo')}${r[2]}${r[2]==='oligo'?'<span class=sug>→ Oligo</span>':''}</div></td><td><div class=mono>${r[3]||'<span style="color:var(--mute)">—</span>'}</div></td><td><div class=mono>${r[4]||'<span style="color:var(--mute)">NS</span>'}</div></td><td><div style="color:var(--mute)">${r[5]}</div></td></tr>`).join('');
+const R='ABCDEFGHI',ns=new Set(ci.map(r=>r[0]));let ph='<div></div>'+[...Array(9)].map((_,i)=>`<div class=ax>${i+1}</div>`).join('');
+for(let r=0;r<9;r++){ph+=`<div class=ax>${R[r]}</div>`;for(let c=1;c<=9;c++){const p=R[r]+c;let cl='';if(ns.has(p))cl='new';else if(p==='D2')cl='clash';else if(p==='D8')cl='next';else if(r<2||(r===2&&c<4)||(r>4&&(r*c)%3===0))cl='old';ph+=`<div class="pc ${cl}">${cl==='new'?p:cl==='old'?LF.glyph('oligo',10,'var(--mute)'):cl==='clash'?'!':''}</div>`}}
+$('pgrid').innerHTML=ph;
+$('doCheckin').onclick=()=>toast('Checked in 12 oligos to Box 2');
+// item
+$('itemGlyph').innerHTML=LF.glyph('plasmid',20);$('qr').innerHTML=LF.qr(5,'#13202a');
+const ev=[['Today 09:14','take','Took 5 µL','for Western blot','NS'],['2 days ago','move','Moved','Box 1 · C2 → Box 3 · C5 · “consolidating plasmid boxes”','NS'],['14 Mar','edit','Edited concentration','diff','AK'],['12 Mar','split','Split into 3 aliquots','-A1 C6 · -A2 C7 · -A3 Box 4 A1','NS'],['12 Mar','plus','Created','by import: plasmids.xlsx, row 18','NS']];
+$('tl').innerHTML=ev.map(e=>`<div class=ev><span class=t>${e[0]}</span><span class=dot>${LF.icon(e[1],14)}</span><div><b>${e[2]}</b>${e[3]==='diff'?'<br><span class=diff>conc. <s>100 ng/µL</s> → <ins>120 ng/µL</ins></span>':`<small>${e[3]}</small>`}</div><span class="av" style="width:24px;height:24px;border-radius:5px;font-size:10px">${e[4]}</span></div>`).join('');
+// toast
+let tt;function toast(m){$('toastMsg').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4000)}
+$('undo').onclick=()=>{$('toast').classList.remove('on')};
+// search jumps to the item in storage
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){selected=22;location.hash='#storage';drawGrid();drawIns();toast('Fetched pET28a-GFP · Box 3 · C5')}});
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();$('q').focus()}});
+// routing
+function route(){const v=(location.hash||'#storage').slice(1);const ok=['storage','items','check-in','item'].includes(v)?v:'storage';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));$('drawer').classList.remove('open')}
+addEventListener('hashchange',route);
+drawGrid();drawIns();drawTable();LF.hydrate();route();
+</script></body></html>
