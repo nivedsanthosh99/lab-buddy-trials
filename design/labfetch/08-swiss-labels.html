@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 08 Swiss / Labels</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--paper:#f5f4f0;--red:#e5321b;--mute:#6c6c68;--line:#111}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.4 Archivo,Helvetica,Arial,sans-serif}
+header{display:grid;grid-template-columns:260px 1fr auto;border-bottom:2px solid var(--ink);align-items:stretch}
+.logo{padding:14px 20px;border-right:2px solid var(--ink);font:900 26px Archivo;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+.logo span{color:var(--red)}
+nav{display:flex}nav a{padding:0 20px;display:flex;align-items:center;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.06em;border-right:1px solid #1113}
+nav a.on{background:var(--ink);color:var(--paper)}
+.hs{display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:600}
+.body{display:grid;grid-template-columns:260px 1fr 340px;min-height:calc(100vh - 66px)}
+.side{border-right:2px solid var(--ink);padding:20px}
+.side h5,.right h5{margin:0 0 10px;font:700 11px 'Archivo Narrow';text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+.tpl{border:1.5px solid var(--ink);padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;background:#fff}
+.tpl.on{background:var(--ink);color:#fff}
+.tpl small{font-family:'Archivo Narrow';color:var(--mute)}.tpl.on small{color:#bbb}
+.center{padding:28px 36px;display:flex;flex-direction:column}
+h1{font:900 76px/0.9 Archivo;letter-spacing:-.05em;margin:0}
+h1 em{font-style:normal;color:var(--red)}
+.sub{margin:10px 0 28px;font-size:16px;max-width:560px}
+.stage{flex:1;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;position:relative;
+background-image:radial-gradient(#0002 1px,transparent 1px);background-size:14px 14px}
+.label{width:520px;height:200px;background:#fff;border:1.5px solid var(--ink);border-radius:14px;display:grid;grid-template-columns:150px 1fr;box-shadow:12px 12px 0 var(--ink)}
+.label .qr{border-right:1.5px dashed #999;display:grid;place-items:center}
+.label .tx{padding:18px 22px;display:flex;flex-direction:column}
+.label .nm{font:800 34px/1 Archivo;letter-spacing:-.03em;outline:2px solid var(--red);outline-offset:4px}
+.label .row{display:flex;gap:18px;margin-top:auto;font:700 15px 'Archivo Narrow'}
+.label .row span{border-top:2px solid var(--ink);padding-top:4px;flex:1}
+.handle{position:absolute;width:8px;height:8px;background:var(--red)}
+.ruler{position:absolute;top:10px;left:10px;font:700 11px 'Archivo Narrow';color:var(--mute)}
+.right{border-left:2px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:20px}
+.fld{display:flex;justify-content:space-between;border-bottom:1px solid #1113;padding:8px 0}
+.fld b{font-weight:700}
+.sheet{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#fff;border:1.5px solid var(--ink);padding:8px}
+.sheet i{height:18px;border:1px solid #bbb;border-radius:3px}.sheet i.u{background:#ddd;border-color:#ddd}.sheet i.n{background:var(--red);border-color:var(--red)}
+.go{background:var(--red);color:#fff;border:0;padding:18px;font:800 18px Archivo;text-transform:uppercase;letter-spacing:.02em;display:flex;justify-content:space-between}
+.out{display:flex;gap:6px}.out span{flex:1;text-align:center;border:1.5px solid var(--ink);padding:8px;font-weight:700;font-size:12px}.out span.on{background:var(--ink);color:#fff}
+</style></head><body>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" fill="#111"/><path d="M9 7v17h10" fill="none" stroke="#f5f4f0" stroke-width="4"/><path d="M19 7h8M19 7v17M19 15h6" fill="none" stroke="#e5321b" stroke-width="4"/><path d="M9 7c-4 1-5 4-4 8" fill="none" stroke="#f5f4f0" stroke-width="3"/></svg><div>Lab<span>Fetch</span></div></div>
+  <nav><a>Storage</a><a>Items</a><a class="on">Labels</a><a>Inventory</a><a>Import</a></nav>
+  <div class="hs">⌕ Fetch <span style="border:1.5px solid #111;padding:2px 6px;font-size:11px">⌘K</span></div>
+</header>
+<div class="body">
+  <div class="side">
+    <h5>Templates</h5>
+    <div class="tpl on"><div><b>Cryo tube · side</b><br><small>13 × 38 mm · QR + 3 lines</small></div>→</div>
+    <div class="tpl"><div><b>Cryo cap · round</b><br><small>Ø 10 mm · short ID</small></div></div>
+    <div class="tpl"><div><b>Box lid</b><br><small>76 × 25 mm · box map QR</small></div></div>
+    <div class="tpl"><div><b>Reagent bottle</b><br><small>50 × 25 mm · hazard line</small></div></div>
+    <div class="tpl" style="border-style:dashed;background:none"><b>+ New template</b></div>
+    <h5 style="margin-top:24px">Printing</h5>
+    <div style="font-size:13px">The 4 tubes from <b>Aliquot pET28a-GFP</b><br><span style="color:var(--mute)">LF-3MK-A1 → A4</span></div>
+  </div>
+  <div class="center">
+    <h1>Print<br>it <em>right.</em></h1>
+    <div class="sub">Any label sheet, any printer. Edit once, then print one tube, a whole box, or a search result.</div>
+    <div class="stage">
+      <span class="ruler">SCALE 4:1 · 13 × 38 MM</span>
+      <div class="label"><div class="qr"><svg width="110" height="110" viewBox="0 0 21 21" id="qr"></svg></div>
+        <div class="tx"><div style="font:700 12px 'Archivo Narrow';color:var(--mute);margin-bottom:10px">LF-3MK-A1</div><div class="nm">pET28a-GFP</div>
+        <div class="row"><span>120 ng/µL</span><span>NS</span><span>12.03.26</span></div></div></div>
+    </div>
+  </div>
+  <div class="right">
+    <div><h5>Fields on this label</h5>
+      <div class="fld"><b>Name</b><span>Large · 1 line</span></div><div class="fld"><b>Short ID</b><span>Above name</span></div>
+      <div class="fld"><b>Concentration</b><span>✓</span></div><div class="fld"><b>Owner</b><span>Initials</span></div><div class="fld"><b>Date</b><span>DD.MM.YY</span></div>
+      <div class="fld" style="color:var(--mute)"><span>+ Add field</span><span></span></div></div>
+    <div><h5>Start position on sheet</h5><div class="sheet" id="sheet"></div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px">Half-used sheet? Click where the first label goes.</div></div>
+    <div><h5>Output</h5><div class="out"><span class="on">PDF</span><span>Zebra</span><span>Brady</span><span>DYMO</span></div></div>
+    <button class="go" style="margin-top:auto"><span>Print 4 labels</span><span>→</span></button>
+  </div>
+</div>
+<script src="shared/data.js"></script>
+<script>
+document.getElementById('qr').innerHTML=LF.qr(13,'#111');
+document.getElementById('sheet').innerHTML=[...Array(40)].map((_,i)=>`<i class="${i<17?'u':i<21?'n':''}"></i>`).join('');
+</script></body></html>

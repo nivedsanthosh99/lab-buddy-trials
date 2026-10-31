@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 02 Black Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d10;--p1:#12151a;--p2:#191d24;--line:#232832;--ink:#e7eaf0;--mute:#7c8596;--acc:#f5b83d;
+--plasmid:#5b9cff;--cell:#3fd69b;--antibody:#c27bff;--oligo:#f5b83d;--reagent:#8a94a6;--sample:#ff6b8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.app{display:grid;grid-template-columns:56px 260px 1fr;height:100vh;min-height:720px}
+.rail{background:var(--p1);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
+.rail a{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mute);text-decoration:none;font-size:16px}
+.rail a.on{background:var(--p2);color:var(--acc)}
+.list{background:var(--p1);border-right:1px solid var(--line);overflow:auto}
+.list h3{margin:0;padding:16px 16px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:500}
+.fz{padding:10px 16px;border-left:2px solid transparent;cursor:pointer}
+.fz.on{background:var(--p2);border-color:var(--acc)}
+.fz .ft{display:flex;justify-content:space-between}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:8px}.bar i{display:block;height:100%;border-radius:2px;background:var(--mute)}
+.fz.on .bar i{background:var(--acc)}
+.bx{display:flex;justify-content:space-between;padding:6px 16px 6px 30px;color:var(--mute)}.bx.on{color:var(--ink)}
+main{display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.crumb{color:var(--mute)}.crumb b{color:var(--ink);font-weight:500}
+.pill{border:1px solid var(--line);border-radius:6px;padding:5px 10px;color:var(--mute);background:var(--p1)}
+.pill.acc{color:#111;background:var(--acc);border-color:var(--acc);font-weight:600}
+.body{display:grid;grid-template-columns:1fr 360px;overflow:hidden}
+.stage{padding:24px;overflow:auto;position:relative}
+.grid{display:grid;grid-template-columns:22px repeat(9,1fr);gap:4px;max-width:620px}
+.lab{color:var(--mute);font-size:11px;display:grid;place-items:center}
+.slot{aspect-ratio:1;border-radius:6px;background:var(--p1);border:1px solid var(--line);position:relative;padding:5px;font-size:10px;overflow:hidden;cursor:pointer}
+.slot .t{position:absolute;left:0;top:0;bottom:0;width:3px}
+.slot .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);padding-left:2px}
+.slot .p{color:var(--mute);font-size:9px;padding-left:2px}
+.slot.f{background:var(--p2)}
+.slot.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 20px #f5b83d33}
+.slot.dim{opacity:.25}
+.detail{border-left:1px solid var(--line);background:var(--p1);padding:20px;overflow:auto}
+.detail h2{margin:4px 0;font-size:18px;font-weight:600}
+.kv{display:grid;grid-template-columns:100px 1fr;gap:6px 10px;margin:16px 0;font-size:12px}.kv span:nth-child(odd){color:var(--mute)}
+.btns{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.b{background:var(--p2);border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:6px;font:500 12px inherit;display:flex;justify-content:space-between}
+.b kbd{color:var(--mute)}
+.status{display:flex;gap:18px;padding:8px 22px;border-top:1px solid var(--line);color:var(--mute);font-size:12px;background:var(--p1)}
+.status b{color:var(--ink);font-weight:500}
+/* command palette */
+.veil{position:absolute;inset:0;background:#0b0d10b0;backdrop-filter:blur(2px)}
+.cmd{position:absolute;left:50%;top:48px;transform:translateX(-50%);width:600px;background:#14181e;border:1px solid #2e3440;border-radius:12px;box-shadow:0 30px 80px #000a;overflow:hidden}
+.cmd .in{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.cmd .in .cur{width:2px;height:18px;background:var(--acc);animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:0}}
+.cmd .grp{padding:8px 16px 4px;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.cmd .it{display:flex;align-items:center;gap:12px;padding:9px 16px}
+.cmd .it.on{background:#1d222b;box-shadow:inset 2px 0 var(--acc)}
+.cmd .it small{color:var(--mute);margin-left:auto}
+.sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+.cmd .foot{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:11px}
+mark{background:none;color:var(--acc)}
+</style></head><body>
+<div class="app">
+<div class="rail">
+  <svg width="32" height="32" viewBox="0 0 32 32" style="margin-bottom:10px"><rect x="2" y="2" width="28" height="28" rx="8" fill="#f5b83d"/><path d="M11 8v13h9" fill="none" stroke="#0b0d10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 8c-3.5 0-5 2.5-5 5.5 0 1.7.9 2.6 2 2.5" fill="none" stroke="#0b0d10" stroke-width="3" stroke-linecap="round"/><circle cx="22.5" cy="10.5" r="2" fill="#0b0d10"/></svg>
+  <a class="on" title="Storage">▦</a><a title="Inventory">◫</a><a title="Labels">⎙</a><a title="Scans">⌁</a><a title="Import">⇅</a>
+  <a style="margin-top:auto" title="Settings">⚙</a>
+</div>
+<div class="list">
+  <h3>Storage · B-wing</h3>
+  <div id="fz"></div>
+</div>
+<main>
+  <div class="top"><span class="crumb mono">freezer-2 / rack-b / <b>plasmids-box-3</b></span>
+    <span style="margin-left:auto" class="pill mono">⌘K fetch</span><span class="pill">Colour: type ▾</span><span class="pill acc">+ Check in</span></div>
+  <div class="body">
+    <div class="stage">
+      <div class="grid" id="grid"></div>
+      <div class="veil"></div>
+      <div class="cmd">
+        <div class="in"><span style="color:var(--acc)" class="mono">fetch›</span><span>pet28</span><span class="cur"></span><span class="mono" style="margin-left:auto;color:var(--mute);font-size:11px">6 hits · 14 ms</span></div>
+        <div class="grp">Items</div>
+        <div class="it on"><span class="sw" style="background:var(--plasmid)"></span><span><mark>pET28</mark>a-GFP</span><small class="mono">F2 › B › Box 3 · C5</small></div>
+        <div class="it"><span class="sw" style="background:var(--plasmid)"></span><span><mark>pET28</mark>a</span><small class="mono">F2 › B › Box 1 · A4</small></div>
+        <div class="it"><span class="sw" style="background:var(--plasmid)"></span><span><mark>pET28</mark>a-His-SUMO</span><small class="mono">F1 › A › Box 9 · D2</small></div>
+        <div class="it"><span class="sw" style="background:var(--oligo)"></span><span>T7 fwd (for <mark>pET28</mark>)</span><small class="mono">−20 › Oligos 2 · B7</small></div>
+        <div class="grp">Actions</div>
+        <div class="it"><span>↳</span><span>Take one <b>pET28a-GFP</b></span><small class="mono">T</small></div>
+        <div class="it"><span>↳</span><span>Move <b>pET28a-GFP</b> to…</span><small class="mono">M</small></div>
+        <div class="it"><span>↳</span><span>Print labels for search results</span><small class="mono">P</small></div>
+        <div class="foot"><span>↑↓ navigate</span><span>↵ open</span><span>⇥ actions</span><span style="margin-left:auto">Did you mean <span style="color:var(--ink)">pET-28a</span>? also matched</span></div>
+      </div>
+    </div>
+    <div class="detail" id="detail"></div>
+  </div>
+  <div class="status mono"><span>● online</span><span><b>4,812</b> items</span><span><b>180</b> boxes</span><span style="color:var(--acc)">3 pending scans</span><span>3 low stock</span><span style="margin-left:auto">scanner: listening ⌁</span></div>
+</main>
+</div>
+<script src="shared/data.js"></script>
+<script>
+const C={plasmid:'var(--plasmid)',cell:'var(--cell)',antibody:'var(--antibody)',oligo:'var(--oligo)',reagent:'var(--reagent)',sample:'var(--sample)'};
+const g=document.getElementById('grid');g.innerHTML='<div></div>'+[...Array(9)].map((_,i)=>`<div class=lab>${i+1}</div>`).join('');
+LF.slots.forEach((s,i)=>{if(s.col===0)g.innerHTML+=`<div class=lab>${s.pos[0]}</div>`;
+g.innerHTML+=s.type?`<div class="slot f ${i===22?'sel':''}"><i class=t style="background:${C[s.type]}"></i><span class=n>${s.name}</span><span class="p mono">${s.pos}</span></div>`:`<div class=slot><span class="p mono">${s.pos}</span></div>`});
+document.getElementById('fz').innerHTML=LF.freezers.map((f,i)=>`<div class="fz ${i===1?'on':''}"><div class=ft><span>${f.name}</span><span class=mono style="color:var(--mute)">${Math.round(f.used*100)}%</span></div><div class=bar><i style="width:${f.used*100}%"></i></div></div>`+(i===1?['Rack A · 12 boxes','Rack B · 9 boxes','  Plasmids · Box 1','  Plasmids · Box 2','  Plasmids · Box 3','  Oligos · Box 1'].map((t,j)=>`<div class="bx mono ${j===4?'on':''}"><span>${t.replace('  ','↳ ')}</span>${j===4?'<span style="color:var(--acc)">●</span>':''}</div>`).join(''):'')).join('');
+const x=LF.selected;
+document.getElementById('detail').innerHTML=`<div class=mono style="color:var(--mute)">${x.id} · ${x.pos}</div><h2>${x.name}</h2><span class=pill style="color:var(--plasmid)">plasmid</span>
+<div class=kv><span>Location</span><span>${x.path.join(' › ')}</span><span>Conc.</span><span class=mono>${x.conc}</span><span>Volume</span><span class=mono>${x.volume}</span><span>Owner</span><span>NS</span><span>Made from</span><span style="color:var(--acc)">${x.madeFrom}</span><span>Notes</span><span>${x.notes}</span></div>
+<div class=btns><button class=b>Take one <kbd>T</kbd></button><button class=b>Move <kbd>M</kbd></button><button class=b>Aliquot <kbd>A</kbd></button><button class=b>Used up <kbd>U</kbd></button><button class=b>Print label <kbd>P</kbd></button><button class=b>History <kbd>H</kbd></button></div>
+<div style="display:flex;gap:12px;margin-top:18px;align-items:center"><svg width=72 height=72 viewBox="-1 -1 23 23" style="background:#e7eaf0;border-radius:6px">${LF.qr(5,'#0b0d10')}</svg><span style="color:var(--mute);font-size:12px">Private QR · opens only for lab members</span></div>
+<div style="margin-top:18px;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em">Log</div>
+${x.history.map(h=>`<div class=mono style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px"><span>${h[0]}</span><span style="color:var(--mute)">${h[2]}</span></div>`).join('')}`;
+</script></body></html>

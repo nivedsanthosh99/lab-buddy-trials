@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 07 Data grid</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f7f7f5;--line:#e7e6e1;--ink:#1c1c1a;--mute:#76756f;--acc:#1f8f5f;--acc2:#e7f5ee;--sel:#fff8db}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font:13px/1.4 'Inter Tight',system-ui,sans-serif}
+.mono{font-family:'Roboto Mono',monospace;font-size:12px}
+.app{display:grid;grid-template-columns:1fr 420px;height:100vh;min-height:720px}
+.left{display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.tabs{display:flex;gap:16px;margin-left:18px;color:var(--mute);font-weight:500}.tabs b{color:var(--ink);box-shadow:0 2px 0 var(--acc);padding-bottom:4px}
+.q{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.qbox{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.chip{background:var(--acc2);color:var(--acc);border-radius:4px;padding:2px 7px;font-weight:600;font-size:12px}
+.chip.g{background:#f0efeb;color:var(--ink)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:600 12px 'Inter Tight';color:var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.bulk{display:flex;align-items:center;gap:8px;padding:8px 18px;background:var(--sel);border-bottom:1px solid #f1e3a6}
+.tablewrap{overflow:auto;flex:1}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:600;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
+td{padding:7px 10px;border-bottom:1px solid #f0efea;white-space:nowrap}
+tr.s td{background:var(--sel)}
+tr:hover td{background:#fafaf7}
+.cb{width:14px;height:14px;border:1.5px solid #c9c8c2;border-radius:3px;display:inline-block;vertical-align:-2px}
+tr.s .cb,.cb.on{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px #fff}
+.ty{display:inline-flex;align-items:center;gap:6px}.ty i{width:8px;height:8px;border-radius:2px}
+.loc{color:var(--mute)}.loc b{color:var(--ink);font-weight:600}
+.foot{padding:8px 18px;border-top:1px solid var(--line);color:var(--mute);display:flex;gap:16px}
+/* import drawer */
+.dr{background:var(--soft);padding:18px;overflow:auto}
+.dr h2{margin:0;font-size:18px}
+.steps{display:flex;gap:6px;margin:12px 0 16px}.steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps span.on{background:var(--acc)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.map{display:grid;grid-template-columns:1fr 18px 1fr;gap:8px 6px;align-items:center}
+.map .src{font-family:'Roboto Mono',monospace;font-size:12px;background:var(--soft);border-radius:5px;padding:6px 8px}
+.map .dst{border:1px solid var(--line);border-radius:5px;padding:5px 8px;display:flex;justify-content:space-between}
+.map .dst.new{border-style:dashed;color:var(--mute)}
+.ok{color:var(--acc);font-weight:700}
+.pv{width:100%;font-size:12px}.pv td{padding:4px 6px}.pv tr:first-child td{color:var(--mute);font-weight:600}
+.warn{background:#fff4e5;color:#9a5b00;border-radius:6px;padding:8px 10px;font-size:12px;margin-top:10px}
+</style></head><body>
+<div class="app">
+<div class="left">
+  <header><div class="logo"><svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1c1c1a"/><g fill="none" stroke="#fff" stroke-width="2"><path d="M8 11h16M8 16h16M8 21h10"/></g><path d="M8 6c-3 0-4.4 2.4-4 5 .2 1.5 1 2 2 1.8 1-.2 1.5-1.4 2-3" fill="#1f8f5f"/><circle cx="23" cy="21" r="3" fill="#1f8f5f"/></svg>LabFetch</div>
+  <div class="tabs"><span>Storage</span><b>Items</b><span>Inventory</span><span>Labels</span><span>Activity</span></div>
+  <div style="margin-left:auto;display:flex;gap:8px"><button class="btn">Export CSV</button><button class="btn p">Import…</button></div></header>
+  <div class="q"><div class="qbox">⌕ <span class="chip">box: Plasmids · Box 3</span><span class="chip g">status: in stock</span><span class="chip g">freezer: −80 °C 2</span><span style="color:var(--mute)">fetch more…</span></div><button class="btn">Columns</button><button class="btn">Save view</button></div>
+  <div class="bulk"><span class="cb on"></span><b>3 selected</b><span style="color:var(--mute)">·</span><button class="btn">Print 3 labels</button><button class="btn">Move to…</button><button class="btn">Change owner</button><button class="btn">Export</button><span style="margin-left:auto;color:var(--mute)">Paste into any column to fill it</span></div>
+  <div class="tablewrap"><table><thead><tr><th></th><th>Name</th><th>ID</th><th>Type</th><th>Location</th><th>Conc.</th><th>Owner</th><th>Made from</th><th>Added</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="foot"><span><b style="color:var(--ink)">42</b> results · 18 ms</span><span>Matched “pet28” as “pET-28a” too</span><span style="margin-left:auto" class="mono">GET /api/items?box=LF-B3&amp;status=in_stock</span></div>
+</div>
+<div class="dr">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Import plasmids.xlsx</h2><span style="color:var(--mute)">✕</span></div>
+  <div style="color:var(--mute);margin-top:2px">Step 2 of 3 · Match columns</div>
+  <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+  <div class="card"><b>We matched 5 of 6 columns</b><div style="color:var(--mute);margin:2px 0 12px">Only “Name” is required. Unmatched columns become notes.</div>
+    <div class="map">
+      <span class="src">Plasmid</span><span>→</span><span class="dst"><b>Name</b><span class="ok">✓</span></span>
+      <span class="src">Box/Pos</span><span>→</span><span class="dst">Location<span class="ok">✓</span></span>
+      <span class="src">ng/ul</span><span>→</span><span class="dst">Concentration<span class="ok">✓</span></span>
+      <span class="src">Who</span><span>→</span><span class="dst">Owner<span class="ok">✓</span></span>
+      <span class="src">Date</span><span>→</span><span class="dst">Date added<span class="ok">✓</span></span>
+      <span class="src">Resistance</span><span>→</span><span class="dst new">+ New field “Resistance”<span>▾</span></span>
+    </div></div>
+  <div class="card"><b>Preview</b> <span style="color:var(--mute)">· first 4 of 118 rows</span>
+    <table class="pv"><tbody><tr><td>Name</td><td>Location</td><td>Conc.</td><td>Owner</td></tr>
+    <tr><td>pUC19</td><td>Box 3 · A1</td><td>500</td><td>NS</td></tr><tr><td>pGEX-4T1</td><td>Box 3 · A2</td><td>210</td><td>NS</td></tr>
+    <tr><td>pMD2.G</td><td>Box 3 · A3</td><td>—</td><td>AK</td></tr><tr><td>psPAX2</td><td>Box 3 · A4</td><td>95</td><td>AK</td></tr></tbody></table>
+    <div class="warn">⚠ 2 rows point to a slot that’s already taken (Box 3 · C5, D1). We’ll put them in the next free slot unless you choose otherwise.</div></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn">Back</button><button class="btn p">Import 118 items</button></div>
+  <div style="color:var(--mute);font-size:12px;text-align:right;margin-top:8px">You can undo the whole import in one click.</div>
+</div>
+</div>
+<script src="shared/data.js"></script>
+<script>
+const C={plasmid:'#3a6fd8',cell:'#1f8f5f',antibody:'#8a55d1',oligo:'#d88a13',reagent:'#76756f',sample:'#d24a6a'};
+const rows=LF.slots.filter((s,i)=>s.type&&i!==22).slice(0,26);rows.unshift({...LF.selected});
+const concs=['120 ng/µL','85 ng/µL','1 µg/µL','—','250 ng/µL','40 ng/µL'];
+document.getElementById('tb').innerHTML=rows.map((s,i)=>`<tr class="${i<3?'s':''}"><td><span class=cb></span></td><td><b>${s.name}</b></td><td class=mono>${s.id}</td><td><span class=ty><i style="background:${C[s.type]}"></i>${LF.types[s.type].label}</span></td><td class=loc>F2 › Rack B › Box 3 · <b>${s.pos}</b></td><td class=mono>${concs[i%6]}</td><td>${s.owner}</td><td style="color:var(--mute)">${i%4===0?'pET28a (LF-2Q9)':'—'}</td><td style="color:var(--mute)">${(i%27)+1} Mar</td></tr>`).join('');
+</script></body></html>
