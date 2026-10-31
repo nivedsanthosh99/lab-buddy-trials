@@ -2,6 +2,8 @@
 
 Twenty complete design systems built around the **Lab in the Slot** and **Pop-up Box** marks ([lab-grid](../lab-grid/README.md) #1 and #13). Each one defines light and dark colour tokens, a sans and a mono font, corner radius, touch-target size and body size. Open **[gallery.html](gallery.html)** to see live light/dark UI previews built from each system's tokens. Ready-to-use CSS token files are in [`tokens/`](tokens/).
 
+**For long sessions and accessibility, see [COMFORT.md](COMFORT.md)**: the recommended Nitrile Comfort scheme ([comparison](comfort.html)).
+
 ## 1. Research
 
 ### Contrast (functionality, readability)
