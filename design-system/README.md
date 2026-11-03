@@ -29,6 +29,8 @@ Bundle the two fonts with the app instead of loading them from Google Fonts. The
 npm install @fontsource-variable/atkinson-hyperlegible-next @fontsource/atkinson-hyperlegible-mono
 ```
 
+The variable font registers itself as "Atkinson Hyperlegible Next Variable"; `--lf-font-sans` lists that name first, then the plain name for the preview page.
+
 Themes are controlled on `<html>`:
 
 | Setting | Attribute |

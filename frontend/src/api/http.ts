@@ -1,12 +1,12 @@
 /**
- * The one place that talks to the Lab Buddy API.
+ * The one place that talks to the LabFetch API.
  *
  * - Sends the session cookie (same origin only).
  * - Adds the CSRF token header to every request that changes something.
  * - Turns error answers into an ApiError with a readable message.
  */
 
-const CSRF_COOKIE_NAME = "labbuddy_csrftoken";
+const CSRF_COOKIE_NAME = "labfetch_csrftoken";
 
 export class ApiError extends Error {
   status: number;

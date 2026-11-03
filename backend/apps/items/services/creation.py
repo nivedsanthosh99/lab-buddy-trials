@@ -2,7 +2,7 @@
 
 from django.db import transaction
 
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.core.short_ids import new_unique_short_id
 from apps.history.recording import record_event
 from apps.items.models import Item, ItemAlias
@@ -34,7 +34,7 @@ def create_item(
 ):
     name = (name or "").strip()
     if not name:
-        raise LabBuddyError("Every item needs a name.", code="name_missing", fields={"name": "Required"})
+        raise LabFetchError("Every item needs a name.", code="name_missing", fields={"name": "Required"})
 
     if item_type is None and storage_node is not None:
         item_type = storage_node.usual_item_type
@@ -94,9 +94,9 @@ def fill_box_from_names(*, lab, actor, storage_node, names, starting_slot=(1, 1)
     """Paste a column from Excel: each line becomes an item in the next free slot."""
     names = [name.strip() for name in names if name and name.strip()]
     if not names:
-        raise LabBuddyError("Paste at least one name.", code="nothing_to_add")
+        raise LabFetchError("Paste at least one name.", code="nothing_to_add")
     if len(names) > MAXIMUM_ITEMS_AT_ONCE:
-        raise LabBuddyError(f"Add at most {MAXIMUM_ITEMS_AT_ONCE} items at once.", code="too_many")
+        raise LabFetchError(f"Add at most {MAXIMUM_ITEMS_AT_ONCE} items at once.", code="too_many")
 
     if not storage_node.has_slots:
         return [
@@ -125,7 +125,7 @@ def split_into_aliquots(
 ):
     """Makes N copies of a tube, each linked back to the original."""
     if not 1 <= how_many <= 200:
-        raise LabBuddyError("Make between 1 and 200 aliquots.", code="aliquot_count")
+        raise LabFetchError("Make between 1 and 200 aliquots.", code="aliquot_count")
 
     target_slots = (
         free_slots_from(storage_node, starting_slot, how_many)

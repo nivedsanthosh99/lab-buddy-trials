@@ -47,7 +47,7 @@ export function AliquotDialog({ item, open, onOpenChange }: { item: ItemDetail; 
         </div>
         <ContainerPicker value={place} onChange={setPlace} label="Put them in" />
         <ErrorMessage error={split.error} />
-        <Button type="submit" disabled={split.isPending}>Make {howMany} aliquots</Button>
+        <Button variant="primary" type="submit" disabled={split.isPending}>Make {howMany} aliquots</Button>
       </form>
     </Dialog>
   );

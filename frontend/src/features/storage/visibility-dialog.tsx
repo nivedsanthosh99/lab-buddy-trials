@@ -38,24 +38,24 @@ export function VisibilityDialog({ node, open, onOpenChange }: { node: StorageNo
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">Visibility</legend>
           {VISIBILITY_CHOICES.map((choice) => (
-            <label key={choice.value} className="flex cursor-pointer gap-3 rounded-control border border-line p-3">
+            <label key={choice.value} className="flex cursor-pointer gap-3 rounded-md border border-border p-3">
               <input type="radio" name="visibility" className="mt-1 h-4 w-4" checked={visibility === choice.value} onChange={() => setVisibility(choice.value)} />
-              <span><span className="font-semibold">{choice.label}</span><br /><span className="text-sm text-ink-muted">{choice.explanation}</span></span>
+              <span><span className="font-semibold">{choice.label}</span><br /><span className="text-small text-muted-foreground">{choice.explanation}</span></span>
             </label>
           ))}
         </fieldset>
         {visibility === "groups" && (
           <fieldset className="flex flex-col gap-1">
-            <legend className="mb-1 text-sm font-semibold">Groups</legend>
+            <legend className="mb-1 text-small font-semibold">Groups</legend>
             {groups.data?.map((group) => (
-              <label key={group.id} className="flex items-center gap-2 text-sm">
+              <label key={group.id} className="flex items-center gap-2 text-small">
                 <input type="checkbox" className="h-4 w-4" checked={groupIds.includes(group.id)} onChange={() => toggleGroup(group.id)} /> {group.name}
               </label>
             ))}
           </fieldset>
         )}
         <ErrorMessage error={save.error} />
-        <Button type="submit" disabled={save.isPending || (visibility === "groups" && groupIds.length === 0)}>Save</Button>
+        <Button variant="primary" type="submit" disabled={save.isPending || (visibility === "groups" && groupIds.length === 0)}>Save</Button>
       </form>
     </Dialog>
   );

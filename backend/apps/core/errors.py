@@ -17,7 +17,7 @@ from rest_framework.views import exception_handler
 logger = logging.getLogger(__name__)
 
 
-class LabBuddyError(exceptions.APIException):
+class LabFetchError(exceptions.APIException):
     """A problem the user can fix, with a stable code for the front end."""
 
     status_code = status.HTTP_400_BAD_REQUEST
@@ -54,7 +54,7 @@ def api_exception_handler(exception, context):
 
 
 def describe_error(exception):
-    if isinstance(exception, LabBuddyError):
+    if isinstance(exception, LabFetchError):
         return {
             "code": exception.error_code,
             "message": str(exception.detail),

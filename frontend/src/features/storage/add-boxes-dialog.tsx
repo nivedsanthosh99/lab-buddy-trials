@@ -41,7 +41,7 @@ export function AddBoxesDialog({ parent, open, onOpenChange }: { parent: Storage
         </Field>
         <BoxSizePicker value={boxSize} onChange={setBoxSize} />
         <ErrorMessage error={add.error} />
-        <Button type="submit" disabled={add.isPending}>Add {count} boxes</Button>
+        <Button variant="primary" type="submit" disabled={add.isPending}>Add {count} boxes</Button>
       </form>
     </Dialog>
   );

@@ -84,7 +84,7 @@ export function EditItemDialog({ item, open, onOpenChange }: { item: ItemDetail;
         )}
         <Field label="Notes" optional><TextArea {...text("notes")} /></Field>
         <ErrorMessage error={save.error} />
-        <Button type="submit" disabled={save.isPending}>Save</Button>
+        <Button variant="primary" type="submit" disabled={save.isPending}>Save</Button>
       </form>
     </Dialog>
   );

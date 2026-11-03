@@ -11,7 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.history.models import Event
 from apps.history.recording import record_event
 from apps.items.models import ItemStatus
@@ -73,7 +73,7 @@ def undo_event(*, item, actor, event):
     def undo_owner_change():
         previous_owner = User.objects.filter(pk=event.details["previous_owner_id"], lab=item.lab).first()
         if previous_owner is None:
-            raise LabBuddyError("The previous owner no longer exists.", code="cannot_undo")
+            raise LabFetchError("The previous owner no longer exists.", code="cannot_undo")
         custody.change_owner(item=item, actor=actor, new_owner=previous_owner)
 
     reverse_action = {

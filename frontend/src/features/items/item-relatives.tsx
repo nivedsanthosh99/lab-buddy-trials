@@ -15,14 +15,14 @@ export function ItemRelatives({ itemId }: { itemId: number }) {
     <Card>
       <CardTitle>Related tubes</CardTitle>
       {madeFrom.map((parent) => (
-        <p key={parent.id} className="text-sm">Made from <Link className="font-semibold underline" to={`/items/${parent.id}`}>{parent.name}</Link></p>
+        <p key={parent.id} className="text-small">Made from <Link className="font-semibold underline" to={`/items/${parent.id}`}>{parent.name}</Link></p>
       ))}
       {madeInto.length > 0 && (
         <>
-          <p className="mt-2 text-sm font-semibold">Made into {madeInto.length}:</p>
+          <p className="mt-2 text-small font-semibold">Made into {madeInto.length}:</p>
           <ul className="mt-1 flex flex-wrap gap-2">
             {madeInto.map((child) => (
-              <li key={child.id}><Link className="rounded-control border border-line px-2 py-1 text-sm hover:border-brand" to={`/items/${child.id}`}>{child.name}{child.location?.slot_name ? ` · ${child.location.slot_name}` : ""}</Link></li>
+              <li key={child.id}><Link className="rounded-md border border-border px-2 py-1 text-small hover:border-primary" to={`/items/${child.id}`}>{child.name}{child.location?.slot_name ? ` · ${child.location.slot_name}` : ""}</Link></li>
             ))}
           </ul>
         </>

@@ -23,10 +23,10 @@ export function PeoplePage() {
 
   return (
     <>
-      <PageHeader title="People" actions={<Button onClick={() => setIsInviting(true)}><UserPlus aria-hidden className="h-4 w-4" /> Invite</Button>} />
+      <PageHeader title="People" actions={<Button variant="primary" onClick={() => setIsInviting(true)}><UserPlus aria-hidden className="h-4 w-4" /> Invite</Button>} />
       {people.isPending && <Loading />}
       <ErrorMessage error={people.error} />
-      <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+      <ul className="divide-y divide-border rounded-lg border border-border bg-card">
         {people.data?.map((person) => <PersonRow key={person.id} person={person} onShowRoles={() => setRolesFor(person)} />)}
       </ul>
       <InviteDialog open={isInviting} onOpenChange={setIsInviting} />
@@ -53,8 +53,8 @@ function PersonRow({ person, onShowRoles }: { person: Person; onShowRoles: () =>
   return (
     <li className="flex flex-wrap items-center gap-3 p-3">
       <div className="min-w-48 flex-1">
-        <p className="font-semibold">{person.display_name} {isMe && <span className="font-normal text-ink-muted">(you)</span>}</p>
-        <p className="text-sm text-ink-muted">{person.email}</p>
+        <p className="font-semibold">{person.display_name} {isMe && <span className="font-normal text-muted-foreground">(you)</span>}</p>
+        <p className="text-small text-muted-foreground">{person.email}</p>
       </div>
       <div className="flex flex-wrap gap-1">
         {!person.is_active && <Badge tone="danger">Deactivated</Badge>}

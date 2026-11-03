@@ -19,13 +19,13 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: labbuddy
-          POSTGRES_PASSWORD: labbuddy
-          POSTGRES_DB: labbuddy
+          POSTGRES_USER: labfetch
+          POSTGRES_PASSWORD: labfetch
+          POSTGRES_DB: labfetch
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
-      DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgres://labbuddy:labbuddy@localhost:5432/labbuddy' || '' }}
+      DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgres://labfetch:labfetch@localhost:5432/labfetch' || '' }}
     defaults:
       run:
         working-directory: backend
@@ -60,4 +60,4 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t lab-buddy .
+      - run: docker build -t labfetch .

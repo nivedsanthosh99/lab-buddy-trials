@@ -48,14 +48,14 @@ function GeneralSettingsCard() {
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Field label="Lab name"><Input required value={name} onChange={(event) => setName(event.target.value)} /></Field>
         <Field label="Warn about expiry this many days ahead"><Input type="number" min={1} max={365} value={expiryWarningDays} onChange={(event) => setExpiryWarningDays(Number(event.target.value))} /></Field>
-        <label className="flex items-start gap-2 text-sm">
+        <label className="flex items-start gap-2 text-small">
           <input type="checkbox" className="mt-0.5 h-4 w-4" checked={requireTwoFactor} onChange={(event) => setRequireTwoFactor(event.target.checked)} />
           <span><strong>Everyone must use an authenticator app.</strong> Strongly recommended. People without one are asked to set it up at their next request.</span>
         </label>
         {!requireTwoFactor && <Alert tone="error">Without an authenticator app, a stolen password is enough to get in.</Alert>}
         {save.isSuccess && <Alert tone="success">Saved.</Alert>}
         <ErrorMessage error={save.error} />
-        <Button type="submit" disabled={save.isPending}>Save</Button>
+        <Button variant="primary" type="submit" disabled={save.isPending}>Save</Button>
       </form>
     </Card>
   );

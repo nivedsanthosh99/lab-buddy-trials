@@ -11,9 +11,9 @@ export function InvitationLink({ path, personName }: { path: string; personName:
   return (
     <div className="flex flex-col gap-3">
       <Alert tone="success">Send this link to {personName}. It works once and expires in 7 days.</Alert>
-      <code className="break-all rounded-control bg-canvas p-3 text-sm">{fullLink}</code>
-      <Button onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</Button>
-      <p className="text-sm text-ink-muted">This link won't be shown again. If it's lost, make a new one from the People page.</p>
+      <code className="break-all rounded-md bg-muted p-3 text-small">{fullLink}</code>
+      <Button variant="primary" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</Button>
+      <p className="text-small text-muted-foreground">This link won't be shown again. If it's lost, make a new one from the People page.</p>
     </div>
   );
 }

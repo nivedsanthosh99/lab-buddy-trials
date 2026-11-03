@@ -41,7 +41,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         if Lab.objects.exists():
-            raise CommandError("Lab Buddy is already set up; demo data is only for a fresh install.")
+            raise CommandError("LabFetch is already set up; demo data is only for a fresh install.")
 
         demo_password = secrets.token_urlsafe(12)
         lab, owner = create_lab_with_owner(

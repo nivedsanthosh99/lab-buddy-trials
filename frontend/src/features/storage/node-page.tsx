@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardPaste, FileText, Lock, Plus, Printer } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
+
+import { SampleId } from "@labfetch/ui";
 
 import { apiDownload } from "@/api/http";
 import { itemsApi } from "@/api/items";
@@ -16,10 +18,11 @@ import { Loading, PageHeader } from "@/components/ui/page";
 import { usePermissions } from "@/features/auth/session";
 import { ItemList } from "@/features/items/item-list";
 import { openPdf } from "@/lib/download";
+import { parseSlotName } from "@/lib/slots";
 
 import { AddBoxesDialog } from "./add-boxes-dialog";
 import { AddStorageDialog } from "./add-storage-dialog";
-import { BoxGrid, ColourLegend } from "./box-grid";
+import { BoxGrid, BoxLegend } from "./box-grid";
 import { PasteColumnDialog } from "./paste-column-dialog";
 import { QuickAddPanel } from "./quick-add-panel";
 import { kindLabel } from "./storage-labels";
@@ -30,6 +33,8 @@ type OpenDialog = "add-inside" | "add-boxes" | "paste" | "visibility" | null;
 
 export function NodePage() {
   const nodeId = Number(useParams().nodeId);
+  // ?found=B4 highlights a tube someone looked up (from search or an item page).
+  const foundSlotName = useSearchParams()[0].get("found");
   const queryClient = useQueryClient();
   const permissions = usePermissions();
   const tree = useStorageTree();
@@ -61,7 +66,7 @@ export function NodePage() {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-2 text-sm text-ink-muted">
+      <nav aria-label="Breadcrumb" className="mb-2 text-small text-muted-foreground">
         <Link to="/storage" className="hover:underline">Storage</Link>
         {breadcrumb.map((ancestor) => (
           <span key={ancestor.id}> › <Link to={`/storage/${ancestor.id}`} className="hover:underline">{ancestor.name}</Link></span>
@@ -75,7 +80,7 @@ export function NodePage() {
             {node.temperature_label && <Badge>{node.temperature_label}</Badge>}
             {node.capacity ? <Badge tone="info">{items.length + hiddenSlots.length} of {node.capacity} slots used</Badge> : null}
             {node.visibility !== "organization" && <Badge tone="warn"><Lock aria-hidden className="h-3 w-3" /> {node.visibility === "private" ? "Private" : "Some groups only"}</Badge>}
-            <span className="font-mono text-xs">ID {node.short_id}</span>
+            <SampleId value={node.short_id ?? ""} />
           </span>
         }
         actions={
@@ -99,11 +104,11 @@ export function NodePage() {
       />
 
       {isBox ? (
-        <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-ink-muted">Click an empty slot to add. Drag a tube to move it.</p>
-              <label className="flex items-center gap-2 text-sm">
+              <p className="text-small text-muted-foreground">Click an empty slot to add. Drag a tube to move it.</p>
+              <label className="flex items-center gap-2 text-small">
                 Colour by
                 <Select className="w-32" value={colourBy} onChange={(event) => setColourBy(event.target.value as typeof colourBy)}>
                   <option value="none">Nothing</option>
@@ -116,12 +121,12 @@ export function NodePage() {
               box={node}
               items={items}
               hiddenSlots={hiddenSlots}
-              selectedSlot={selectedSlot}
+              foundSlot={selectedSlot ?? (foundSlotName ? parseSlotName(foundSlotName, node.rows ?? 0, node.columns ?? 0) : null)}
               colourBy={colourBy}
               onSelectEmptySlot={setSelectedSlot}
               onMoveItem={(itemId, slot) => moveItem.mutate({ itemId, slot })}
             />
-            <ColourLegend items={items} colourBy={colourBy} />
+            <BoxLegend items={items} colourBy={colourBy} />
             <ErrorMessage error={moveItem.error} />
           </Card>
           <div className="flex flex-col gap-4">
@@ -129,8 +134,8 @@ export function NodePage() {
               <QuickAddPanel box={node} slot={selectedSlot} onSaved={afterQuickAdd} />
             ) : (
               <Card draft>
-                <p className="text-sm text-ink-muted">{nextFreeSlot ? "Choose an empty slot to add a tube." : "This box is full."}</p>
-                {nextFreeSlot && canAddItems && <Button className="mt-3" onClick={() => setSelectedSlot(nextFreeSlot)}>Start at the first free slot</Button>}
+                <p className="text-small text-muted-foreground">{nextFreeSlot ? "Choose an empty slot to add a tube." : "This box is full."}</p>
+                {nextFreeSlot && canAddItems && <Button variant="primary" className="mt-3" onClick={() => setSelectedSlot(nextFreeSlot)}>Start at the first free slot</Button>}
               </Card>
             )}
           </div>
@@ -139,17 +144,17 @@ export function NodePage() {
         <div className="flex flex-col gap-6">
           {children.length > 0 && (
             <section aria-label="Inside">
-              <h2 className="mb-2 text-lg font-bold">Inside</h2>
+              <h2 className="mb-2 text-lead font-bold">Inside</h2>
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {children.map((child) => (
                   <li key={child.id}>
                     {child.access === "full" ? (
-                      <Link to={`/storage/${child.id}`} className="block rounded-card border border-line bg-surface p-3 hover:border-brand">
+                      <Link to={`/storage/${child.id}`} className="block rounded-lg border border-border bg-card p-3 hover:border-primary">
                         <span className="font-semibold">{child.name}</span>
-                        <span className="block text-sm text-ink-muted">{kindLabel(child.kind)}{child.capacity ? ` · ${child.item_count}/${child.capacity}` : ""}</span>
+                        <span className="block text-small text-muted-foreground">{kindLabel(child.kind)}{child.capacity ? ` · ${child.item_count}/${child.capacity}` : ""}</span>
                       </Link>
                     ) : (
-                      <div className="rounded-card border border-dashed border-line-strong p-3 text-ink-muted"><Lock aria-hidden className="mr-1 inline h-3.5 w-3.5" />{child.name} ({child.item_count} items)</div>
+                      <div className="rounded-lg border border-dashed border-input p-3 text-muted-foreground"><Lock aria-hidden className="mr-1 inline h-3.5 w-3.5" />{child.name} ({child.item_count} items)</div>
                     )}
                   </li>
                 ))}
@@ -158,7 +163,7 @@ export function NodePage() {
           )}
           {(items.length > 0 || node.kind === "pouch") && (
             <section aria-label="Items here">
-              <h2 className="mb-2 text-lg font-bold">Items here</h2>
+              <h2 className="mb-2 text-lead font-bold">Items here</h2>
               <ItemList items={items} />
             </section>
           )}

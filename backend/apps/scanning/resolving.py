@@ -1,7 +1,7 @@
 """What a scanned code points to.
 
-A code can be one of our short IDs (from a Lab Buddy label or box lid),
-a full Lab Buddy QR link, or a barcode already printed on a tube.
+A code can be one of our short IDs (from a LabFetch label or box lid),
+a full LabFetch QR link, or a barcode already printed on a tube.
 """
 
 import re

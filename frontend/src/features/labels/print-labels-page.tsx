@@ -67,7 +67,7 @@ export function PrintLabelsPage() {
           <Field label="Copies of each"><Input type="number" min={1} max={20} value={copies} onChange={(event) => setCopies(Number(event.target.value))} /></Field>
           {template && <StartPositionPicker template={template} skipFirst={skipFirst} onChange={setSkipFirst} />}
           <ErrorMessage error={print.error} />
-          <Button size="large" disabled={!template || print.isPending} onClick={() => print.mutate()}>{print.isPending ? "Making PDF…" : "Make PDF"}</Button>
+          <Button variant="primary" size="large" disabled={!template || print.isPending} onClick={() => print.mutate()}>{print.isPending ? "Making PDF…" : "Make PDF"}</Button>
         </Card>
       )}
     </>

@@ -65,7 +65,7 @@ export function QuickAddPanel({ box, slot, onSaved }: QuickAddPanelProps) {
         </Field>
         <ErrorMessage error={save.error} />
         {lastSavedName && !save.error && <Alert tone="success">Saved “{lastSavedName}”.</Alert>}
-        <Button type="submit" size="large" disabled={save.isPending || !name.trim()}>Save & next slot</Button>
+        <Button variant="primary" type="submit" size="large" disabled={save.isPending || !name.trim()}>Save & next slot</Button>
       </form>
     </Card>
   );

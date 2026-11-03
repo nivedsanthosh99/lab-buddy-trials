@@ -40,7 +40,7 @@ export function MoveDialog({ item, open, onOpenChange }: { item: ItemDetail; ope
           <Input value={reason} onChange={(event) => setReason(event.target.value)} />
         </Field>
         <ErrorMessage error={move.error} />
-        <Button type="submit" disabled={move.isPending}>Move</Button>
+        <Button variant="primary" type="submit" disabled={move.isPending}>Move</Button>
       </form>
     </Dialog>
   );

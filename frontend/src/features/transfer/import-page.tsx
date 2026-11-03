@@ -68,7 +68,7 @@ function ImportCard() {
             </Select>
           </Field>
           <ErrorMessage error={upload.error} />
-          <Button disabled={!file || upload.isPending} onClick={() => upload.mutate()}><Upload aria-hidden className="h-4 w-4" /> Upload</Button>
+          <Button variant="primary" disabled={!file || upload.isPending} onClick={() => upload.mutate()}><Upload aria-hidden className="h-4 w-4" /> Upload</Button>
         </div>
       )}
       {uploaded && savedCount === null && (
@@ -80,7 +80,7 @@ function ImportCard() {
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={startOver}>Start over</Button>
             <Button variant="secondary" disabled={runPreview.isPending} onClick={() => runPreview.mutate()}>Preview</Button>
-            <Button disabled={!preview || preview.rows_ok === 0 || save.isPending} onClick={() => save.mutate()}>Import {preview?.rows_ok ?? ""} items</Button>
+            <Button variant="primary" disabled={!preview || preview.rows_ok === 0 || save.isPending} onClick={() => save.mutate()}>Import {preview?.rows_ok ?? ""} items</Button>
           </div>
         </div>
       )}
@@ -89,7 +89,7 @@ function ImportCard() {
           <Alert tone="success">Imported {savedCount} items.</Alert>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => undo.mutate()} disabled={undo.isPending}>Undo this import</Button>
-            <Button onClick={startOver}>Import another file</Button>
+            <Button variant="primary" onClick={startOver}>Import another file</Button>
           </div>
           <ErrorMessage error={undo.error} />
         </div>
@@ -100,8 +100,8 @@ function ImportCard() {
 
 function ExportCard() {
   const permissions = usePermissions();
-  const exportAll = useMutation({ mutationFn: () => transferApi.exportItems({ status: "any" }), onSuccess: (blob) => saveBlob(blob, "labbuddy-items.csv") });
-  const backup = useMutation({ mutationFn: transferApi.downloadBackup, onSuccess: (blob) => saveBlob(blob, `labbuddy-backup-${new Date().toISOString().slice(0, 10)}.sqlite3`) });
+  const exportAll = useMutation({ mutationFn: () => transferApi.exportItems({ status: "any" }), onSuccess: (blob) => saveBlob(blob, "labfetch-items.csv") });
+  const backup = useMutation({ mutationFn: transferApi.downloadBackup, onSuccess: (blob) => saveBlob(blob, `labfetch-backup-${new Date().toISOString().slice(0, 10)}.sqlite3`) });
   return (
     <Card>
       <CardTitle>Export</CardTitle>
@@ -109,7 +109,7 @@ function ExportCard() {
         {permissions.hasLabWide("data.export") && <Button variant="secondary" onClick={() => exportAll.mutate()}><Download aria-hidden className="h-4 w-4" /> Every item as CSV</Button>}
         {permissions.hasLabWide("admin.backups") && <Button variant="secondary" onClick={() => backup.mutate()}><Download aria-hidden className="h-4 w-4" /> Full backup</Button>}
       </div>
-      <p className="mt-2 text-sm text-ink-muted">To export one box or a search, use the Find page.</p>
+      <p className="mt-2 text-small text-muted-foreground">To export one box or a search, use the Find page.</p>
       <ErrorMessage error={exportAll.error ?? backup.error} />
     </Card>
   );

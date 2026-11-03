@@ -20,7 +20,7 @@ from apps.access.serializers import InvitePersonSerializer, PersonSerializer
 from apps.accounts.invitations import create_invitation
 from apps.accounts.models import User
 from apps.accounts.two_factor import remove_two_factor
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.history.recording import record_event
 
 
@@ -95,18 +95,18 @@ class PersonActionView(APIView):
             raise PermissionDenied("Only an Owner can change another Owner's account.")
         handler = getattr(self, f"do_{action.replace('-', '_')}", None)
         if handler is None:
-            raise LabBuddyError("Unknown action.", code="unknown_action", status_code=404)
+            raise LabFetchError("Unknown action.", code="unknown_action", status_code=404)
         return handler(request, person)
 
     def do_new_invitation_link(self, request, person):
         if person.has_usable_password():
-            raise LabBuddyError("This person has already set a password.", code="already_joined")
+            raise LabFetchError("This person has already set a password.", code="already_joined")
         invitation_token = create_invitation(user=person, created_by=request.user)
         return Response({"invitation_path": f"/invitation/{invitation_token}"})
 
     def do_deactivate(self, request, person):
         if person.pk == request.user.pk:
-            raise LabBuddyError("You can't deactivate yourself.", code="cannot_deactivate_self")
+            raise LabFetchError("You can't deactivate yourself.", code="cannot_deactivate_self")
         require_not_last_owner(person)
         person.is_active = False
         person.deactivated_at = timezone.now()

@@ -1,8 +1,8 @@
-# Lab Buddy — Tech Stack
+# LabFetch — Tech Stack
 
 ## Goal
 
-Labs rarely have IT staff. Lab Buddy should run as **one container with one
+Labs rarely have IT staff. LabFetch should run as **one container with one
 data folder**: no separate database server, no queue, no cache, and no Node at
 runtime. It should install with one command on a lab PC, or with one click
 on a hosting platform.
@@ -53,7 +53,7 @@ All of these use the same Docker image, published to GitHub Container Registry.
 **1. One command (lab PC, server, or Raspberry Pi 4/5)**
 
 ```bash
-docker run -d -p 8000:8000 -v labbuddy-data:/data --name labbuddy ghcr.io/<org>/lab-buddy:latest
+docker run -d -p 8000:8000 -v labfetch-data:/data --name labfetch ghcr.io/<org>/labfetch:latest
 ```
 
 **2. One-click cloud deploy**

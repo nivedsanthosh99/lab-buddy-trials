@@ -20,13 +20,13 @@ export function TrashPage() {
       <PageHeader title="Trash" subtitle="Items moved to the trash in the last 30 days." />
       {trash.isPending && <Loading />}
       <ErrorMessage error={trash.error ?? restore.error} />
-      {trash.data?.results.length === 0 && <EmptyState>The trash is empty.</EmptyState>}
-      <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+      {trash.data?.results.length === 0 && <EmptyState title="The trash is empty" description="Items you move to the trash stay here for 30 days." />}
+      <ul className="divide-y divide-border rounded-lg border border-border bg-card">
         {trash.data?.results.map((item) => (
           <li key={item.id} className="flex items-center gap-3 p-3">
             <div className="flex-1">
               <p className="font-semibold">{item.name}</p>
-              <p className="text-sm text-ink-muted">{item.location?.breadcrumb.join(" › ") ?? "No location"} · expires {formatDate(item.expiry_date) || "—"}</p>
+              <p className="text-small text-muted-foreground">{item.location?.breadcrumb.join(" › ") ?? "No location"} · expires {formatDate(item.expiry_date) || "—"}</p>
             </div>
             <Button variant="secondary" onClick={() => restore.mutate(item.id)}>Restore</Button>
           </li>

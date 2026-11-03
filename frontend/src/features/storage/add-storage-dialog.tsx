@@ -62,8 +62,8 @@ function FromTemplateForm({ onDone }: { onDone: () => void }) {
         <Input required value={name} onChange={(event) => setName(event.target.value)} />
       </Field>
       <ErrorMessage error={create.error} />
-      <Button type="submit" disabled={create.isPending}>Create</Button>
-      <p className="text-sm text-ink-muted">You can add boxes to the racks afterwards, many at once.</p>
+      <Button variant="primary" type="submit" disabled={create.isPending}>Create</Button>
+      <p className="text-small text-muted-foreground">You can add boxes to the racks afterwards, many at once.</p>
     </form>
   );
 }
@@ -106,7 +106,7 @@ function SingleNodeForm({ parentId, onDone }: { parentId: number | null; onDone:
         </Field>
       )}
       <ErrorMessage error={create.error} />
-      <Button type="submit" disabled={create.isPending}>Add</Button>
+      <Button variant="primary" type="submit" disabled={create.isPending}>Add</Button>
     </form>
   );
 }

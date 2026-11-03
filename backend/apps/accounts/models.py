@@ -70,7 +70,7 @@ class RecoveryCode(models.Model):
 class Invitation(models.Model):
     """A one-time link that lets a new person choose their password.
 
-    Lab Buddy needs no email server: an admin copies the link and sends it
+    LabFetch needs no email server: an admin copies the link and sends it
     however they like. Only a hash of the token is stored.
     """
 

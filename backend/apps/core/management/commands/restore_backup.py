@@ -2,7 +2,7 @@
 
 Stop the app first, then run:
 
-    python manage.py restore_backup /path/to/labbuddy-backup.sqlite3
+    python manage.py restore_backup /path/to/labfetch-backup.sqlite3
 
 The current database is kept as a copy in the backups folder, so a restore
 can itself be undone.
@@ -36,7 +36,7 @@ class Command(BaseCommand):
 
         if not settings.USING_SQLITE:
             raise CommandError("This install uses Postgres; restore a .json backup instead.")
-        self.check_is_lab_buddy_database(backup_file)
+        self.check_is_labfetch_database(backup_file)
 
         database_path = Path(settings.DATABASES["default"]["NAME"])
         settings.BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -48,9 +48,9 @@ class Command(BaseCommand):
             leftover.unlink(missing_ok=True)
         shutil.copy2(backup_file, database_path)
         call_command("migrate", verbosity=0)
-        self.stdout.write(self.style.SUCCESS("Backup restored. Start Lab Buddy again."))
+        self.stdout.write(self.style.SUCCESS("Backup restored. Start LabFetch again."))
 
-    def check_is_lab_buddy_database(self, backup_file):
+    def check_is_labfetch_database(self, backup_file):
         try:
             with sqlite3.connect(f"file:{backup_file}?mode=ro", uri=True) as connection:
                 tables = {
@@ -59,4 +59,4 @@ class Command(BaseCommand):
         except sqlite3.DatabaseError as error:
             raise CommandError("That file isn't a SQLite database.") from error
         if "items_item" not in tables:
-            raise CommandError("That file isn't a Lab Buddy backup.")
+            raise CommandError("That file isn't a LabFetch backup.")

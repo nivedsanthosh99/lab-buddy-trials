@@ -31,7 +31,7 @@ export function RolesPage() {
               <Card className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">{role.name} {role.built_in_key && <Badge>Built in</Badge>}</p>
-                  <p className="text-sm text-ink-muted">{role.description}</p>
+                  <p className="text-small text-muted-foreground">{role.description}</p>
                 </div>
                 <div className="flex gap-1">
                   <Button size="small" variant="secondary" onClick={() => setEditing({ role: null, copyFrom: role })}>Copy</Button>
@@ -70,9 +70,9 @@ function RoleForm({ role, copyFrom, onDone }: { role: Role | null; copyFrom?: Ro
         <Field label="Description" optional><Input value={description} onChange={(event) => setDescription(event.target.value)} /></Field>
         {areas.map((area) => (
           <fieldset key={area} className="flex flex-col gap-1">
-            <legend className="mb-1 text-sm font-semibold">{AREA_NAMES[area] ?? area}</legend>
+            <legend className="mb-1 text-small font-semibold">{AREA_NAMES[area] ?? area}</legend>
             {permissions.data?.filter((permission) => permission.code.startsWith(`${area}.`)).map((permission) => (
-              <label key={permission.code} className="flex items-center gap-2 text-sm">
+              <label key={permission.code} className="flex items-center gap-2 text-small">
                 <input type="checkbox" className="h-4 w-4" checked={chosenCodes.includes(permission.code)} onChange={() => toggle(permission.code)} />
                 {permission.description}
               </label>
@@ -81,7 +81,7 @@ function RoleForm({ role, copyFrom, onDone }: { role: Role | null; copyFrom?: Ro
         ))}
         <ErrorMessage error={save.error} />
         <div className="flex gap-2">
-          <Button type="submit" disabled={save.isPending}>Save role</Button>
+          <Button variant="primary" type="submit" disabled={save.isPending}>Save role</Button>
           <Button variant="ghost" onClick={onDone}>Cancel</Button>
         </div>
       </form>

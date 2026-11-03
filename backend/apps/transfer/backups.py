@@ -25,7 +25,7 @@ def create_backup_file():
         backup_path = Path(tempfile.mkdtemp(dir=settings.BACKUP_DIR)) / "backup.sqlite3"
         with connection.cursor() as cursor:
             cursor.execute("VACUUM INTO %s", [str(backup_path)])
-        return backup_path, f"labbuddy-backup-{timestamp}.sqlite3"
+        return backup_path, f"labfetch-backup-{timestamp}.sqlite3"
 
     json_dump = StringIO()
     call_command(
@@ -36,4 +36,4 @@ def create_backup_file():
     )
     with temporary_file:
         temporary_file.write(json_dump.getvalue())
-    return Path(temporary_file.name), f"labbuddy-backup-{timestamp}.json"
+    return Path(temporary_file.name), f"labfetch-backup-{timestamp}.json"

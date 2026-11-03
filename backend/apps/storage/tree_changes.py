@@ -10,7 +10,7 @@ from django.db.models import F, Value
 from django.db.models.functions import Concat, Substr
 from django.utils import timezone
 
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.core.short_ids import new_unique_short_id
 from apps.history.recording import record_event
 from apps.storage.models import CONTAINER_KINDS, StorageKind, StorageNode
@@ -23,20 +23,20 @@ def check_grid_size(kind, rows, columns):
     if kind != StorageKind.BOX:
         return
     if not rows or not columns:
-        raise LabBuddyError("A box needs a number of rows and columns.", code="grid_size_missing")
+        raise LabFetchError("A box needs a number of rows and columns.", code="grid_size_missing")
     if rows > MAXIMUM_GRID_SIZE or columns > MAXIMUM_GRID_SIZE:
-        raise LabBuddyError(
+        raise LabFetchError(
             f"Boxes can be at most {MAXIMUM_GRID_SIZE}×{MAXIMUM_GRID_SIZE}.", code="grid_too_big"
         )
 
 
 def check_parent_can_hold_children(parent):
     if parent is not None and parent.kind in CONTAINER_KINDS:
-        raise LabBuddyError(
+        raise LabFetchError(
             "Boxes and pouches can't contain other storage.", code="container_inside_container"
         )
     if parent is not None and parent.depth + 1 >= MAXIMUM_DEPTH:
-        raise LabBuddyError("That is nested too deeply.", code="too_deep")
+        raise LabFetchError("That is nested too deeply.", code="too_deep")
 
 
 @transaction.atomic
@@ -79,7 +79,7 @@ def create_storage_node(*, lab, actor, parent=None, visible_groups=(), **node_fi
 @transaction.atomic
 def move_storage_node(*, node, new_parent, actor):
     if new_parent is not None and new_parent.path.startswith(node.path):
-        raise LabBuddyError("A location can't be moved inside itself.", code="move_into_itself")
+        raise LabFetchError("A location can't be moved inside itself.", code="move_into_itself")
     check_parent_can_hold_children(new_parent)
 
     old_path = node.path
@@ -113,7 +113,7 @@ def archive_storage_node(*, node, actor):
         storage_node__path__startswith=node.path, deleted_at__isnull=True, status__in=Item.STATUSES_IN_STORAGE
     ).exists()
     if has_items:
-        raise LabBuddyError("Move or use up the items inside first.", code="storage_not_empty")
+        raise LabFetchError("Move or use up the items inside first.", code="storage_not_empty")
 
     StorageNode.objects.filter(lab=node.lab, path__startswith=node.path).update(archived_at=timezone.now())
     record_event(

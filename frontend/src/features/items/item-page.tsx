@@ -1,3 +1,4 @@
+import { LocationPath, SampleId } from "@labfetch/ui";
 import { Lock, Pencil, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
@@ -57,7 +58,7 @@ export function ItemPage() {
             <StatusBadge status={details.status} />
             {details.is_low_on_stock && <Badge tone="warn">Low on stock</Badge>}
             {details.visibility !== "organization" && <Badge tone="warn"><Lock aria-hidden className="h-3 w-3" /> {details.visibility === "private" ? "Private" : "Some groups only"}</Badge>}
-            <span className="font-mono text-xs">ID {details.short_id}</span>
+            <SampleId value={details.short_id} />
           </span>
         }
         actions={
@@ -74,22 +75,25 @@ export function ItemPage() {
           <Card>
             <CardTitle>Where it is</CardTitle>
             {location ? (
-              <p className="text-lg">
-                <Link className="underline" to={`/storage/${location.storage_node_id}`}>{location.breadcrumb.join(" › ")}</Link>
-                {location.slot_name && <span className="ml-2 rounded-control border border-line px-2 py-0.5 font-display font-bold">{location.slot_name}</span>}
-              </p>
+              <Link
+                className="flex flex-wrap items-center gap-3 hover:underline"
+                to={`/storage/${location.storage_node_id}${location.slot_name ? `?found=${encodeURIComponent(location.slot_name)}` : ""}`}
+              >
+                <LocationPath className="text-lead" segments={location.slot_name ? [...location.breadcrumb, location.slot_name] : location.breadcrumb} />
+                <span className="text-small text-primary">Show in box</span>
+              </Link>
             ) : (
-              <p className="text-ink-muted">No location yet.</p>
+              <p className="text-muted-foreground">No location yet.</p>
             )}
           </Card>
           <Card>
             <CardTitle>Details</CardTitle>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-small">
               {facts.filter(([, value]) => value).map(([label, value]) => (
-                <div key={label} className="contents"><dt className="text-ink-muted">{label}</dt><dd className="break-words">{value}</dd></div>
+                <div key={label} className="contents"><dt className="text-muted-foreground">{label}</dt><dd className="break-words">{value}</dd></div>
               ))}
             </dl>
-            {details.notes && <p className="mt-4 whitespace-pre-wrap text-sm">{details.notes}</p>}
+            {details.notes && <p className="mt-4 whitespace-pre-wrap text-small">{details.notes}</p>}
           </Card>
           <ItemRelatives itemId={details.id} />
           <Card>

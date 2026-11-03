@@ -24,9 +24,9 @@ export function GrantsPanel({ principal }: { principal: Principal }) {
   return (
     <div className="flex flex-col gap-4">
       <ul className="flex flex-col gap-2">
-        {grants.data?.length === 0 && <li className="text-sm text-ink-muted">No roles yet.</li>}
+        {grants.data?.length === 0 && <li className="text-small text-muted-foreground">No roles yet.</li>}
         {grants.data?.map((grant) => (
-          <li key={grant.id} className="flex items-center justify-between gap-2 rounded-control border border-line p-2 text-sm">
+          <li key={grant.id} className="flex items-center justify-between gap-2 rounded-md border border-border p-2 text-small">
             <span><strong>{grant.role_name}</strong> on {grant.scope_name}</span>
             <Button size="small" variant="ghost" onClick={() => remove.mutate(grant.id)}>Remove</Button>
           </li>
@@ -64,8 +64,8 @@ function AddGrantForm({ principal, onAdded }: { principal: Principal; onAdded: (
     : [];
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-control border border-dashed border-line-strong p-3">
-      <p className="text-sm font-semibold">Give a role</p>
+    <form onSubmit={submit} className="flex flex-col gap-3 rounded-md border border-dashed border-input p-3">
+      <p className="text-small font-semibold">Give a role</p>
       <Field label="Role">
         <Select required value={roleId} onChange={(event) => setRoleId(event.target.value)}>
           <option value="">Choose…</option>
@@ -89,7 +89,7 @@ function AddGrantForm({ principal, onAdded }: { principal: Principal; onAdded: (
         </Field>
       )}
       <ErrorMessage error={add.error} />
-      <Button type="submit" disabled={add.isPending || !roleId}>Give role</Button>
+      <Button variant="primary" type="submit" disabled={add.isPending || !roleId}>Give role</Button>
     </form>
   );
 }

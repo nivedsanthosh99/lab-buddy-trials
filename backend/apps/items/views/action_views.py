@@ -13,7 +13,7 @@ from apps.access.policies import (
     require_storage_permission,
 )
 from apps.accounts.models import User
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.items.models import ItemStatus
 from apps.items.services import custody
 from apps.items.services.creation import split_into_aliquots
@@ -60,7 +60,7 @@ class ItemActionView(APIView):
     def post(self, request, item_id, action):
         handler = getattr(self, f"do_{action.replace('-', '_')}", None)
         if handler is None:
-            raise LabBuddyError("Unknown action.", code="unknown_action", status_code=404)
+            raise LabFetchError("Unknown action.", code="unknown_action", status_code=404)
         include_trashed = action == "restore"
         item = get_visible_item(request, item_id, include_trashed=include_trashed)
         handler(request, item)
@@ -114,7 +114,7 @@ class ItemActionView(APIView):
             lab=request.user.lab, pk=read_form(NewOwnerSerializer, request)["owner"]
         ).first()
         if new_owner is None:
-            raise LabBuddyError("Choose someone in this lab.", code="invalid_owner")
+            raise LabFetchError("Choose someone in this lab.", code="invalid_owner")
         custody.change_owner(item=item, actor=request.user, new_owner=new_owner)
 
     def do_trash(self, request, item):
@@ -130,7 +130,7 @@ class ItemActionView(APIView):
     def do_undo(self, request, item):
         event = find_undoable_event(item, request.user)
         if event is None:
-            raise LabBuddyError("There's nothing of yours to undo here.", code="nothing_to_undo")
+            raise LabFetchError("There's nothing of yours to undo here.", code="nothing_to_undo")
         require_item_permission(request, UNDOABLE_EVENT_PERMISSIONS[event.kind], item)
         undo_event(item=item, actor=request.user, event=event)
 

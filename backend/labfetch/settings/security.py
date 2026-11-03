@@ -7,7 +7,7 @@ from .environment import read_bool, read_text
 from .paths import SECRETS_DIR
 from .secret_files import read_or_create_secret
 
-DEBUG = read_bool("LABBUDDY_DEBUG", default=False)
+DEBUG = read_bool("LABFETCH_DEBUG", default=False)
 
 SECRET_KEY = read_text("SECRET_KEY") or read_or_create_secret(SECRETS_DIR, "secret_key")
 
@@ -31,13 +31,13 @@ else:
 CSRF_TRUSTED_ORIGINS = [APP_URL.rstrip("/")] if APP_URL else []
 
 # --- HTTPS --------------------------------------------------------------
-SERVED_OVER_HTTPS = read_bool("LABBUDDY_HTTPS", default=APP_URL.startswith("https://"))
+SERVED_OVER_HTTPS = read_bool("LABFETCH_HTTPS", default=APP_URL.startswith("https://"))
 
-if read_bool("LABBUDDY_BEHIND_PROXY", default=False):
+if read_bool("LABFETCH_BEHIND_PROXY", default=False):
     # Only trust this header when a proxy you control always sets it.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-SECURE_SSL_REDIRECT = SERVED_OVER_HTTPS and read_bool("LABBUDDY_REDIRECT_TO_HTTPS", True)
+SECURE_SSL_REDIRECT = SERVED_OVER_HTTPS and read_bool("LABFETCH_REDIRECT_TO_HTTPS", True)
 SECURE_REDIRECT_EXEMPT = [r"^health/?$"]
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365 if SERVED_OVER_HTTPS else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
@@ -47,14 +47,14 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
 # --- Cookies and sessions -------------------------------------------------
-SESSION_COOKIE_NAME = "labbuddy_session"
+SESSION_COOKIE_NAME = "labfetch_session"
 SESSION_COOKIE_SECURE = SERVED_OVER_HTTPS
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 60 * 60 * 12  # 12 hours, a long working day at the bench.
 SESSION_SAVE_EVERY_REQUEST = True  # The 12 hours restart with every request.
 
-CSRF_COOKIE_NAME = "labbuddy_csrftoken"
+CSRF_COOKIE_NAME = "labfetch_csrftoken"
 CSRF_COOKIE_SECURE = SERVED_OVER_HTTPS
 CSRF_COOKIE_HTTPONLY = False  # The React app must read it to send the X-CSRFToken header.
 CSRF_COOKIE_SAMESITE = "Lax"
@@ -78,9 +78,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # --- Two-factor login -----------------------------------------------------
 # New labs require an authenticator app for everyone. Admins can change
 # this in the lab settings; this value is only the default for a new lab.
-REQUIRE_TWO_FACTOR_BY_DEFAULT = read_bool("LABBUDDY_REQUIRE_TWO_FACTOR", default=True)
+REQUIRE_TWO_FACTOR_BY_DEFAULT = read_bool("LABFETCH_REQUIRE_TWO_FACTOR", default=True)
 
 # --- First-run setup --------------------------------------------------------
 # Optional. If set, the first-run setup screen asks for this phrase, so only
-# the person installing Lab Buddy can create the owner account.
-SETUP_TOKEN = read_text("LABBUDDY_SETUP_TOKEN")
+# the person installing LabFetch can create the owner account.
+SETUP_TOKEN = read_text("LABFETCH_SETUP_TOKEN")

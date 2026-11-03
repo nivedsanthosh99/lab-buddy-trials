@@ -8,7 +8,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 
 from apps.access.access_profile import AccessProfile, build_access_profile
 
-PROFILE_ATTRIBUTE = "_lab_buddy_access_profile"
+PROFILE_ATTRIBUTE = "_labfetch_access_profile"
 
 
 def get_access_profile(request) -> AccessProfile:

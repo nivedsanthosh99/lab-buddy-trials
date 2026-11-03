@@ -11,7 +11,7 @@ from apps.access.policies import (
     get_visible_storage_node,
     require_storage_permission,
 )
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.history.recording import record_event
 from apps.items.models import Item
 from apps.items.views.references import find_groups, find_item_type
@@ -107,7 +107,7 @@ class StorageNodeDetailView(APIView):
             storage_node=node, deleted_at__isnull=True, status__in=Item.STATUSES_IN_STORAGE
         ).exclude(slot_row__lte=rows, slot_column__lte=columns)
         if items_outside_new_grid.filter(slot_row__isnull=False).exists():
-            raise LabBuddyError(
+            raise LabFetchError(
                 "Some items sit in slots outside the new size. Move them first.", code="grid_too_small"
             )
 
@@ -117,7 +117,7 @@ class StorageNodeActionView(APIView):
         node = get_visible_storage_node(request, node_id)
         handler = getattr(self, f"do_{action.replace('-', '_')}", None)
         if handler is None:
-            raise LabBuddyError("Unknown action.", code="unknown_action", status_code=404)
+            raise LabFetchError("Unknown action.", code="unknown_action", status_code=404)
         return handler(request, node)
 
     def do_move(self, request, node):

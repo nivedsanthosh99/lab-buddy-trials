@@ -53,13 +53,13 @@ function ItemTypeRow({ itemType, onChanged }: { itemType: ItemType; onChanged: (
   const removeField = useMutation({ mutationFn: (fieldId: number) => itemsApi.removeField(itemType.id, fieldId), onSuccess: onChanged });
 
   return (
-    <li className="rounded-control border border-line p-3">
+    <li className="rounded-md border border-border p-3">
       <details>
-        <summary className="cursor-pointer font-semibold">{itemType.name} <span className="font-normal text-ink-muted">({itemType.field_definitions.length} extra fields)</span></summary>
+        <summary className="cursor-pointer font-semibold">{itemType.name} <span className="font-normal text-muted-foreground">({itemType.field_definitions.length} extra fields)</span></summary>
         <ul className="my-2 flex flex-col gap-1">
           {itemType.field_definitions.map((field) => (
-            <li key={field.id} className="flex items-center justify-between text-sm">
-              {field.label} <span className="text-ink-muted">· {FIELD_KINDS.find((fieldKind) => fieldKind.value === field.kind)?.label}</span>
+            <li key={field.id} className="flex items-center justify-between text-small">
+              {field.label} <span className="text-muted-foreground">· {FIELD_KINDS.find((fieldKind) => fieldKind.value === field.kind)?.label}</span>
               <Button size="small" variant="ghost" onClick={() => removeField.mutate(field.id)}>Remove</Button>
             </li>
           ))}

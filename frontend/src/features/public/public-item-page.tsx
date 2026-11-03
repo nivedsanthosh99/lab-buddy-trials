@@ -15,10 +15,10 @@ export function PublicItemPage() {
   if (shared.isPending) return <Loading />;
   if (shared.isError) return <AuthLayout title="Link not available"><ErrorMessage error={shared.error} /></AuthLayout>;
   return (
-    <AuthLayout title={shared.data.name ?? "Shared item"} subtitle="Shared from Lab Buddy">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    <AuthLayout title={shared.data.name ?? "Shared item"} subtitle="Shared from LabFetch">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-small">
         {Object.entries(shared.data).filter(([key, value]) => key !== "name" && value).map(([key, value]) => (
-          <div key={key} className="contents"><dt className="text-ink-muted">{FIELD_LABELS[key] ?? key}</dt><dd className="whitespace-pre-wrap">{value}</dd></div>
+          <div key={key} className="contents"><dt className="text-muted-foreground">{FIELD_LABELS[key] ?? key}</dt><dd className="whitespace-pre-wrap">{value}</dd></div>
         ))}
       </dl>
     </AuthLayout>

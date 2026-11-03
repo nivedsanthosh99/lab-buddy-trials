@@ -9,7 +9,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.history.recording import record_event
 from apps.items.models import ItemStatus
 from apps.items.services.creation import describe_place
@@ -27,7 +27,7 @@ def remember_place(item):
 
 def require_status(item, allowed_statuses, message):
     if item.status not in allowed_statuses:
-        raise LabBuddyError(message, code="wrong_status")
+        raise LabFetchError(message, code="wrong_status")
 
 
 @transaction.atomic
@@ -78,10 +78,10 @@ def put_back(*, item, actor):
 @transaction.atomic
 def use_some(*, item, actor, amount):
     if item.quantity is None:
-        raise LabBuddyError("This item has no quantity to use from.", code="no_quantity")
+        raise LabFetchError("This item has no quantity to use from.", code="no_quantity")
     amount = Decimal(str(amount))
     if amount <= 0:
-        raise LabBuddyError("Enter an amount above zero.", code="invalid_amount")
+        raise LabFetchError("Enter an amount above zero.", code="invalid_amount")
 
     previous_quantity = item.quantity
     item.quantity = max(Decimal(0), item.quantity - amount)
@@ -142,7 +142,7 @@ def bring_back(*, item, actor, status, reason=""):
         item.storage_node, ignoring_item=item
     )
     if not slot_still_free:
-        raise LabBuddyError(
+        raise LabFetchError(
             "Its old slot is now used by something else. Move it somewhere first.",
             code="slot_taken",
             status_code=409,
@@ -162,7 +162,7 @@ def bring_back(*, item, actor, status, reason=""):
 @transaction.atomic
 def change_owner(*, item, actor, new_owner):
     if new_owner.lab_id != item.lab_id or not new_owner.is_active:
-        raise LabBuddyError("Choose someone in this lab.", code="invalid_owner")
+        raise LabFetchError("Choose someone in this lab.", code="invalid_owner")
     previous_owner = item.owner
     item.owner = new_owner
     item.save(update_fields=["owner", "updated_at"])
@@ -179,7 +179,7 @@ def change_owner(*, item, actor, new_owner):
 @transaction.atomic
 def move_to_trash(*, item, actor, reason=""):
     if item.deleted_at:
-        raise LabBuddyError("This item is already in the trash.", code="already_trashed")
+        raise LabFetchError("This item is already in the trash.", code="already_trashed")
     item.deleted_at = timezone.now()
     item.deleted_by = actor
     item.save(update_fields=["deleted_at", "deleted_by", "updated_at"])
@@ -191,7 +191,7 @@ def move_to_trash(*, item, actor, reason=""):
 @transaction.atomic
 def restore_from_trash(*, item, actor):
     if not item.deleted_at:
-        raise LabBuddyError("This item isn't in the trash.", code="not_trashed")
+        raise LabFetchError("This item isn't in the trash.", code="not_trashed")
     summary = "Restored from the trash"
     if item.is_in_storage and item.slot_row is not None:
         if (item.slot_row, item.slot_column) in occupied_slots(item.storage_node, ignoring_item=item):

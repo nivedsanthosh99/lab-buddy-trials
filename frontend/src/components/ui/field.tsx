@@ -1,4 +1,6 @@
-import { useId, type ReactElement, cloneElement } from "react";
+import { cloneElement, useId, type ReactElement } from "react";
+
+import { cn } from "@/lib/cn";
 
 type FieldProps = {
   label: string;
@@ -8,27 +10,26 @@ type FieldProps = {
   children: ReactElement<Record<string, unknown>>;
 };
 
-/** A label, the control, and its hint or error, linked for screen readers. */
+/** A label, the control, and its hint or error, linked for screen readers. Uses the LabFetch field styles. */
 export function Field({ label, hint, error, optional, children }: FieldProps) {
   const controlId = useId();
   const messageId = `${controlId}-message`;
-  const message = error || hint;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={controlId} className="text-sm font-semibold">
+    <div className={cn("lf-field", error && "lf-field--error")}>
+      <label htmlFor={controlId} className="lf-field__label">
         {label}
-        {optional && <span className="ml-1 font-normal text-ink-muted">(optional)</span>}
+        {optional && <span className="ml-1 font-normal text-muted-foreground">(optional)</span>}
       </label>
       {cloneElement(children, {
         id: controlId,
         "aria-invalid": error ? true : undefined,
-        "aria-describedby": message ? messageId : undefined,
+        "aria-describedby": error || hint ? messageId : undefined,
       })}
-      {message && (
-        <p id={messageId} className={error ? "text-sm text-danger" : "text-sm text-ink-muted"}>
-          {error ? `⚠ ${error}` : hint}
-        </p>
-      )}
+      {error ? (
+        <span id={messageId} className="lf-field__error">⚠ {error}</span>
+      ) : hint ? (
+        <span id={messageId} className="lf-field__hint">{hint}</span>
+      ) : null}
     </div>
   );
 }

@@ -30,7 +30,7 @@ from apps.accounts.serializers import (
     NewPasswordSerializer,
     SignInSerializer,
 )
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.core.models import Lab
 from apps.core.throttles import LoginAttemptsPerIpThrottle, TwoFactorAttemptsThrottle
 from apps.history.recording import record_event
@@ -40,13 +40,13 @@ LOCKED_OUT_MESSAGE = "Too many attempts. Please wait 15 minutes and try again."
 
 
 def locked_out_error():
-    return LabBuddyError(LOCKED_OUT_MESSAGE, code="locked_out", status_code=429)
+    return LabFetchError(LOCKED_OUT_MESSAGE, code="locked_out", status_code=429)
 
 
 def require_pending_user(request):
     pending_user = get_pending_user(request)
     if pending_user is None:
-        raise LabBuddyError(
+        raise LabFetchError(
             "Your sign-in has expired. Please start again.",
             code="sign_in_expired",
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -111,7 +111,7 @@ class SignInView(APIView):
         user = authenticate(request, username=email, password=form.validated_data["password"])
         if user is None:
             login_failures.record_failure(email)
-            raise LabBuddyError(WRONG_DETAILS_MESSAGE, code="wrong_details", status_code=401)
+            raise LabFetchError(WRONG_DETAILS_MESSAGE, code="wrong_details", status_code=401)
 
         begin_pending_login(request, user)
         return Response(describe_next_login_step(request, user))
@@ -132,7 +132,7 @@ class VerifyTwoFactorView(APIView):
         device = getattr(pending_user, "two_factor_device", None)
         if device is None or not two_factor.code_is_valid(device, form.validated_data["code"]):
             login_failures.record_failure(pending_user.email)
-            raise LabBuddyError("That code didn't work. Try the newest one.", code="wrong_code")
+            raise LabFetchError("That code didn't work. Try the newest one.", code="wrong_code")
 
         login_failures.clear_failures(pending_user.email)
         complete_login(request, pending_user, method="authenticator_app")
@@ -152,7 +152,7 @@ class SignInWithRecoveryCodeView(APIView):
             raise locked_out_error()
         if not two_factor.use_recovery_code(pending_user, form.validated_data["code"]):
             login_failures.record_failure(pending_user.email)
-            raise LabBuddyError("That recovery code didn't work.", code="wrong_code")
+            raise LabFetchError("That recovery code didn't work.", code="wrong_code")
 
         login_failures.clear_failures(pending_user.email)
         complete_login(request, pending_user, method="recovery_code")
@@ -169,14 +169,14 @@ class TwoFactorEnrollmentView(APIView):
     def enrolling_user(self, request):
         if request.user.is_authenticated:
             if request.user.has_two_factor:
-                raise LabBuddyError(
+                raise LabFetchError(
                     "You already have an authenticator app. Remove it first to set up a new one.",
                     code="already_enrolled",
                 )
             return request.user
         pending_user = require_pending_user(request)
         if pending_user.has_two_factor:
-            raise LabBuddyError("Enter a code from your authenticator app.", code="already_enrolled")
+            raise LabFetchError("Enter a code from your authenticator app.", code="already_enrolled")
         return pending_user
 
     def get(self, request):
@@ -193,8 +193,8 @@ class TwoFactorEnrollmentView(APIView):
         device = getattr(user, "two_factor_device", None)
         recovery_codes = device and two_factor.confirm_enrollment(device, form.validated_data["code"])
         if not recovery_codes:
-            raise LabBuddyError(
-                "That code didn't match. Type the newest code from the Lab Buddy entry in your app, "
+            raise LabFetchError(
+                "That code didn't match. Type the newest code from the LabFetch entry in your app, "
                 "and check that your phone sets its time automatically.",
                 code="wrong_code",
             )
@@ -212,9 +212,9 @@ class RemoveOwnTwoFactorView(APIView):
         form = ConfirmPasswordSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         if not request.user.check_password(form.validated_data["password"]):
-            raise LabBuddyError("That password is not right.", code="wrong_password")
+            raise LabFetchError("That password is not right.", code="wrong_password")
         if request.user.lab.require_two_factor:
-            raise LabBuddyError(
+            raise LabFetchError(
                 "Your lab requires an authenticator app. Set up the new one straight after this.",
                 code="two_factor_required",
             )
@@ -233,9 +233,9 @@ class NewRecoveryCodesView(APIView):
         form = ConfirmPasswordSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         if not request.user.check_password(form.validated_data["password"]):
-            raise LabBuddyError("That password is not right.", code="wrong_password")
+            raise LabFetchError("That password is not right.", code="wrong_password")
         if not request.user.has_two_factor:
-            raise LabBuddyError("Set up an authenticator app first.", code="no_two_factor")
+            raise LabFetchError("Set up an authenticator app first.", code="no_two_factor")
         recovery_codes = two_factor.create_new_recovery_codes(request.user)
         record_event(
             lab=request.user.lab,
@@ -286,7 +286,7 @@ class InvitationView(APIView):
     def get(self, request, token):
         invitation = find_usable_invitation(token)
         if invitation is None:
-            raise LabBuddyError(
+            raise LabFetchError(
                 "This invitation link has expired or was already used.",
                 code="invitation_unusable",
                 status_code=404,
@@ -302,7 +302,7 @@ class InvitationView(APIView):
     def post(self, request, token):
         invitation = find_usable_invitation(token)
         if invitation is None:
-            raise LabBuddyError(
+            raise LabFetchError(
                 "This invitation link has expired or was already used.",
                 code="invitation_unusable",
                 status_code=404,

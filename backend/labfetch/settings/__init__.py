@@ -1,5 +1,5 @@
 """
-Lab Buddy settings.
+LabFetch settings.
 
 Every setting has a safe default, so the app starts with zero configuration.
 The settings are split by topic to keep each file short:

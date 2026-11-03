@@ -10,7 +10,7 @@ python manage.py backup_before_upgrade
 python manage.py migrate --noinput
 python manage.py createcachetable
 # 3. Start the web server. Hosting platforms set PORT; 8000 otherwise.
-exec gunicorn labbuddy.wsgi \
+exec gunicorn labfetch.wsgi \
   --bind "0.0.0.0:${PORT:-8000}" \
   --workers "${WEB_CONCURRENCY:-2}" \
   --access-logfile - \

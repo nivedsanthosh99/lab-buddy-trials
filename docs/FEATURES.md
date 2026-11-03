@@ -1,6 +1,6 @@
-# Lab Buddy — Feature Plan
+# LabFetch — Feature Plan
 
-Lab Buddy is an open-source lab management app, built first for bio labs.
+LabFetch is an open-source lab management app, built first for bio labs.
 The goal is a small set of features that are solid and fast to use, not a long
 list that nobody keeps up to date.
 

@@ -52,7 +52,7 @@ export function SearchPage() {
 
   const filters = { q: query, item_type: itemType, status, page };
   const results = useQuery({ queryKey: ["items", "search", filters], queryFn: () => itemsApi.search(filters) });
-  const exportResults = async () => saveBlob(await transferApi.exportItems({ q: query, item_type: itemType, status }), "labbuddy-items.csv");
+  const exportResults = async () => saveBlob(await transferApi.exportItems({ q: query, item_type: itemType, status }), "labfetch-items.csv");
 
   return (
     <>
@@ -62,7 +62,7 @@ export function SearchPage() {
           <>
             {selectedIds.size > 0 && permissions.hasAnywhere("labels.print") && (
               <Link to={`/labels?items=${[...selectedIds].join(",")}`}>
-                <Button><Printer aria-hidden className="h-4 w-4" /> Print {selectedIds.size} labels</Button>
+                <Button variant="primary"><Printer aria-hidden className="h-4 w-4" /> Print {selectedIds.size} labels</Button>
               </Link>
             )}
             {permissions.hasLabWide("data.export") && <Button variant="secondary" onClick={exportResults}><Download aria-hidden className="h-4 w-4" /> Export these to CSV</Button>}
@@ -72,8 +72,8 @@ export function SearchPage() {
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <label className="relative flex-1">
           <span className="sr-only">Search</span>
-          <Search aria-hidden className="absolute left-3 top-3 h-4 w-4 text-ink-muted" />
-          <Input autoFocus type="search" className="h-11 pl-9 text-base" placeholder="Name, ID, note, lot number…" value={typedText} onChange={(event) => setTypedText(event.target.value)} />
+          <Search aria-hidden className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Input autoFocus type="search" className="h-11 pl-9 text-body" placeholder="Name, ID, note, lot number…" value={typedText} onChange={(event) => setTypedText(event.target.value)} />
         </label>
         <Select aria-label="Type" className="h-11 sm:w-44" value={itemType} onChange={(event) => updateParams({ type: event.target.value, page: "1" })}>
           <option value="">All types</option>
@@ -96,13 +96,13 @@ export function SearchPage() {
               {results.data.suggestions.map((suggestion, index) => (
                 <span key={suggestion}>
                   {index > 0 && " or "}
-                  <button type="button" className="font-semibold text-brand underline" onClick={() => setTypedText(suggestion)}>{suggestion}</button>
+                  <button type="button" className="font-semibold text-primary underline" onClick={() => setTypedText(suggestion)}>{suggestion}</button>
                 </span>
               ))}
               ?
             </p>
           )}
-          <p className="mb-2 text-sm text-ink-muted" role="status">{results.data.count} found</p>
+          <p className="mb-2 text-small text-muted-foreground" role="status">{results.data.count} found</p>
           <ItemList items={results.data.results} emptyMessage={query ? "Nothing matches." : "Nothing here yet."} selectedIds={selectedIds} onToggleSelected={toggleSelected} />
           <div className="mt-4 flex gap-2">
             {results.data.previous && <Button variant="secondary" onClick={() => updateParams({ page: String(page - 1) })}>Previous</Button>}

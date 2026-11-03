@@ -33,7 +33,7 @@ export function ChangeOwnerDialog({ item, open, onOpenChange }: { item: ItemDeta
           </Select>
         </Field>
         <ErrorMessage error={change.error} />
-        <Button type="submit" disabled={!newOwnerId || change.isPending}>Change owner</Button>
+        <Button variant="primary" type="submit" disabled={!newOwnerId || change.isPending}>Change owner</Button>
       </form>
     </Dialog>
   );

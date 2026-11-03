@@ -1,3 +1,4 @@
+import { Logo } from "@labfetch/ui";
 import { LogOut, Menu, UserRound } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
@@ -12,25 +13,24 @@ import { cn } from "@/lib/cn";
 import { ADMIN_LINKS, MAIN_LINKS, type NavigationLink } from "./navigation";
 
 export function AppShell() {
-  const { data: session } = useSession();
   const [menuIsOpen, setMenuIsOpen] = useState(false);
   const openScannedCode = useOpenScannedCode();
   useUsbScanner((scannedText) => void openScannedCode(scannedText));
 
   return (
     <div className="min-h-screen lg:flex">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-surface focus:p-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-card focus:p-2">
         Skip to content
       </a>
-      <header className="no-print flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
-        <span className="font-display font-bold">{session?.user?.lab_name ?? "Lab Buddy"}</span>
+      <header className="no-print flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
+        <Logo variant="lockup" size={28} />
         <Button variant="ghost" size="icon" aria-label="Menu" aria-expanded={menuIsOpen} onClick={() => setMenuIsOpen(!menuIsOpen)}>
           <Menu aria-hidden />
         </Button>
       </header>
       <aside
         className={cn(
-          "no-print border-r border-line bg-surface lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0 lg:overflow-y-auto",
+          "no-print border-r border-border bg-card lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0 lg:overflow-y-auto",
           menuIsOpen ? "block" : "hidden",
         )}
       >
@@ -61,17 +61,20 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-1 p-3">
-      <p className="hidden px-3 pb-3 pt-1 font-display text-lg font-bold lg:block">{session?.user?.lab_name ?? "Lab Buddy"}</p>
+      <div className="hidden px-3 pb-4 pt-1 lg:block">
+        <Logo variant="lockup" size={32} />
+        <p className="mt-1 text-small text-muted-foreground">{session?.user?.lab_name}</p>
+      </div>
       {MAIN_LINKS.filter(isAllowed).map((link) => (
         <SidebarLink key={link.to} link={link} onNavigate={onNavigate} />
       ))}
-      {adminLinks.length > 0 && <p className="mt-4 px-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">Admin</p>}
+      {adminLinks.length > 0 && <p className="mt-4 px-3 text-caption font-semibold uppercase tracking-wider text-muted-foreground">Admin</p>}
       {adminLinks.map((link) => (
         <SidebarLink key={link.to} link={link} onNavigate={onNavigate} />
       ))}
-      <div className="mt-auto border-t border-line pt-3">
+      <div className="mt-auto border-t border-border pt-3">
         <SidebarLink link={{ to: "/account", label: session?.user?.display_name ?? "Account", icon: UserRound }} onNavigate={onNavigate} />
-        <button type="button" onClick={signOut} className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-sm hover:bg-canvas">
+        <button type="button" onClick={signOut} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-small hover:bg-muted">
           <LogOut aria-hidden className="h-4 w-4" /> Sign out
         </button>
       </div>
@@ -87,10 +90,13 @@ function SidebarLink({ link, onNavigate }: { link: NavigationLink; onNavigate: (
       end={link.to === "/"}
       onClick={onNavigate}
       className={({ isActive }) =>
-        cn("flex items-center gap-3 rounded-control px-3 py-2 text-sm", isActive ? "bg-brand-soft font-semibold text-brand-strong" : "hover:bg-canvas")
+        cn(
+          "flex min-h-11 items-center gap-3 rounded-md px-3 text-small",
+          isActive ? "bg-muted font-bold text-foreground shadow-[inset_3px_0_0_var(--lf-primary)]" : "hover:bg-muted",
+        )
       }
     >
-      <Icon aria-hidden className="h-4 w-4" /> {link.label}
+      <Icon aria-hidden className="h-5 w-5" /> {link.label}
     </NavLink>
   );
 }

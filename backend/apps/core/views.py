@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 
 from apps.access.policies import require_lab_permission
 from apps.accounts.login_flow import begin_pending_login, describe_next_login_step
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.core.lab_setup import create_lab_with_owner
 from apps.core.models import Lab
 from apps.core.serializers import FirstRunSetupSerializer, LabSettingsSerializer
@@ -39,7 +39,7 @@ def single_page_app(request, *args, **kwargs):
         if request.path.startswith("/api/"):
             raise Http404 from missing_template
         return HttpResponse(
-            "The Lab Buddy front end has not been built yet. Run `npm run build` in the frontend folder.",
+            "The LabFetch front end has not been built yet. Run `npm run build` in the frontend folder.",
             content_type="text/plain",
             status=503,
         )
@@ -56,13 +56,13 @@ class FirstRunSetupView(APIView):
 
     def post(self, request):
         if Lab.objects.exists():
-            raise LabBuddyError("This Lab Buddy is already set up.", code="already_set_up")
+            raise LabFetchError("This LabFetch is already set up.", code="already_set_up")
 
         form = FirstRunSetupSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         if not setup_token_matches(form.validated_data.get("setup_token")):
-            raise LabBuddyError(
-                "That setup token is not right. It's the LABBUDDY_SETUP_TOKEN set on the server.",
+            raise LabFetchError(
+                "That setup token is not right. It's the LABFETCH_SETUP_TOKEN set on the server.",
                 code="wrong_setup_token",
                 status_code=status.HTTP_403_FORBIDDEN,
                 fields={"setup_token": "Not right."},

@@ -33,7 +33,7 @@ export function ScanPage() {
       <PageHeader title="Scan" subtitle="Point the camera at a QR code or barcode. USB scanners work on any page." />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
-          {cameraIsOn ? <LazyCameraScanner onScan={(text) => void handleScan(text)} /> : <Button size="large" onClick={() => setCameraIsOn(true)}>Use the camera</Button>}
+          {cameraIsOn ? <LazyCameraScanner onScan={(text) => void handleScan(text)} /> : <Button variant="primary" size="large" onClick={() => setCameraIsOn(true)}>Use the camera</Button>}
           <form onSubmit={submit} className="flex gap-2">
             <Input aria-label="Code" placeholder="Or type a code" value={typedCode} onChange={(event) => setTypedCode(event.target.value)} />
             <Button type="submit" variant="secondary">Look up</Button>
@@ -58,7 +58,7 @@ function ScanOutcome({ scannedText, result }: { scannedText: string; result: Sca
   if (result.kind !== "unknown") return null;
   return (
     <Card draft className="flex flex-col gap-3">
-      <p>Lab Buddy doesn't know <code className="rounded bg-canvas px-1">{scannedText}</code> yet.</p>
+      <p>LabFetch doesn't know <code className="rounded bg-muted px-1">{scannedText}</code> yet.</p>
       {addToQueue.isSuccess ? (
         <Alert tone="success">Saved to <Link className="underline" to="/pending">pending scans</Link>. Add the details later at your desk.</Alert>
       ) : (

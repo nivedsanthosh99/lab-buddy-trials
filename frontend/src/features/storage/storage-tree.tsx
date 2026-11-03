@@ -28,22 +28,22 @@ function TreeRow({ node, childrenOf }: { node: StorageNode; childrenOf: StorageT
     <li role="treeitem" aria-expanded={children.length ? isOpen : undefined} aria-selected={false}>
       <div className="flex items-center gap-1">
         {children.length > 0 ? (
-          <button type="button" aria-label={isOpen ? `Close ${node.name}` : `Open ${node.name}`} className="rounded p-1 hover:bg-canvas" onClick={() => setIsOpen(!isOpen)}>
+          <button type="button" aria-label={isOpen ? `Close ${node.name}` : `Open ${node.name}`} className="rounded p-1 hover:bg-muted" onClick={() => setIsOpen(!isOpen)}>
             {isOpen ? <ChevronDown aria-hidden className="h-4 w-4" /> : <ChevronRight aria-hidden className="h-4 w-4" />}
           </button>
         ) : (
           <span className="w-6" />
         )}
         {isPlaceholder ? (
-          <span className="flex items-center gap-2 rounded-control border border-dashed border-line-strong px-2 py-1 text-sm text-ink-muted">
+          <span className="flex items-center gap-2 rounded-md border border-dashed border-input px-2 py-1 text-small text-muted-foreground">
             <Lock aria-hidden className="h-3.5 w-3.5" /> {node.name} ({node.item_count} items)
           </span>
         ) : node.access === "navigation_only" ? (
-          <span className="px-2 py-1 text-sm text-ink-muted">{node.name}</span>
+          <span className="px-2 py-1 text-small text-muted-foreground">{node.name}</span>
         ) : (
-          <Link to={`/storage/${node.id}`} className="flex items-baseline gap-2 rounded-control px-2 py-1 hover:bg-canvas">
+          <Link to={`/storage/${node.id}`} className="flex items-baseline gap-2 rounded-md px-2 py-1 hover:bg-muted">
             <span className="font-semibold">{node.name}</span>
-            <span className="text-xs text-ink-muted">
+            <span className="text-caption text-muted-foreground">
               {kindLabel(node.kind)}
               {node.temperature_label ? ` · ${node.temperature_label}` : ""}
               {node.capacity ? ` · ${node.item_count}/${node.capacity}` : node.item_count ? ` · ${node.item_count} items` : ""}
@@ -52,7 +52,7 @@ function TreeRow({ node, childrenOf }: { node: StorageNode; childrenOf: StorageT
         )}
       </div>
       {isOpen && children.length > 0 && (
-        <ul role="group" className="ml-5 border-l border-line pl-2">
+        <ul role="group" className="ml-5 border-l border-border pl-2">
           {children.map((child) => (
             <TreeRow key={child.id} node={child} childrenOf={childrenOf} />
           ))}

@@ -32,15 +32,15 @@ export function AuditLogPage() {
       />
       {log.isPending && <Loading />}
       <ErrorMessage error={log.error} />
-      <div className="overflow-x-auto rounded-card border border-line bg-surface">
-        <table className="w-full text-sm">
-          <thead><tr className="border-b border-line text-left"><th className="p-2">When</th><th className="p-2">Who</th><th className="p-2">What</th></tr></thead>
+      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+        <table className="w-full text-small">
+          <thead><tr className="border-b border-border text-left"><th className="p-2">When</th><th className="p-2">Who</th><th className="p-2">What</th></tr></thead>
           <tbody>
             {log.data?.results.map((event) => (
-              <tr key={event.id} className="border-b border-line">
+              <tr key={event.id} className="border-b border-border">
                 <td className="whitespace-nowrap p-2">{formatDateTime(event.created_at)}</td>
                 <td className="p-2">{event.actor_name ?? "—"}</td>
-                <td className="p-2">{event.summary}{event.reason && <span className="text-ink-muted"> · “{event.reason}”</span>}</td>
+                <td className="p-2">{event.summary}{event.reason && <span className="text-muted-foreground"> · “{event.reason}”</span>}</td>
               </tr>
             ))}
           </tbody>

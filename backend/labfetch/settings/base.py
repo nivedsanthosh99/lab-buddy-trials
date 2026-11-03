@@ -21,7 +21,7 @@ INSTALLED_APPS = [
     "apps.dashboard",
 ]
 # The Django admin site is left out on purpose: it has its own login page
-# that would bypass two-factor authentication. Lab Buddy has its own admin UI.
+# that would bypass two-factor authentication. LabFetch has its own admin UI.
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -34,8 +34,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "labbuddy.urls"
-WSGI_APPLICATION = "labbuddy.wsgi.application"
+ROOT_URLCONF = "labfetch.urls"
+WSGI_APPLICATION = "labfetch.wsgi.application"
 AUTH_USER_MODEL = "accounts.User"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -48,8 +48,8 @@ TEMPLATES = [
     }
 ]
 
-LANGUAGE_CODE = read_text("LABBUDDY_LANGUAGE", "en")
-TIME_ZONE = read_text("LABBUDDY_TIME_ZONE", "UTC")
+LANGUAGE_CODE = read_text("LABFETCH_LANGUAGE", "en")
+TIME_ZONE = read_text("LABFETCH_TIME_ZONE", "UTC")
 USE_I18N = True
 USE_TZ = True
 
@@ -67,7 +67,7 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"stdout": {"class": "logging.StreamHandler"}},
-    "root": {"handlers": ["stdout"], "level": read_text("LABBUDDY_LOG_LEVEL", "INFO")},
+    "root": {"handlers": ["stdout"], "level": read_text("LABFETCH_LOG_LEVEL", "INFO")},
 }
 
 # Uploads (imports, attachments) are capped so one request can't fill the disk.

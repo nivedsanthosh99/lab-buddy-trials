@@ -34,7 +34,7 @@ export function InvitationPage() {
     return (
       <AuthLayout title="This link doesn't work">
         <ErrorMessage error={invitation.error} />
-        <p className="mt-4 text-sm text-ink-muted">Ask your lab admin for a new invitation link.</p>
+        <p className="mt-4 text-small text-muted-foreground">Ask your lab admin for a new invitation link.</p>
       </AuthLayout>
     );
   }
@@ -60,7 +60,7 @@ export function InvitationPage() {
           <Input type="password" autoComplete="new-password" required minLength={12} value={password} onChange={(event) => setPassword(event.target.value)} />
         </Field>
         <ErrorMessage error={accept.error} />
-        <Button type="submit" size="large" disabled={accept.isPending}>Set password</Button>
+        <Button variant="primary" type="submit" size="large" disabled={accept.isPending}>Set password</Button>
       </form>
     </AuthLayout>
   );

@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.access.policies import require_lab_permission, visible_items
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.history.recording import record_event
 from apps.items.services.filtering import filter_items
 from apps.items.views.references import ancestor_names_for, find_storage_node
@@ -71,7 +71,7 @@ class ImportStepView(APIView):
             return Response(ImportJobSerializer(job).data)
 
         if job.status != ImportJob.STATUS_PREVIEWING:
-            raise LabBuddyError("This import was already saved.", code="already_saved")
+            raise LabFetchError("This import was already saved.", code="already_saved")
 
         form = ImportMappingSerializer(data=request.data)
         form.is_valid(raise_exception=True)
@@ -110,7 +110,7 @@ class ExportItemsView(APIView):
         response = StreamingHttpResponse(
             stream_items_as_csv(items.iterator(), ancestor_names), content_type="text/csv; charset=utf-8"
         )
-        response["Content-Disposition"] = 'attachment; filename="labbuddy-items.csv"'
+        response["Content-Disposition"] = 'attachment; filename="labfetch-items.csv"'
         return response
 
 

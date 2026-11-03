@@ -1,6 +1,6 @@
 # Review of the Design Blueprint and UX Spec
 
-Reviewed against Lab Buddy's goals:
+Reviewed against LabFetch's goals:
 - data entry people will actually do
 - a small core that is solid, not a long feature list
 - open source, with one container and few moving parts

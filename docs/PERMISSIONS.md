@@ -1,4 +1,4 @@
-# Lab Buddy — Users, Groups, Roles & Permissions
+# LabFetch — Users, Groups, Roles & Permissions
 
 Goal: permissions flexible enough for real labs (shared freezers, private
 project boxes, students, collaborators), but still simple to understand.

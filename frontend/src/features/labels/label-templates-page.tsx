@@ -40,7 +40,7 @@ export function LabelTemplatesPage() {
         <ul className="flex flex-col gap-1">
           {templates.data?.map((template) => (
             <li key={template.id}>
-              <button type="button" onClick={() => setEditingId(template.id)} className="w-full rounded-control px-3 py-2 text-left text-sm hover:bg-surface aria-pressed:bg-brand-soft" aria-pressed={editingId === template.id}>
+              <button type="button" onClick={() => setEditingId(template.id)} className="w-full rounded-md px-3 py-2 text-left text-small hover:bg-card aria-pressed:bg-muted" aria-pressed={editingId === template.id}>
                 {template.name}
               </button>
             </li>
@@ -91,19 +91,19 @@ function TemplateForm({ startFrom, isNew, onDone }: { startFrom: LabelTemplate; 
           ))}
         </div>
         <fieldset className="flex flex-wrap gap-3">
-          <legend className="mb-1 text-sm font-semibold">Print these, in this order</legend>
+          <legend className="mb-1 text-small font-semibold">Print these, in this order</legend>
           {LABEL_FIELDS.map((field) => (
-            <label key={field.key} className="flex items-center gap-1 text-sm">
+            <label key={field.key} className="flex items-center gap-1 text-small">
               <input type="checkbox" className="h-4 w-4" checked={template.fields.includes(field.key)} onChange={() => toggleField(field.key)} /> {field.label}
             </label>
           ))}
         </fieldset>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-small">
           <input type="checkbox" className="h-4 w-4" checked={template.include_qr_code} onChange={(event) => setTemplate({ ...template, include_qr_code: event.target.checked })} /> Include a QR code
         </label>
         <ErrorMessage error={save.error ?? remove.error} />
         <div className="flex gap-2">
-          <Button type="submit" disabled={save.isPending}>Save template</Button>
+          <Button variant="primary" type="submit" disabled={save.isPending}>Save template</Button>
           {!isNew && !template.built_in_key && <Button variant="danger" onClick={() => remove.mutate()}>Delete</Button>}
         </div>
       </form>

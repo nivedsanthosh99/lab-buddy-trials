@@ -18,9 +18,9 @@ export function ColumnMatching({ headers, sampleRows, targets, mapping, onChange
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-small">
         <thead>
-          <tr className="border-b border-line text-left">
+          <tr className="border-b border-border text-left">
             <th className="p-2">Column in your file</th>
             <th className="p-2">Means</th>
             <th className="p-2">First rows</th>
@@ -28,7 +28,7 @@ export function ColumnMatching({ headers, sampleRows, targets, mapping, onChange
         </thead>
         <tbody>
           {headers.map((header, columnIndex) => (
-            <tr key={columnIndex} className="border-b border-line">
+            <tr key={columnIndex} className="border-b border-border">
               <td className="p-2 font-semibold">{header}</td>
               <td className="p-2">
                 <Select aria-label={`What “${header}” means`} value={mapping[String(columnIndex)] ?? ""} onChange={(event) => chooseTarget(columnIndex, event.target.value)}>
@@ -36,7 +36,7 @@ export function ColumnMatching({ headers, sampleRows, targets, mapping, onChange
                   {Object.entries(targets).map(([target, label]) => <option key={target} value={target}>{label}</option>)}
                 </Select>
               </td>
-              <td className="p-2 text-ink-muted">{sampleRows.slice(0, 3).map((row) => row[columnIndex]).filter(Boolean).join(" · ")}</td>
+              <td className="p-2 text-muted-foreground">{sampleRows.slice(0, 3).map((row) => row[columnIndex]).filter(Boolean).join(" · ")}</td>
             </tr>
           ))}
         </tbody>

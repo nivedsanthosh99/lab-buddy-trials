@@ -1,6 +1,6 @@
 """Where an item can go: checking slots and finding the next free one."""
 
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.items.models import Item
 from apps.storage.slots import all_slots_in_order, slot_name
 
@@ -21,22 +21,22 @@ def check_placement(storage_node, slot_row, slot_column, *, shares_slot=False, i
     """Raises a clear error if the item can't go there."""
     if storage_node is None:
         if slot_row or slot_column:
-            raise LabBuddyError("Choose a box before choosing a slot.", code="slot_without_box")
+            raise LabFetchError("Choose a box before choosing a slot.", code="slot_without_box")
         return
 
     if not storage_node.has_slots:
         # Pouches, shelves and drawers hold items without positions.
         if slot_row or slot_column:
-            raise LabBuddyError(f"“{storage_node.name}” has no slots.", code="no_slots_here")
+            raise LabFetchError(f"“{storage_node.name}” has no slots.", code="no_slots_here")
         return
 
     if not slot_row or not slot_column:
-        raise LabBuddyError("Choose a slot in the box.", code="slot_missing")
+        raise LabFetchError("Choose a slot in the box.", code="slot_missing")
     if not (1 <= slot_row <= storage_node.rows and 1 <= slot_column <= storage_node.columns):
-        raise LabBuddyError("That slot isn't in this box.", code="slot_outside_box")
+        raise LabFetchError("That slot isn't in this box.", code="slot_outside_box")
     if not shares_slot and (slot_row, slot_column) in occupied_slots(storage_node, ignoring_item):
         name = slot_name(storage_node, slot_row, slot_column)
-        raise LabBuddyError(f"Slot {name} is already used.", code="slot_taken", status_code=409)
+        raise LabFetchError(f"Slot {name} is already used.", code="slot_taken", status_code=409)
 
 
 def next_free_slot(storage_node, after=None):
@@ -54,7 +54,7 @@ def free_slots_from(storage_node, starting_at, how_many):
     taken_slots = occupied_slots(storage_node)
     free_slots = [slot for slot in all_slots_in_order(storage_node, starting_at) if slot not in taken_slots]
     if len(free_slots) < how_many:
-        raise LabBuddyError(
+        raise LabFetchError(
             f"Only {len(free_slots)} free slots left from there, but {how_many} are needed.",
             code="not_enough_slots",
         )

@@ -25,6 +25,6 @@ REST_FRAMEWORK = {
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
-        "LOCATION": "labbuddy_cache",
+        "LOCATION": "labfetch_cache",
     }
 }

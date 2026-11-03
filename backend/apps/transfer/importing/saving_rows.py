@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from apps.access.policies import get_access_profile, visible_storage_nodes
 from apps.accounts.models import User
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.items.models import ItemType
 from apps.items.services.creation import create_item
 from apps.items.services.normalising import normalise_text
@@ -113,8 +113,8 @@ class ImportRun:
                     event_summary=f"Imported from {self.job.file_name}",
                 )
                 if result.problems:
-                    raise LabBuddyError("; ".join(result.problems))
-        except LabBuddyError as problem:
+                    raise LabFetchError("; ".join(result.problems))
+        except LabFetchError as problem:
             if not result.problems:
                 result.problems.append(str(problem.detail))
             return result

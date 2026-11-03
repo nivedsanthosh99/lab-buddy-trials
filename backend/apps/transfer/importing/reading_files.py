@@ -9,7 +9,7 @@ import io
 
 from openpyxl import load_workbook
 
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 
 MAXIMUM_FILE_BYTES = 5 * 1024 * 1024
 MAXIMUM_ROWS = 5000
@@ -19,7 +19,7 @@ MAXIMUM_CELL_LENGTH = 2000
 
 def read_spreadsheet(uploaded_file):
     if uploaded_file.size > MAXIMUM_FILE_BYTES:
-        raise LabBuddyError(
+        raise LabFetchError(
             "That file is bigger than 5 MB. Split it into smaller files.", code="file_too_big"
         )
 
@@ -30,13 +30,13 @@ def read_spreadsheet(uploaded_file):
     elif file_name.endswith((".csv", ".tsv", ".txt")):
         all_rows = read_csv_rows(file_bytes)
     else:
-        raise LabBuddyError("Upload a .csv or .xlsx file.", code="unsupported_file")
+        raise LabFetchError("Upload a .csv or .xlsx file.", code="unsupported_file")
 
     all_rows = [row for row in all_rows if any(cell.strip() for cell in row)]
     if len(all_rows) < 2:
-        raise LabBuddyError("The file needs a header row and at least one row of data.", code="file_empty")
+        raise LabFetchError("The file needs a header row and at least one row of data.", code="file_empty")
     if len(all_rows) - 1 > MAXIMUM_ROWS:
-        raise LabBuddyError(f"Import at most {MAXIMUM_ROWS} rows at a time.", code="too_many_rows")
+        raise LabFetchError(f"Import at most {MAXIMUM_ROWS} rows at a time.", code="too_many_rows")
 
     headers = [header.strip() or f"Column {position + 1}" for position, header in enumerate(all_rows[0])]
     data_rows = [pad_row(row, len(headers)) for row in all_rows[1:]]
@@ -59,7 +59,7 @@ def read_excel_rows(file_bytes):
     try:
         workbook = load_workbook(io.BytesIO(file_bytes), read_only=True, data_only=True)
     except Exception as error:
-        raise LabBuddyError("That Excel file couldn't be opened.", code="unreadable_file") from error
+        raise LabFetchError("That Excel file couldn't be opened.", code="unreadable_file") from error
     first_sheet = workbook.worksheets[0]
     rows = []
     for row_values in first_sheet.iter_rows(values_only=True, max_col=MAXIMUM_COLUMNS):

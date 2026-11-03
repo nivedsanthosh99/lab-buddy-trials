@@ -23,9 +23,9 @@ export function GroupsPage() {
 
   const renderGroup = (group: Group, depth: number): ReactNode => (
     <li key={group.id} style={{ marginLeft: `${depth * 1.25}rem` }}>
-      <button type="button" className="flex w-full items-center justify-between rounded-control px-3 py-2 text-left hover:bg-canvas" onClick={() => setOpenGroup(group)}>
+      <button type="button" className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left hover:bg-muted" onClick={() => setOpenGroup(group)}>
         <span className="font-semibold">{group.name}</span>
-        <span className="text-sm text-ink-muted">{group.member_count} members</span>
+        <span className="text-small text-muted-foreground">{group.member_count} members</span>
       </button>
       <ul>{subgroupsOf(group.id).map((subgroup) => renderGroup(subgroup, depth + 1))}</ul>
     </li>
@@ -37,7 +37,7 @@ export function GroupsPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Card>
           {groups.isPending && <Loading />}
-          {groups.data?.length === 0 && <EmptyState>No groups yet.</EmptyState>}
+          {groups.data?.length === 0 && <EmptyState title="No groups yet" description="Groups let you give a whole team access at once. Create one on the right." />}
           <ul>{topGroups.map((group) => renderGroup(group, 0))}</ul>
         </Card>
         <NewGroupForm groups={groups.data ?? []} />
@@ -68,7 +68,7 @@ function NewGroupForm({ groups }: { groups: Group[] }) {
           </Select>
         </Field>
         <ErrorMessage error={create.error} />
-        <Button type="submit" disabled={create.isPending}>Create group</Button>
+        <Button variant="primary" type="submit" disabled={create.isPending}>Create group</Button>
       </form>
     </Card>
   );
@@ -93,7 +93,7 @@ function GroupDialog({ group, onClose }: { group: Group; onClose: () => void }) 
           <h3 className="mb-2 font-bold">Members</h3>
           <ul className="mb-3 flex flex-col gap-1">
             {members.data?.map((membership) => (
-              <li key={membership.id} className="flex items-center justify-between text-sm">
+              <li key={membership.id} className="flex items-center justify-between text-small">
                 {membership.user_name}
                 <Button size="small" variant="ghost" onClick={() => removeMember.mutate(membership.id)}>Remove</Button>
               </li>

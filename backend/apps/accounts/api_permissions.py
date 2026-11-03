@@ -19,7 +19,7 @@ class IsSignedInWithTwoFactor(BasePermission):
             return False
         if user.lab.require_two_factor and not user.has_two_factor:
             raise PermissionDenied(
-                detail="Set up an authenticator app to keep using Lab Buddy.",
+                detail="Set up an authenticator app to keep using LabFetch.",
                 code="two_factor_enrollment_required",
             )
         return True

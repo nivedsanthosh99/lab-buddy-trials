@@ -5,7 +5,7 @@ becomes its owner, with nothing extra to type.
 
 If an install is reachable from the internet before its owner opens it,
 someone else could get there first. To prevent that, set the environment
-variable LABBUDDY_SETUP_TOKEN to any secret phrase; the setup screen then
+variable LABFETCH_SETUP_TOKEN to any secret phrase; the setup screen then
 asks for it. Once the lab exists, the token no longer does anything.
 """
 

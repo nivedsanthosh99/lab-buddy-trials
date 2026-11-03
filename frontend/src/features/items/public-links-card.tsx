@@ -30,20 +30,22 @@ export function PublicLinksCard({ itemId }: { itemId: number }) {
   return (
     <Card>
       <CardTitle>Public link</CardTitle>
-      <p className="mb-3 text-sm text-ink-muted">Anyone with the link can see only the fields you tick. You can turn it off at any time.</p>
-      <ul className="mb-3 flex flex-col gap-2">
+      <p className="text-small text-muted-foreground">Anyone with the link can see only the fields you tick. You can turn it off at any time.</p>
+      {links.data && links.data.length > 0 && (
+      <ul className="flex flex-col gap-2">
         {links.data?.map((link) => (
-          <li key={link.id} className="flex flex-wrap items-center gap-2 text-sm">
+          <li key={link.id} className="flex flex-wrap items-center gap-2 text-small">
             <Badge tone={link.is_active ? "ok" : "neutral"}>{link.is_active ? "On" : "Off"}</Badge>
             <code className="break-all">{`${window.location.origin}/public/${link.token}`}</code>
             {link.is_active && <Button size="small" variant="secondary" onClick={() => revoke.mutate(link.id)}>Turn off</Button>}
           </li>
         ))}
       </ul>
-      <fieldset className="mb-3 flex flex-wrap gap-3">
-        <legend className="mb-1 text-sm font-semibold">Show</legend>
+      )}
+      <fieldset className="flex flex-wrap gap-3">
+        <legend className="mb-1 text-small font-semibold">Show</legend>
         {SHAREABLE_FIELDS.map((field) => (
-          <label key={field.key} className="flex items-center gap-1 text-sm">
+          <label key={field.key} className="flex items-center gap-1 text-small">
             <input type="checkbox" className="h-4 w-4" checked={shownFields.includes(field.key)} onChange={() => toggle(field.key)} /> {field.label}
           </label>
         ))}

@@ -1,5 +1,6 @@
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from "@dnd-kit/core";
 import { EyeOff, Plus } from "lucide-react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router";
 
 import type { ItemSummary, SlotPosition, StorageNode } from "@/api/types";
@@ -10,26 +11,35 @@ type BoxGridProps = {
   box: StorageNode;
   items: ItemSummary[];
   hiddenSlots: SlotPosition[];
-  selectedSlot: SlotPosition | null;
+  /** The one highlighted slot: the tube someone looked up, or the empty slot being filled. */
+  foundSlot: SlotPosition | null;
   colourBy: "none" | "type" | "owner";
   onSelectEmptySlot: (slot: SlotPosition) => void;
   onMoveItem: (itemId: number, slot: SlotPosition) => void;
 };
 
-// Eight distinct, colour-blind-safe tints. The legend always shows the text too.
-const TINTS = ["#dbeafe", "#fde68a", "#bbf7d0", "#fbcfe8", "#ddd6fe", "#fed7aa", "#a5f3fc", "#e5e7eb"];
+// Colour-by tints are shown as a stripe on the slot, so the box keeps the logo's colours.
+// The legend always names each colour, so colour is never the only signal.
+const TINTS = ["#8FB8F0", "#F2C46B", "#7FD1B0", "#F09CC4", "#B9A8F5", "#F4A877", "#7FD3E0", "#D4D0C8"];
+
+// Light text on the dark box, as in the design system's BoxGrid.
+const ON_BOX_TEXT = "#EEE9F7";
+const ON_BOX_MUTED = "#CFC8E3";
 
 /**
- * The box as a grid of slots. Click an empty slot to add, click a tube to
- * open it, or drag a tube to another empty slot to move it.
- * Empty slots have a dashed border; filled slots a solid one.
+ * A freezer box seen from above (LabFetch BoxGrid look). Click an empty
+ * slot to add, click a tube to open it, or drag a tube to an empty slot to
+ * move it. Empty slots are dashed; filled slots are solid.
  */
-export function BoxGrid({ box, items, hiddenSlots, selectedSlot, colourBy, onSelectEmptySlot, onMoveItem }: BoxGridProps) {
+export function BoxGrid({ box, items, hiddenSlots, foundSlot, colourBy, onSelectEmptySlot, onMoveItem }: BoxGridProps) {
   const rows = box.rows ?? 0;
   const columns = box.columns ?? 0;
-  const itemsBySlot = new Map(items.filter((item) => item.location?.slot_row).map((item) => [slotKey(item.location!.slot_row!, item.location!.slot_column!), item]));
+  const itemsBySlot = new Map(
+    items.filter((item) => item.location?.slot_row).map((item) => [slotKey(item.location!.slot_row!, item.location!.slot_column!), item]),
+  );
   const hiddenSlotKeys = new Set(hiddenSlots.map((slot) => slotKey(slot.slot_row, slot.slot_column)));
   const tintFor = colourTinter(items, colourBy);
+  const foundKey = foundSlot ? slotKey(foundSlot.slot_row, foundSlot.slot_column) : null;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const targetSlot = event.over?.data.current as SlotPosition | undefined;
@@ -39,125 +49,154 @@ export function BoxGrid({ box, items, hiddenSlots, selectedSlot, colourBy, onSel
 
   return (
     <DndContext onDragEnd={handleDragEnd}>
-      <div className="overflow-x-auto">
-        <table className="border-separate border-spacing-1" aria-label={`Slots in ${box.name}`}>
-          <thead>
-            <tr>
-              <th aria-hidden />
-              {Array.from({ length: columns }, (_, columnIndex) => (
-                <th key={columnIndex} scope="col" className="text-xs font-semibold text-ink-muted">{columnIndex + 1}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: rows }, (_, rowIndex) => {
-              const row = rowIndex + 1;
-              return (
-                <tr key={row}>
-                  <th scope="row" className="pr-1 text-xs font-semibold text-ink-muted">{rowLetters(row)}</th>
-                  {Array.from({ length: columns }, (_, columnIndex) => {
-                    const column = columnIndex + 1;
-                    const key = slotKey(row, column);
-                    const item = itemsBySlot.get(key);
-                    const name = slotName(row, column, columns, box.slot_naming);
-                    const isSelected = selectedSlot?.slot_row === row && selectedSlot?.slot_column === column;
-                    return (
-                      <td key={key} className="p-0">
-                        {item ? (
-                          <FilledSlot item={item} slotLabel={name} tint={tintFor(item)} />
-                        ) : hiddenSlotKeys.has(key) ? (
-                          <HiddenSlot slotLabel={name} />
-                        ) : (
-                          <EmptySlot slot={{ slot_row: row, slot_column: column }} slotLabel={name} isSelected={isSelected} onSelect={onSelectEmptySlot} />
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="max-w-full overflow-x-auto">
+        <div className="lf-box" style={{ "--slot-size": slotSizeFor(columns) } as CSSProperties}>
+          <table className="border-separate border-spacing-1.5" aria-label={`Slots in ${box.name}`}>
+            <thead>
+              <tr>
+                <th aria-hidden />
+                {Array.from({ length: columns }, (_, columnIndex) => (
+                  <th key={columnIndex} scope="col" className="lf-box__head">{columnIndex + 1}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: rows }, (_, rowIndex) => {
+                const row = rowIndex + 1;
+                return (
+                  <tr key={row}>
+                    <th scope="row" className="lf-box__head pr-1">{rowLetters(row)}</th>
+                    {Array.from({ length: columns }, (_, columnIndex) => {
+                      const column = columnIndex + 1;
+                      const key = slotKey(row, column);
+                      const item = itemsBySlot.get(key);
+                      const label = slotName(row, column, columns, box.slot_naming);
+                      const isFound = key === foundKey;
+                      return (
+                        <td key={key} className="p-0">
+                          {item ? (
+                            <FilledSlot item={item} slotLabel={label} tint={tintFor(item)} isFound={isFound} />
+                          ) : hiddenSlotKeys.has(key) ? (
+                            <HiddenSlot slotLabel={label} />
+                          ) : (
+                            <EmptySlot slot={{ slot_row: row, slot_column: column }} slotLabel={label} isFound={isFound} onSelect={onSelectEmptySlot} />
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </DndContext>
   );
 }
 
-const SLOT_SIZE = "h-14 w-14 sm:h-16 sm:w-16";
+const SLOT_CLASSES = "flex h-[var(--slot-size)] w-[var(--slot-size)] flex-col overflow-hidden rounded-sm p-1 text-left text-[11px] leading-tight";
 
-function FilledSlot({ item, slotLabel, tint }: { item: ItemSummary; slotLabel: string; tint?: string }) {
+/** Bigger boxes get slightly smaller slots, so a whole box fits beside the add panel. */
+function slotSizeFor(columns: number) {
+  if (columns >= 12) return "44px";
+  if (columns >= 10) return "50px";
+  return "56px";
+}
+
+// The design system's "found" look: lilac slot with a ring, the only highlight on screen.
+const FOUND_STYLE: CSSProperties = {
+  background: "var(--lf-found)",
+  color: "var(--lf-box)",
+  boxShadow: "0 0 0 2px var(--lf-box), 0 0 0 4px var(--lf-found)",
+};
+
+function FilledSlot({ item, slotLabel, tint, isFound }: { item: ItemSummary; slotLabel: string; tint?: string; isFound: boolean }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `item-${item.id}`, data: { itemId: item.id } });
   // Keep it announced as a link (it opens the item); dragging is an extra.
   const { role: draggableRole, ...dragAttributes } = attributes;
   void draggableRole;
-  const style = { ...(tint ? { backgroundColor: tint, color: "#17201e" } : {}), ...(transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : {}) };
+  const isTakenOut = item.status === "taken_out";
+  const style: CSSProperties = {
+    background: "var(--lf-box-slot)",
+    color: ON_BOX_TEXT,
+    ...(tint ? { borderTop: `4px solid ${tint}` } : {}),
+    ...(isTakenOut ? { outline: `1.5px dashed ${ON_BOX_MUTED}`, outlineOffset: "-3px", opacity: 0.75 } : {}),
+    ...(isFound ? FOUND_STYLE : {}),
+    ...(transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : {}),
+  };
   return (
     <Link
       ref={setNodeRef}
       to={`/items/${item.id}`}
       {...listeners}
       {...dragAttributes}
-      aria-label={`${slotLabel}: ${item.name}${item.status === "taken_out" ? " (taken out)" : ""}`}
+      aria-label={`${slotLabel}: ${item.name}${isTakenOut ? " (taken out)" : ""}${isFound ? " (found)" : ""}`}
       style={style}
-      className={cn(
-        SLOT_SIZE,
-        "flex flex-col justify-between overflow-hidden rounded-control border border-line-strong bg-brand-soft p-1 text-left text-[11px] leading-tight",
-        item.status === "taken_out" && "opacity-60",
-        isDragging && "z-10 shadow-lg",
-      )}
+      className={cn(SLOT_CLASSES, "justify-between", isDragging && "z-10 shadow-lg")}
     >
-      <span className="line-clamp-3 break-words font-semibold">{item.name}</span>
-      <span className="text-[10px] text-ink-muted">{slotLabel}{item.status === "taken_out" ? " · out" : ""}</span>
+      <span className="line-clamp-3 break-words font-bold">{item.name}</span>
+      <span className="lf-mono text-[10px] opacity-80">{slotLabel}{isTakenOut ? " · out" : ""}</span>
     </Link>
   );
 }
 
-function EmptySlot({ slot, slotLabel, isSelected, onSelect }: { slot: SlotPosition; slotLabel: string; isSelected: boolean; onSelect: (slot: SlotPosition) => void }) {
+function EmptySlot({ slot, slotLabel, isFound, onSelect }: { slot: SlotPosition; slotLabel: string; isFound: boolean; onSelect: (slot: SlotPosition) => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: `slot-${slot.slot_row}-${slot.slot_column}`, data: slot });
+  const style: CSSProperties = isFound || isOver
+    ? FOUND_STYLE
+    : { background: "var(--lf-box-empty)", color: ON_BOX_MUTED, outline: `1px dashed ${ON_BOX_MUTED}55`, outlineOffset: "-1px" };
   return (
     <button
       ref={setNodeRef}
       type="button"
       onClick={() => onSelect(slot)}
       aria-label={`Empty slot ${slotLabel}. Add an item here.`}
-      aria-pressed={isSelected}
-      className={cn(
-        SLOT_SIZE,
-        "flex items-center justify-center rounded-control border border-dashed border-line-strong text-[10px] text-ink-muted hover:border-brand hover:text-brand",
-        (isOver || isSelected) && "border-2 border-brand bg-brand-soft text-brand",
-      )}
+      aria-pressed={isFound}
+      style={style}
+      className={cn(SLOT_CLASSES, "items-center justify-center lf-mono text-[10px] hover:outline-2 hover:outline-solid")}
     >
-      {isSelected ? <Plus aria-hidden className="h-5 w-5" /> : slotLabel}
+      {isFound ? <Plus aria-hidden className="h-5 w-5" /> : slotLabel}
     </button>
   );
 }
 
 function HiddenSlot({ slotLabel }: { slotLabel: string }) {
   return (
-    <div title="In use by an item you can't see" aria-label={`${slotLabel}: in use (private)`} className={cn(SLOT_SIZE, "flex flex-col items-center justify-center rounded-control border border-line bg-canvas text-[10px] text-ink-muted")}>
-      <EyeOff aria-hidden className="h-4 w-4" /> {slotLabel}
+    <div
+      title="In use by an item you can't see"
+      aria-label={`${slotLabel}: in use (private)`}
+      style={{ background: "var(--lf-box-slot)", color: ON_BOX_MUTED, opacity: 0.7 }}
+      className={cn(SLOT_CLASSES, "items-center justify-center text-[10px]")}
+    >
+      <EyeOff aria-hidden className="h-4 w-4" /> <span className="lf-mono">{slotLabel}</span>
     </div>
   );
 }
 
-function colourTinter(items: ItemSummary[], colourBy: BoxGridProps["colourBy"]) {
-  if (colourBy === "none") return () => undefined;
-  const groupNameOf = (item: ItemSummary) => (colourBy === "type" ? item.item_type_name ?? "No type" : item.owner_name);
-  const groupNames = [...new Set(items.map(groupNameOf))];
-  return (item: ItemSummary) => TINTS[groupNames.indexOf(groupNameOf(item)) % TINTS.length];
+function groupNameFor(item: ItemSummary, colourBy: BoxGridProps["colourBy"]) {
+  return colourBy === "type" ? item.item_type_name ?? "No type" : item.owner_name;
 }
 
-export function ColourLegend({ items, colourBy }: { items: ItemSummary[]; colourBy: BoxGridProps["colourBy"] }) {
-  if (colourBy === "none") return null;
-  const groupNameOf = (item: ItemSummary) => (colourBy === "type" ? item.item_type_name ?? "No type" : item.owner_name);
-  const groupNames = [...new Set(items.map(groupNameOf))];
+function colourTinter(items: ItemSummary[], colourBy: BoxGridProps["colourBy"]) {
+  if (colourBy === "none") return () => undefined;
+  const groupNames = [...new Set(items.map((item) => groupNameFor(item, colourBy)))];
+  return (item: ItemSummary) => TINTS[groupNames.indexOf(groupNameFor(item, colourBy)) % TINTS.length];
+}
+
+/** What each colour means, plus the filled / empty / found key. */
+export function BoxLegend({ items, colourBy }: { items: ItemSummary[]; colourBy: BoxGridProps["colourBy"] }) {
+  const groupNames = colourBy === "none" ? [] : [...new Set(items.map((item) => groupNameFor(item, colourBy)))];
+  const swatch = (colour: string, dashed = false) => (
+    <span aria-hidden className="inline-block h-3 w-3 rounded-[3px]" style={{ background: colour, outline: dashed ? "1px dashed var(--lf-outline)" : undefined }} />
+  );
   return (
-    <ul className="flex flex-wrap gap-3 text-sm" aria-label="Colour key">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small text-muted-foreground" aria-label="Key">
+      <li className="flex items-center gap-1.5">{swatch("var(--lf-box-slot)")} Filled</li>
+      <li className="flex items-center gap-1.5">{swatch("var(--lf-box-empty)", true)} Empty</li>
+      <li className="flex items-center gap-1.5">{swatch("var(--lf-found)")} Found / chosen</li>
       {groupNames.map((groupName, index) => (
-        <li key={groupName} className="flex items-center gap-1">
-          <span aria-hidden className="h-3 w-3 rounded-sm border border-line-strong" style={{ backgroundColor: TINTS[index % TINTS.length] }} />
-          {groupName}
-        </li>
+        <li key={groupName} className="flex items-center gap-1.5">{swatch(TINTS[index % TINTS.length]!)} {groupName}</li>
       ))}
     </ul>
   );

@@ -62,7 +62,7 @@ class Role(LabScopedModel):
 
     name = models.CharField(max_length=100)
     description = models.CharField(max_length=500, blank=True)
-    # Set for the roles Lab Buddy ships with, e.g. "owner". Empty for custom roles.
+    # Set for the roles LabFetch ships with, e.g. "owner". Empty for custom roles.
     built_in_key = models.CharField(max_length=40, blank=True)
 
     class Meta:

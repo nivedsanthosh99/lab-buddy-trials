@@ -22,7 +22,7 @@ export function SetupPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ setup_token: "", lab_name: "", display_name: "", email: "", password: "" });
   const setUp = useMutation({ mutationFn: () => authApi.setUp(form) });
-  // Only installs that set LABBUDDY_SETUP_TOKEN ask for a token.
+  // Only installs that set LABFETCH_SETUP_TOKEN ask for a token.
   const setupStatus = useQuery({ queryKey: ["setup-status"], queryFn: authApi.setupStatus, staleTime: Infinity });
 
   if (isPending) return <Loading />;
@@ -52,10 +52,10 @@ export function SetupPage() {
   };
 
   return (
-    <AuthLayout title="Welcome to Lab Buddy" subtitle="Set up your lab. You'll be its owner.">
+    <AuthLayout title="Welcome to LabFetch" subtitle="Set up your lab. You'll be its owner.">
       <form onSubmit={submit} className="flex flex-col gap-4">
         {setupStatus.data?.needs_setup_token && (
-          <Field label="Setup token" hint="The LABBUDDY_SETUP_TOKEN set on the server when Lab Buddy was installed." error={fieldErrors.setup_token}>
+          <Field label="Setup token" hint="The LABFETCH_SETUP_TOKEN set on the server when LabFetch was installed." error={fieldErrors.setup_token}>
             <Input required type="password" autoComplete="off" value={form.setup_token} onChange={update("setup_token")} />
           </Field>
         )}
@@ -72,7 +72,7 @@ export function SetupPage() {
           <Input required type="password" autoComplete="new-password" minLength={12} value={form.password} onChange={update("password")} />
         </Field>
         <ErrorMessage error={setUp.error} />
-        <Button type="submit" size="large" disabled={setUp.isPending}>Create lab</Button>
+        <Button variant="primary" type="submit" size="large" disabled={setUp.isPending}>Create lab</Button>
       </form>
     </AuthLayout>
   );

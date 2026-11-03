@@ -37,13 +37,13 @@ export function VerifyTwoFactor({ onSignedIn, onStartAgain }: VerifyTwoFactorPro
       )}
       <ErrorMessage error={verify.error} />
       {expired ? (
-        <Button onClick={onStartAgain}>Start again</Button>
+        <Button variant="primary" onClick={onStartAgain}>Start again</Button>
       ) : (
-        <Button type="submit" size="large" disabled={verify.isPending || !code.trim()}>
+        <Button variant="primary" type="submit" size="large" disabled={verify.isPending || !code.trim()}>
           Sign in
         </Button>
       )}
-      <button type="button" className="text-sm text-brand underline" onClick={() => { setUsingRecoveryCode(!usingRecoveryCode); setCode(""); }}>
+      <button type="button" className="text-small text-primary underline" onClick={() => { setUsingRecoveryCode(!usingRecoveryCode); setCode(""); }}>
         {usingRecoveryCode ? "Use my authenticator app instead" : "Lost your phone? Use a recovery code"}
       </button>
     </form>

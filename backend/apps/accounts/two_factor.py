@@ -14,7 +14,7 @@ from apps.accounts.hashing import hash_token
 from apps.accounts.models import RecoveryCode, TwoFactorDevice
 from apps.accounts.secret_box import decrypt_text, encrypt_text
 
-ISSUER_NAME = "Lab Buddy"
+ISSUER_NAME = "LabFetch"
 NUMBER_OF_RECOVERY_CODES = 10
 # Accept the code from one step before or after now, for phones whose
 # clocks are slightly off.

@@ -37,7 +37,7 @@ export function SignInPage() {
 
   if (currentStep === "verify_two_factor") {
     return (
-      <AuthLayout title="Enter your code" subtitle="Open your authenticator app and type the 6-digit code for Lab Buddy.">
+      <AuthLayout title="Enter your code" subtitle="Open your authenticator app and type the 6-digit code for LabFetch.">
         <VerifyTwoFactor onSignedIn={finish} onStartAgain={() => setStep("password")} />
       </AuthLayout>
     );
@@ -78,10 +78,10 @@ function PasswordStep({ onNextStep }: { onNextStep: (nextStep: Step | "signed_in
         <Input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
       </Field>
       <ErrorMessage error={signIn.error} />
-      <Button type="submit" size="large" disabled={signIn.isPending}>
+      <Button variant="primary" type="submit" size="large" disabled={signIn.isPending}>
         {signIn.isPending ? "Signing in…" : "Sign in"}
       </Button>
-      <p className="text-sm text-ink-muted">Forgot your password? Ask your lab admin to send you a new invitation link.</p>
+      <p className="text-small text-muted-foreground">Forgot your password? Ask your lab admin to send you a new invitation link.</p>
     </form>
   );
 }

@@ -2,17 +2,17 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/cn";
 
-const controlStyles =
-  "w-full rounded-control border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-muted aria-[invalid=true]:border-danger";
+// The LabFetch field look (48 px tall, outlined, token colours) for plain controls.
+const controlClass = "lf-field__input";
 
 export function Input({ className, ...inputProps }: ComponentProps<"input">) {
-  return <input className={cn(controlStyles, "h-10", className)} {...inputProps} />;
+  return <input className={cn(controlClass, className)} {...inputProps} />;
 }
 
 export function TextArea({ className, ...textAreaProps }: ComponentProps<"textarea">) {
-  return <textarea className={cn(controlStyles, "min-h-24 py-2", className)} {...textAreaProps} />;
+  return <textarea className={cn(controlClass, "min-h-28 py-3", className)} {...textAreaProps} />;
 }
 
 export function Select({ className, ...selectProps }: ComponentProps<"select">) {
-  return <select className={cn(controlStyles, "h-10", className)} {...selectProps} />;
+  return <select className={cn(controlClass, "pr-8", className)} {...selectProps} />;
 }

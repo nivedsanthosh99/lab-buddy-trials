@@ -36,7 +36,7 @@ export function PasteColumnDialog({ box, startSlot, open, onOpenChange, onSaved 
           <TextArea autoFocus rows={10} value={pastedText} onChange={(event) => setPastedText(event.target.value)} placeholder={"pUC19 miniprep\npET28a-GFP\n…"} />
         </Field>
         <ErrorMessage error={fill.error} />
-        <Button type="submit" disabled={fill.isPending || names.length === 0}>Add {names.length} tubes</Button>
+        <Button variant="primary" type="submit" disabled={fill.isPending || names.length === 0}>Add {names.length} tubes</Button>
       </form>
     </Dialog>
   );

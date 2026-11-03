@@ -58,7 +58,7 @@ export function NewItemDialog({ open, onOpenChange, initialBarcode = "", initial
         <Field label="Barcode on the tube" optional><Input value={barcode} onChange={(event) => setBarcode(event.target.value)} /></Field>
         <ContainerPicker value={place} onChange={setPlace} label="Where" allowNone />
         <ErrorMessage error={create.error} />
-        <Button type="submit" disabled={create.isPending}>Add</Button>
+        <Button variant="primary" type="submit" disabled={create.isPending}>Add</Button>
       </form>
     </Dialog>
   );

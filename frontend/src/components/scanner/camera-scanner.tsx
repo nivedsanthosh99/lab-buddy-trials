@@ -33,7 +33,7 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
 
   return (
     <div className="flex flex-col gap-2">
-      <video ref={videoElement} className="aspect-square w-full max-w-sm rounded-card border border-line bg-black object-cover" muted playsInline />
+      <video ref={videoElement} className="aspect-square w-full max-w-sm rounded-lg border border-border bg-black object-cover" muted playsInline />
       {problem && <Alert tone="error">{problem}</Alert>}
     </div>
   );

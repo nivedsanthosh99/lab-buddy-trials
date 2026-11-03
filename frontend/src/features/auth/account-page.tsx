@@ -10,6 +10,8 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page";
 
+import { readAppearance, saveAppearance, type Appearance } from "@/lib/appearance";
+
 import { EnrollTwoFactor } from "./enroll-two-factor";
 import { RecoveryCodes } from "./recovery-codes";
 import { useRefreshSession, useSession } from "./session";
@@ -22,6 +24,7 @@ export function AccountPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <ChangePasswordCard />
         {session?.user?.has_two_factor ? <NewRecoveryCodesCard /> : <SetUpTwoFactorCard />}
+        <AppearanceCard />
       </div>
     </>
   );
@@ -70,7 +73,7 @@ function NewRecoveryCodesCard() {
   return (
     <Card>
       <CardTitle>Recovery codes</CardTitle>
-      <p className="mb-3 text-sm text-ink-muted">Used some codes, or lost them? Make a new set. The old ones stop working.</p>
+      <p className="mb-3 text-small text-muted-foreground">Used some codes, or lost them? Make a new set. The old ones stop working.</p>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <Field label="Your password">
           <Input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
@@ -92,10 +95,40 @@ function SetUpTwoFactorCard() {
         <EnrollTwoFactor onDone={refreshSession} />
       ) : (
         <>
-          <p className="mb-3 text-sm text-ink-muted">Add a second step to signing in, so a stolen password isn't enough.</p>
-          <Button onClick={() => setIsSettingUp(true)}>Set up an authenticator app</Button>
+          <p className="mb-3 text-small text-muted-foreground">Add a second step to signing in, so a stolen password isn't enough.</p>
+          <Button variant="primary" onClick={() => setIsSettingUp(true)}>Set up an authenticator app</Button>
         </>
       )}
+    </Card>
+  );
+}
+
+function AppearanceCard() {
+  const [appearance, setAppearance] = useState<Appearance>(readAppearance);
+  const choose = (change: Partial<Appearance>) => {
+    const next = { ...appearance, ...change };
+    setAppearance(next);
+    saveAppearance(next);
+  };
+  const option = (name: string, value: string, label: string, checked: boolean, onChange: () => void) => (
+    <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-border px-3">
+      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="h-5 w-5 accent-[var(--lf-primary)]" /> {label}
+    </label>
+  );
+  return (
+    <Card>
+      <CardTitle>Display</CardTitle>
+      <p className="text-small text-muted-foreground">Saved in this browser only.</p>
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-small font-bold">Theme</legend>
+        {option("theme", "auto", "Follow this device", appearance.theme === "auto", () => choose({ theme: "auto" }))}
+        {option("theme", "light", "Light", appearance.theme === "light", () => choose({ theme: "light" }))}
+        {option("theme", "dark", "Dark", appearance.theme === "dark", () => choose({ theme: "dark" }))}
+      </fieldset>
+      <label className="flex min-h-11 items-center gap-3">
+        <input type="checkbox" className="h-5 w-5 accent-[var(--lf-primary)]" checked={appearance.contrast === "high"} onChange={(event) => choose({ contrast: event.target.checked ? "high" : "standard" })} />
+        High contrast (larger text and buttons)
+      </label>
     </Card>
   );
 }

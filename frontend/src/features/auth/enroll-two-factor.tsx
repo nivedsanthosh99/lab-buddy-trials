@@ -36,7 +36,7 @@ export function EnrollTwoFactor({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <ol className="list-decimal space-y-1 pl-5 text-sm">
+      <ol className="list-decimal space-y-1 pl-5 text-small">
         <li>Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…).</li>
         <li>Scan this QR code.</li>
         <li>Type the 6-digit code the app shows.</li>
@@ -44,22 +44,22 @@ export function EnrollTwoFactor({ onDone }: { onDone: () => void }) {
       {/* The SVG is made by our own server from a QR library, never from user input. */}
       <img
         alt="QR code for your authenticator app"
-        className="mx-auto h-48 w-48 rounded-control bg-white p-2"
+        className="mx-auto h-48 w-48 rounded-md bg-white p-2"
         src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(enrollment.data.qr_code_svg)}`}
       />
-      <details className="text-sm">
+      <details className="text-small">
         <summary className="cursor-pointer">Can't scan? Type this key instead</summary>
-        <code className="mt-2 block break-all rounded bg-canvas p-2">{enrollment.data.secret}</code>
+        <code className="mt-2 block break-all rounded bg-muted p-2">{enrollment.data.secret}</code>
       </details>
       <CodeInput value={code} onChange={setCode} autoFocus={false} />
       <ErrorMessage error={confirm.error} />
-      <Button type="submit" size="large" disabled={confirm.isPending || code.replace(/\D/g, "").length !== 6}>
+      <Button variant="primary" type="submit" size="large" disabled={confirm.isPending || code.replace(/\D/g, "").length !== 6}>
         Confirm
       </Button>
       {confirm.isError && (
-        <p className="text-sm text-ink-muted">
-          Still not working? Delete the Lab Buddy entry in your authenticator app, then{" "}
-          <button type="button" className="text-brand underline" onClick={showNewQrCode}>show a new QR code</button> and scan it again.
+        <p className="text-small text-muted-foreground">
+          Still not working? Delete the LabFetch entry in your authenticator app, then{" "}
+          <button type="button" className="text-primary underline" onClick={showNewQrCode}>show a new QR code</button> and scan it again.
         </p>
       )}
     </form>

@@ -10,7 +10,7 @@ export function CodeInput({ value, onChange, autoFocus = true }: { value: string
       maxLength={7}
       autoFocus={autoFocus}
       placeholder="123 456"
-      className="h-14 text-center font-display text-2xl tracking-[0.3em]"
+      className="h-14 text-center text-h1 tracking-[0.3em]"
       value={value}
       onChange={(event) => onChange(event.target.value)}
     />

@@ -16,7 +16,7 @@ def csrf_client():
 
 
 def post(client, url, data):
-    return client.post(url, data, format="json", HTTP_X_CSRFTOKEN=client.cookies["labbuddy_csrftoken"].value)
+    return client.post(url, data, format="json", HTTP_X_CSRFTOKEN=client.cookies["labfetch_csrftoken"].value)
 
 
 def current_code(user):

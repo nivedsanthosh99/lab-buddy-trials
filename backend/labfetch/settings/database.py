@@ -13,7 +13,7 @@ else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": DATA_DIR / "labbuddy.sqlite3",
+            "NAME": DATA_DIR / "labfetch.sqlite3",
             "OPTIONS": {
                 # WAL mode lets readers and one writer work at the same time.
                 "init_command": (

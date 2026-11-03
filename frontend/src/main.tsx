@@ -6,7 +6,10 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 
 import { ApiError } from "./api/http";
+import { applyAppearance, readAppearance } from "./lib/appearance";
 import { router } from "./routes";
+
+applyAppearance(readAppearance());
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -4,7 +4,7 @@ import datetime
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlparse
 
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.items.models import FieldKind
 
 MAXIMUM_VALUE_LENGTH = 2000
@@ -15,7 +15,7 @@ def clean_field_values(item_type, submitted_values):
     if not submitted_values:
         return {}
     if not isinstance(submitted_values, dict):
-        raise LabBuddyError("Custom fields must be a list of names and values.", code="invalid_fields")
+        raise LabFetchError("Custom fields must be a list of names and values.", code="invalid_fields")
     if item_type is None:
         return {}
 
@@ -32,7 +32,7 @@ def clean_one_value(definition, raw_value):
     text_value = str(raw_value).strip()[:MAXIMUM_VALUE_LENGTH]
 
     def invalid(message):
-        return LabBuddyError(
+        return LabFetchError(
             message, code="invalid_field", fields={f"field_values.{definition.key}": message}
         )
 

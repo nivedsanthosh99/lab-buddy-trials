@@ -11,10 +11,10 @@ export function ItemHistory({ itemId }: { itemId: number }) {
   return (
     <ol className="flex flex-col gap-3">
       {history.data?.map((event) => (
-        <li key={event.id} className="border-l-2 border-line pl-3">
-          <p className="text-sm font-semibold">{event.summary}</p>
-          <p className="text-xs text-ink-muted">
-            {event.actor_name ?? "Lab Buddy"} · {formatDateTime(event.created_at)}
+        <li key={event.id} className="border-l-2 border-border pl-3">
+          <p className="text-small font-semibold">{event.summary}</p>
+          <p className="text-caption text-muted-foreground">
+            {event.actor_name ?? "LabFetch"} · {formatDateTime(event.created_at)}
             {event.reason && ` · “${event.reason}”`}
           </p>
         </li>

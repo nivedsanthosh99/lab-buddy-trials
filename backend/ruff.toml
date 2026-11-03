@@ -8,7 +8,7 @@ ignore = [
     "S101",  # assert is how pytest checks things
     "E501",  # long lines are wrapped by the formatter where it can
     "B904",
-    "DJ008", # __str__ is only needed for the Django admin, which Lab Buddy leaves out
+    "DJ008", # __str__ is only needed for the Django admin, which LabFetch leaves out
 ]
 
 [lint.per-file-ignores]

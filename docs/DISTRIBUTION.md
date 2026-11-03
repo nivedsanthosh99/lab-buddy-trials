@@ -1,6 +1,6 @@
-# Lab Buddy — Distribution & Earning Plan
+# LabFetch — Distribution & Earning Plan
 
-How Lab Buddy gets onto hosting marketplaces, and which ones pay the creator.
+How LabFetch gets onto hosting marketplaces, and which ones pay the creator.
 Terms change often; check each program's current terms before relying on them.
 Last checked: October 2026.
 
@@ -8,7 +8,7 @@ Last checked: October 2026.
 
 ## Marketplaces that pay open-source creators
 
-| Platform | What you get | How it works | Fit for Lab Buddy |
+| Platform | What you get | How it works | Fit for LabFetch |
 | --- | --- | --- | --- |
 | **Railway** | 25% of usage from your template, up to **50%** for open-source templates with active support | Publish a template; earn from every deploy, as cash or credits | Excellent. Best payout, easy one-click. |
 | **PikaPods** | Around **20%** of the revenue from your app (older sources said 10–15%) | They host your Docker image as a managed app; you apply as the author | Excellent. Non-technical labs pay a few $/month and never touch a server. |
@@ -21,7 +21,7 @@ Last checked: October 2026.
   README's deploy buttons and docs.
 - **GitHub Sponsors / Open Collective:** many labs and universities can pay an
   invoice more easily than they can sign up for a subscription.
-- **Paid hosting or support later:** "Lab Buddy Cloud" or setup help for
+- **Paid hosting or support later:** "LabFetch Cloud" or setup help for
   institutes. Keep the app itself fully open source.
 
 ### Suggested order
@@ -50,12 +50,12 @@ platform only adds a thin wrapper.
 ### 2. VM marketplaces (DigitalOcean, Vultr)
 These sell a ready-made virtual machine, so we ship a VM image built with
 **Packer** (both platforms provide scripts and guides for this):
-- Ubuntu LTS + Docker + Lab Buddy image + **Caddy** for automatic HTTPS.
+- Ubuntu LTS + Docker + LabFetch image + **Caddy** for automatic HTTPS.
 - On first login, a short script asks for the domain name (optional) and
   admin email, then starts the app.
 - Works on the IP address over HTTP until a domain is set.
 - Unattended security updates turned on.
-- A `labbuddy update` command that pulls the new image and restarts.
+- A `labfetch update` command that pulls the new image and restarts.
 
 Caddy is the one extra part, and only in VM installs, because a bare VM has
 nothing else to provide HTTPS.

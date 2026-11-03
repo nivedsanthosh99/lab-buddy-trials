@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.history.recording import record_event
 from apps.items.models import Item
 from apps.items.services.custody import move_to_trash
@@ -12,7 +12,7 @@ from apps.transfer.models import ImportJob
 def undo_import(job, actor):
     """Moves every item the import created to the trash (they can be restored)."""
     if job.status != ImportJob.STATUS_SAVED:
-        raise LabBuddyError("Only a saved import can be undone.", code="cannot_undo_import")
+        raise LabFetchError("Only a saved import can be undone.", code="cannot_undo_import")
 
     created_items = Item.objects.filter(lab=job.lab, pk__in=job.created_item_ids, deleted_at__isnull=True)
     for item in created_items:

@@ -4,7 +4,7 @@ from django.db import connection, transaction
 
 from apps.access.built_in_roles import create_built_in_roles, give_owner_role
 from apps.accounts.models import User
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.core.models import Lab
 from apps.history.recording import record_event
 from apps.items.presets import create_preset_item_types
@@ -15,7 +15,7 @@ from apps.labels.built_in_templates import create_built_in_label_templates
 def create_lab_with_owner(*, lab_name, owner_email, owner_display_name, owner_password):
     lock_lab_table_until_done()
     if Lab.objects.exists():
-        raise LabBuddyError("This Lab Buddy is already set up.", code="already_set_up")
+        raise LabFetchError("This LabFetch is already set up.", code="already_set_up")
 
     lab = Lab.objects.create(name=lab_name)
     owner = User.objects.create_user(

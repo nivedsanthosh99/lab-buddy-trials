@@ -11,7 +11,7 @@ from apps.access.policies import (
     require_edit_permission,
     require_permission_anywhere,
 )
-from apps.core.errors import LabBuddyError
+from apps.core.errors import LabFetchError
 from apps.core.throttles import PublicLinkThrottle
 from apps.history.recording import record_event
 from apps.items.views.references import find_storage_node
@@ -132,7 +132,7 @@ class PublicItemView(APIView):
             .first()
         )
         if public_link is None or not public_link.is_active or public_link.item.deleted_at:
-            raise LabBuddyError("This link doesn't work any more.", code="link_inactive", status_code=404)
+            raise LabFetchError("This link doesn't work any more.", code="link_inactive", status_code=404)
 
         item = public_link.item
         all_values = {

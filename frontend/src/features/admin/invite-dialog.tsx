@@ -45,9 +45,9 @@ export function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           </Field>
           {groups.data && groups.data.length > 0 && (
             <fieldset className="flex flex-col gap-1">
-              <legend className="mb-1 text-sm font-semibold">Groups <span className="font-normal text-ink-muted">(optional)</span></legend>
+              <legend className="mb-1 text-small font-semibold">Groups <span className="font-normal text-muted-foreground">(optional)</span></legend>
               {groups.data.map((group) => (
-                <label key={group.id} className="flex items-center gap-2 text-sm">
+                <label key={group.id} className="flex items-center gap-2 text-small">
                   <input type="checkbox" className="h-4 w-4" checked={groupIds.includes(group.id)} onChange={() => setGroupIds(groupIds.includes(group.id) ? groupIds.filter((id) => id !== group.id) : [...groupIds, group.id])} />
                   {group.name}
                 </label>
@@ -55,7 +55,7 @@ export function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             </fieldset>
           )}
           <ErrorMessage error={invite.error} />
-          <Button type="submit" disabled={invite.isPending}>Create invitation</Button>
+          <Button variant="primary" type="submit" disabled={invite.isPending}>Create invitation</Button>
         </form>
       )}
     </Dialog>
