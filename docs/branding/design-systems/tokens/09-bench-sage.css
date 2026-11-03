@@ -1,0 +1,57 @@
+/* LabFetch design system 09: Bench Sage
+   Sans: Lexend · Mono: Red Hat Mono · radius 10px · touch target 48px · body 16px */
+:root {
+  --lf-bg: #F4F8F4;
+  --lf-surface: #FCFFFD;
+  --lf-text: #151D16;
+  --lf-muted: #6D776E;
+  --lf-divider: #D9E0DA;
+  --lf-outline: #8B968C;
+  --lf-primary: #42815B;
+  --lf-on-primary: #FFFFFF;
+  --lf-success: #198273;
+  --lf-success-bg: #D9F8F1;
+  --lf-success-text: #107A6C;
+  --lf-warning: #C98218;
+  --lf-warning-bg: #FFEDD9;
+  --lf-warning-text: #976007;
+  --lf-danger: #BB1F28;
+  --lf-danger-bg: #FEEBE9;
+  --lf-danger-text: #C13B3B;
+  --lf-info: #2672B6;
+  --lf-info-bg: #E6F2FF;
+  --lf-info-text: #2F6FAD;
+  --lf-box: #16302B;
+  --lf-box-slot: #355D55;
+  --lf-box-empty: #24433C;
+  --lf-found: #FFB020;
+  --lf-font-sans: "Lexend", system-ui, sans-serif;
+  --lf-font-mono: "Red Hat Mono", ui-monospace, monospace;
+  --lf-radius: 10px;
+  --lf-target: 48px;
+  --lf-text-base: 16px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --lf-bg: #0A120B;
+  --lf-surface: #131C14;
+  --lf-text: #E8EDE9;
+  --lf-muted: #7D867E;
+  --lf-divider: #29302A;
+  --lf-outline: #606962;
+  --lf-primary: #84BA96;
+  --lf-on-primary: #0A120B;
+  --lf-success: #47AF9D;
+  --lf-success-bg: #12322C;
+  --lf-success-text: #58A294;
+  --lf-warning: #FEB65B;
+  --lf-warning-bg: #3C260A;
+  --lf-warning-text: #BE8847;
+  --lf-danger: #D64F4B;
+  --lf-danger-bg: #471C1A;
+  --lf-danger-text: #DC726C;
+  --lf-info: #5B9CDC;
+  --lf-info-bg: #192D41;
+  --lf-info-text: #6798C9;
+  color-scheme: dark;
+}
