@@ -4,7 +4,9 @@ CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
         "script-src 'self'",
-        "style-src 'self'",
+        # Inline styles are allowed because the dialog library adds a small
+        # <style> tag to lock page scrolling. Scripts stay strictly 'self'.
+        "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "font-src 'self'",
         "connect-src 'self'",
