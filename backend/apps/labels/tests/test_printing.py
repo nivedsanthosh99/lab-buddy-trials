@@ -51,3 +51,19 @@ def test_whole_box_and_box_labels(lab, owner, freezer_with_box, client_for):
         format="json",
     )
     assert response.status_code == 200
+
+
+def test_label_date_uses_the_lab_time_zone(lab, owner, settings):
+    """Added at 00:30 in India is still 18:59 the day before in UTC; the label must show India's date."""
+    import datetime
+
+    from apps.items.models import Item
+    from apps.labels.pdf.label_content import item_label
+
+    settings.TIME_ZONE = "Asia/Kolkata"
+    item = create_item(lab=lab, actor=owner, name="Late-night tube")
+    Item.objects.filter(pk=item.pk).update(
+        created_at=datetime.datetime(2026, 3, 9, 19, 0, tzinfo=datetime.UTC)
+    )
+    item.refresh_from_db()
+    assert "2026-03-10" in item_label(item, ["date"], qr_link=None).lines

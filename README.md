@@ -46,6 +46,7 @@ Everything works without configuration. For a real install, set:
 | `LABBUDDY_BEHIND_PROXY` | `true` if a proxy you control (Caddy, a hosting platform) handles HTTPS and sets `X-Forwarded-Proto`. |
 | `DATABASE_URL` | Use Postgres instead of the built-in SQLite. |
 | `SECRET_KEY`, `FIELD_ENCRYPTION_KEY` | Optional. Created automatically in `/data/secrets` if not set. |
+| `LABBUDDY_TIME_ZONE` | The lab's time zone, e.g. `Asia/Kolkata`. Used for dates printed on labels and for "expiring soon". Default `UTC`. |
 | `LABBUDDY_SETUP_TOKEN` | Optional. If the install is reachable from the internet before you open it, set this to a secret phrase; the setup screen then asks for it, so nobody else can claim the new lab first. |
 | `LABBUDDY_REQUIRE_TWO_FACTOR` | Default for a new lab (`true`). Admins can change it in Lab settings. |
 

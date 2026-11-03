@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from django.utils import timezone
+
 from apps.storage.slots import slot_name
 
 
@@ -15,7 +17,7 @@ def item_label(item, field_names, qr_link):
     values = {
         "name": item.name,
         "short_id": item.short_id,
-        "date": item.created_at.date().isoformat(),
+        "date": timezone.localdate(item.created_at).isoformat(),
         "owner": item.owner.display_name,
         "concentration": item.concentration,
         "type": item.item_type.name if item.item_type_id else "",
@@ -31,7 +33,7 @@ def storage_label(node, field_names, qr_link):
         "short_id": node.short_id,
         "owner": node.owner_group.name if node.owner_group_id else "",
         "location": node.parent.name if node.parent_id else "",
-        "date": node.created_at.date().isoformat(),
+        "date": timezone.localdate(node.created_at).isoformat(),
         "type": node.get_kind_display(),
     }
     return LabelContent(lines=pick_lines(values, field_names), qr_text=qr_link)
