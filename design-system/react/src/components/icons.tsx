@@ -1,0 +1,10 @@
+import * as React from 'react';
+const base = { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+export const CheckIcon = () => <svg {...base}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+export const AlertIcon = () => <svg {...base}><path d="M12 5v9" /><path d="M12 19h.01" strokeWidth={3.2} /></svg>;
+export const CrossIcon = () => <svg {...base}><path d="M6 6l12 12M18 6L6 18" /></svg>;
+export const InfoIcon = () => <svg {...base}><path d="M12 11v7" /><path d="M12 6.5h.01" strokeWidth={3.2} /></svg>;
+export const SearchIcon = () => <svg {...base} strokeWidth={2.2}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>;
+export type Tone = 'success' | 'warning' | 'danger' | 'info';
+export const toneIcon: Record<Tone, () => React.ReactElement> = { success: CheckIcon, warning: AlertIcon, danger: CrossIcon, info: InfoIcon };
+export const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(' ');

@@ -1,0 +1,53 @@
+{
+  "projectId": "a478b6f6-41e9-4b22-82d2-b462e7d55a60",
+  "shape": "package",
+  "pkg": "@labfetch/ui",
+  "globalName": "LabFetchUI",
+  "buildCmd": "cd design-system/react && npm ci && npm run build",
+  "cssEntry": "dist/labfetch.css",
+  "docsDir": "docs",
+  "extraFonts": [
+    "node_modules/@fontsource-variable/atkinson-hyperlegible-next/index.css",
+    "node_modules/@fontsource/atkinson-hyperlegible-mono/400.css",
+    "node_modules/@fontsource/atkinson-hyperlegible-mono/700.css"
+  ],
+  "provider": {
+    "component": "LabFetchRoot",
+    "props": {
+      "theme": "light"
+    }
+  },
+  "guidelinesGlob": [
+    "../README.md"
+  ],
+  "docsMap": {
+    "ItemList": "docs/ItemRow.md"
+  },
+  "overrides": {
+    "ItemRow": {
+      "cardMode": "column"
+    },
+    "EmptyState": {
+      "cardMode": "column"
+    },
+    "TextField": {
+      "cardMode": "column"
+    },
+    "Card": {
+      "cardMode": "column"
+    },
+    "PrintLabel": {
+      "cardMode": "column"
+    },
+    "BoxGrid": {
+      "cardMode": "column"
+    },
+    "ItemList": {
+      "cardMode": "column"
+    },
+    "Toast": {
+      "cardMode": "column"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}

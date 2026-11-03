@@ -1,0 +1,57 @@
+/* LabFetch design system 12: Tennis Court
+   Sans: Mulish · Mono: Chivo Mono · radius 10px · touch target 48px · body 16px */
+:root {
+  --lf-bg: #F4F8F4;
+  --lf-surface: #FDFFFD;
+  --lf-text: #161D16;
+  --lf-muted: #6F776E;
+  --lf-divider: #DAE0DA;
+  --lf-outline: #8D958D;
+  --lf-primary: #438252;
+  --lf-on-primary: #FFFFFF;
+  --lf-success: #0D846E;
+  --lf-success-bg: #DAF8EF;
+  --lf-success-text: #1A7A67;
+  --lf-warning: #C98218;
+  --lf-warning-bg: #FFEDD9;
+  --lf-warning-text: #976007;
+  --lf-danger: #BC1F28;
+  --lf-danger-bg: #FEEBE9;
+  --lf-danger-text: #C13B3B;
+  --lf-info: #2772B7;
+  --lf-info-bg: #E6F2FF;
+  --lf-info-text: #2F6FAD;
+  --lf-box: #1F3B2D;
+  --lf-box-slot: #3F6752;
+  --lf-box-empty: #2D4D3C;
+  --lf-found: #D7E84B;
+  --lf-font-sans: "Mulish", system-ui, sans-serif;
+  --lf-font-mono: "Chivo Mono", ui-monospace, monospace;
+  --lf-radius: 10px;
+  --lf-target: 48px;
+  --lf-text-base: 16px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --lf-bg: #0B110B;
+  --lf-surface: #141C14;
+  --lf-text: #E9ECE9;
+  --lf-muted: #7F857E;
+  --lf-divider: #2A2F2A;
+  --lf-outline: #626962;
+  --lf-primary: #84BA8F;
+  --lf-on-primary: #0B110B;
+  --lf-success: #4DAF97;
+  --lf-success-bg: #14322A;
+  --lf-success-text: #5BA28F;
+  --lf-warning: #FEB65C;
+  --lf-warning-bg: #3C260A;
+  --lf-warning-text: #BE8847;
+  --lf-danger: #D64F4B;
+  --lf-danger-bg: #471C1A;
+  --lf-danger-text: #DC726C;
+  --lf-info: #5B9CDD;
+  --lf-info-bg: #192D41;
+  --lf-info-text: #6798C9;
+  color-scheme: dark;
+}
