@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 03 Yellow Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf8f1;--card:#fff;--line:#ece4d3;--ink:#22201b;--mute:#857d6c;--gold:#e9a826;--gold2:#fdf1d4;--deep:#2b2a26;
+--plasmid:#3a7bd5;--cell:#2fa37a;--antibody:#8e5bd6;--oligo:#e9a826;--reagent:#8a8478;--sample:#d9506e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Manrope,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:28px;padding:16px 40px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+nav a{padding:7px 16px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600}
+nav a.on{background:var(--deep);color:#fff}
+.r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font:700 13px Manrope;cursor:pointer;color:var(--ink)}
+.btn.g{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--gold2);display:grid;place-items:center;font-weight:800;color:#9a6a0b}
+.wrap{padding:8px 40px 40px;display:grid;grid-template-columns:1.35fr 1fr;gap:20px;max-width:1440px}
+.hero{grid-column:1/-1;background:var(--deep);color:#fff;border-radius:24px;padding:30px 34px;display:grid;grid-template-columns:1fr auto;gap:20px;position:relative;overflow:hidden}
+.hero h1{margin:0 0 4px;font-size:30px;letter-spacing:-.03em}
+.hero p{margin:0 0 18px;color:#c9c3b5}
+.fetch{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:16px;padding:6px 6px 6px 18px;max-width:720px}
+.fetch input{flex:1;border:0;font:500 16px Manrope;outline:none;padding:10px 0}
+.fetch .go{background:var(--gold);border-radius:12px;padding:12px 20px;font-weight:800}
+.chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.chips span{border:1px solid #4a4840;border-radius:999px;padding:5px 12px;font-size:12px;color:#ddd6c6}
+.hero .stats{display:grid;grid-template-columns:repeat(2,140px);gap:12px;align-content:center}
+.hero .stats div{background:#36342f;border-radius:16px;padding:14px 16px}.hero .stats b{display:block;font-size:24px}.hero .stats small{color:#b7b09f}
+.hero .ear{position:absolute;right:-40px;top:-60px;width:260px;opacity:.07}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:8px}.card h3 small{margin-left:auto;font-weight:600;color:var(--mute);font-size:12px}
+.fzs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.fz{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fffdf8}
+.fz .k{font-size:11px;font-weight:800;color:var(--mute);letter-spacing:.06em}
+.fz .nm{font-weight:700;margin:2px 0 10px;font-size:13px}
+.fz .cells{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.fz .cells i{aspect-ratio:1;border-radius:3px;background:#efe8d8}.fz .cells i.u{background:var(--gold)}
+.fz.hot .cells i.u{background:#d9506e}
+.fz small{display:block;margin-top:8px;color:var(--mute);font-size:12px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px}
+.li .s{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}
+.mini{max-width:300px;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:6px}
+.mini i{aspect-ratio:1;border-radius:50%;background:#f1ebde}
+.mini i.sel{outline:2px solid var(--deep);outline-offset:1px}
+.pend{display:flex;gap:10px}.pend>div{flex:1;border:1.5px dashed #e3c57c;background:#fffaf0;border-radius:14px;padding:12px}
+.pend b{display:block;font-family:ui-monospace,monospace;font-size:13px}.pend small{color:var(--mute)}
+.col{display:grid;gap:20px;align-content:start}
+</style></head><body>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#e9a826"/><path d="M16 9h8v8.5l6.5 10.2A3 3 0 0 1 28 32H12a3 3 0 0 1-2.5-4.6L16 17.5z" fill="#fff"/><path d="M10.7 26h18.6l1.2 1.7A3 3 0 0 1 28 32H12a3 3 0 0 1-2.5-4.6z" fill="#2b2a26"/><path d="M16 10c-4.2-.2-6.5 3-6.2 6.8.2 2 1.4 3 2.8 2.8 1.6-.3 2.4-2.2 3.4-4.6" fill="#2b2a26"/></svg>LabFetch</div>
+  <nav><a class="on">Home</a><a>Storage</a><a>Inventory</a><a>Labels</a><a>Import</a></nav>
+  <div class="r"><button class="btn">⌁ Scan</button><button class="btn g">+ Check in</button><div class="av">NS</div></div>
+</header>
+<div class="wrap">
+  <section class="hero">
+    <svg class="ear" viewBox="0 0 100 140"><path d="M60 0C20 0 0 30 2 70c2 40 18 66 40 68 20 2 28-24 30-50L80 10z" fill="#fff"/></svg>
+    <div>
+      <h1>Good morning, Nived.</h1>
+      <p>What should we fetch? Search by name, ID, owner, note or scan a tube.</p>
+      <label class="fetch">🔎<input value="" placeholder="e.g.  anti-GAPDH, LF-3MK, “Nived’s plasmids”"><span class="go">Fetch</span></label>
+      <div class="chips"><span>Recently: pET28a-GFP</span><span>HEK293T P12</span><span>Owner: AK</span><span>Empty slots in −80 °C</span></div>
+    </div>
+    <div class="stats">
+      <div><b>4,812</b><small>items tracked</small></div><div><b>180</b><small>boxes</small></div>
+      <div><b style="color:#f3c45e">3</b><small>pending scans</small></div><div><b style="color:#ff8aa1">3</b><small>running low</small></div>
+    </div>
+  </section>
+  <div class="col">
+    <section class="card"><h3>Freezers & storage <small>B-wing</small></h3><div class="fzs" id="fzs"></div></section>
+    <section class="card"><h3>Scanned, waiting for details <small>Fill in later — nothing is lost</small></h3>
+      <div class="pend" id="pend"></div></section>
+    <section class="card"><h3>Lab activity <small>Logged automatically</small></h3><div id="act"></div></section>
+  </div>
+  <div class="col">
+    <section class="card"><h3>Running low <small>Order list ›</small></h3><div id="low"></div></section>
+    <section class="card"><h3>Last fetched: pET28a-GFP <small>C5 · Box 3</small></h3>
+      <div style="color:var(--mute);font-size:13px">−80 °C Freezer 2 › Rack B › Plasmids · Box 3</div>
+      <div class="mini" id="mini"></div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="btn g">Take one</button><button class="btn">Move</button><button class="btn">Aliquot</button><button class="btn">Label</button></div>
+    </section>
+  </div>
+</div>
+<script src="shared/data.js"></script>
+<script>
+const C={plasmid:'#3a7bd5',cell:'#2fa37a',antibody:'#8e5bd6',oligo:'#e9a826',reagent:'#8a8478',sample:'#d9506e'};
+document.getElementById('fzs').innerHTML=LF.freezers.map(f=>`<div class="fz ${f.used>.8?'hot':''}"><div class=k>${f.kind==='LN2'?'LN₂':f.kind+' °C'}</div><div class=nm>${f.name.replace(/^[−\d]+ °C /,'')}</div><div class=cells>${[...Array(24)].map((_,i)=>`<i class="${i<f.used*24?'u':''}"></i>`).join('')}</div><small>${f.boxes} boxes · ${Math.round(f.used*100)}% full</small></div>`).join('');
+document.getElementById('pend').innerHTML=LF.pending.map(p=>`<div><b>${p.code}</b><small>${p.who} · ${p.when}</small><div style="margin-top:8px;font-weight:700;font-size:12px;color:#9a6a0b">Add details ›</div></div>`).join('');
+document.getElementById('act').innerHTML=LF.activity.map(a=>`<div class=li><div class=ic style="background:#f4efe3">${a[0]}</div><div><b>${a[0]}</b> ${a[1]}<div style="color:var(--mute);font-size:12px">${a[2]}</div></div><div class=s>${a[3]} ago</div></div>`).join('');
+document.getElementById('low').innerHTML=LF.lowStock.map(l=>`<div class=li><div class=ic style="background:#fde7ec;color:#d9506e">!</div><div><b>${l.name}</b><div style="color:var(--mute);font-size:12px">${l.at}</div></div><div class=s><b style="color:#d9506e">${l.left}</b><br>left</div></div>`).join('');
+document.getElementById('mini').innerHTML=LF.slots.map((s,i)=>`<i class="${i===22?'sel':''}" style="${s.type?'background:'+C[s.type]:''}"></i>`).join('');
+</script></body></html>

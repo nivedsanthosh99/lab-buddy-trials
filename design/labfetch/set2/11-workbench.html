@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 11 Workbench</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--bg:#f3f4f6;--s1:#fff;--s2:#f8f9fa;--line:#e2e4e8;--ink:#0f1115;--mute:#5d6470;--acc:#3b5bdb;--acc-bg:#e8edff;--sel:#fff3bf;--mark-line:#fff}
+[data-theme=dark]{--bg:#0d0f12;--s1:#15181d;--s2:#1b1f25;--line:#272c34;--ink:#e8eaee;--mute:#8b93a1;--acc:#7c96ff;--acc-bg:#1e2747;--sel:#3a3313;--mark-line:#15181d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Geist,system-ui,sans-serif}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:248px 1fr 320px;grid-template-rows:44px 1fr 28px;height:100vh;min-height:700px}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--s1);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;width:224px;color:var(--ink)}
+.cmd{display:flex;align-items:center;gap:8px;flex:1;max-width:560px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--s2);color:var(--mute)}
+.cmd .k{margin-left:auto;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.b{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--s1);color:var(--ink);font:500 12px Geist;cursor:pointer}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tree{background:var(--s1);border-right:1px solid var(--line);overflow:auto;padding:8px 0}
+.sec{padding:10px 14px 4px;font-size:11px;color:var(--mute);font-weight:500}
+.n{display:flex;align-items:center;gap:7px;height:28px;padding:0 12px;color:var(--ink);cursor:pointer}
+.n:hover{background:var(--s2)}.n.on{background:var(--acc-bg);color:var(--acc);font-weight:500}
+.n .c{margin-left:auto;color:var(--mute);font-size:11px}
+.n .meter{width:34px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-left:auto}.n .meter i{display:block;height:100%;background:var(--mute)}
+.l1{padding-left:26px}.l2{padding-left:42px}
+.main{display:flex;flex-direction:column;overflow:hidden}
+.hd{padding:14px 20px 0;background:var(--s1);border-bottom:1px solid var(--line)}
+.crumb{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px}
+.t{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.t h1{font-size:18px;margin:0;font-weight:600}
+.badge{font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
+.tabs{display:flex;gap:16px}.tabs span{padding:8px 0;color:var(--mute);border-bottom:2px solid transparent}.tabs span.on{color:var(--ink);border-color:var(--ink)}
+.tool{display:flex;align-items:center;gap:8px;padding:10px 20px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg span{padding:4px 10px;color:var(--mute);background:var(--s1)}.seg span.on{background:var(--s2);color:var(--ink);font-weight:500}
+.stage{flex:1;overflow:auto;padding:4px 20px 20px;display:flex;gap:24px;align-items:flex-start}
+.grid{display:grid;grid-template-columns:20px repeat(9,58px);grid-auto-rows:58px;gap:3px;background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:10px}
+.ax{display:grid;place-items:center;color:var(--mute);font-size:11px}
+.s{border:1px solid var(--line);border-radius:5px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;background:var(--s2);cursor:pointer;position:relative;overflow:hidden}
+.s.e{background:transparent;border-style:dashed}
+.s .p{font-size:10px;color:var(--mute)}
+.s .nm{font-size:10.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s .g{position:absolute;right:4px;top:4px}
+.s.sel{outline:2px solid var(--acc);outline-offset:1px;background:var(--acc-bg)}
+.s.multi{background:var(--sel)}
+.s.pend::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--warn) 0 4px,transparent 4px 7px)}
+.side{display:flex;flex-direction:column;gap:6px;min-width:170px}
+.side .li{display:flex;align-items:center;gap:8px}.side .li span:last-child{margin-left:auto;color:var(--mute)}
+.ins{background:var(--s1);border-left:1px solid var(--line);overflow:auto}
+.ins .blk{padding:14px 16px;border-bottom:1px solid var(--line)}
+.ins h2{font-size:16px;margin:4px 0 2px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 8px;font-size:12px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.acts .b{justify-content:flex-start}.acts .b kbd{margin-left:auto;font:11px 'Geist Mono';color:var(--mute)}
+.ev{display:flex;gap:8px;padding:5px 0;font-size:12px}.ev .d{color:var(--mute);margin-left:auto}
+.status{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 12px;background:var(--s1);border-top:1px solid var(--line);color:var(--mute);font-size:11px}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--s1);padding:8px 10px 8px 14px;border-radius:8px;font-size:12px;box-shadow:0 8px 24px #0003}
+.toast .b{background:transparent;color:var(--s1);border-color:#ffffff40;height:24px}
+</style></head><body>
+<div class="app">
+  <div class="bar">
+    <div class="brand"><span data-mark="22"></span>LabFetch</div>
+    <div class="cmd"><span data-icon="search"></span>Fetch item, box, owner or ID<span class="k mono">⌘K</span></div>
+    <div class="r"><button class="b"><span data-icon="scan"></span>Scan</button><button class="b p"><span data-icon="plus"></span>Check in</button><span data-theme-btn></span><span class="b mono">NS</span></div>
+  </div>
+  <aside class="tree">
+    <div class="sec">Views</div>
+    <div class="n"><span data-icon="home"></span>Overview</div><div class="n"><span data-icon="list"></span>All items<span class="c mono">4,812</span></div><div class="n"><span data-icon="clock"></span>Pending details<span class="c mono">3</span></div><div class="n"><span data-icon="cart"></span>Low stock<span class="c mono">3</span></div>
+    <div class="sec">Storage · B-wing</div><div id="tree"></div>
+  </aside>
+  <section class="main">
+    <div class="hd">
+      <div class="crumb"><span data-icon="freezer" data-size="13"></span>−80 °C Freezer 2 <span data-icon="chevron" data-size="12"></span> Rack B <span data-icon="chevron" data-size="12"></span> Box 3</div>
+      <div class="t"><h1>Plasmids · Box 3</h1><span class="badge mono">9×9</span><span class="badge mono" id="fill"></span><span class="badge">Protein lab</span>
+        <div class="r"><button class="b"><span data-icon="import"></span>Paste column</button><button class="b"><span data-icon="print"></span>Box map</button><button class="b"><span data-icon="tag"></span>Labels</button></div></div>
+      <div class="tabs"><span class="on">Grid</span><span>Table</span><span>History</span><span>Access</span></div>
+    </div>
+    <div class="tool"><span style="color:var(--mute)">Colour by</span><div class="seg"><span class="on">Type</span><span>Owner</span><span>Age</span><span>None</span></div>
+      <span style="color:var(--mute);margin-left:12px">Show</span><div class="seg"><span class="on">Names</span><span>IDs</span></div>
+      <span class="r" style="color:var(--mute)"><b style="color:var(--ink)">3 selected</b> · drag to move · <span class="mono">⇧</span> click to add</span></div>
+    <div class="stage"><div class="grid" id="grid"></div>
+      <div class="side"><b style="margin-bottom:4px">Types in this box</b><div id="legend"></div>
+      <div class="li" style="margin-top:8px"><span style="width:14px;height:4px;background:repeating-linear-gradient(90deg,var(--warn) 0 4px,transparent 4px 7px)"></span>Needs details</div>
+      <div class="li"><span style="width:14px;height:14px;border:1px dashed var(--line);border-radius:3px"></span>Empty · click to add</div></div></div>
+  </section>
+  <aside class="ins" id="ins"></aside>
+  <div class="status mono"><span style="color:var(--ok)">● synced</span><span>scanner ready</span><span>SQLite · 41 MB</span><span class="r">v1.0.3</span></div>
+</div>
+<div class="toast"><span data-icon="check"></span>Moved pET28a-GFP to Box 3 · C5<button class="b"><span data-icon="undo"></span>Undo</button></div>
+<script>
+const g=document.getElementById('grid');g.innerHTML='<div></div>'+[...Array(9)].map((_,i)=>`<div class="ax mono">${i+1}</div>`).join('');
+LF.slots.forEach((s,i)=>{if(s.col===0)g.innerHTML+=`<div class="ax mono">${s.pos[0]}</div>`;
+ g.innerHTML+=s.type?`<div class="s ${i===22?'sel':''} ${i===23||i===24?'multi':''} ${s.pending?'pend':''}" title="${s.name}"><span class="p mono">${s.pos}</span><span class=g>${LF.glyph(s.type,12)}</span><span class=nm>${s.name}</span></div>`:`<div class="s e"><span class="p mono">${s.pos}</span></div>`});
+document.getElementById('fill').textContent=`${LF.filled}/81`;
+document.getElementById('legend').innerHTML=Object.keys(LF.types).map(k=>`<div class=li>${LF.glyph(k)}${LF.types[k].label}<span class=mono>${LF.slots.filter(s=>s.type===k).length}</span></div>`).join('');
+document.getElementById('tree').innerHTML=LF.freezers.map((f,i)=>`<div class="n"><span data-icon="freezer"></span>${f.name}<span class=meter><i style="width:${f.used*100}%;${f.used>.8?'background:var(--warn)':''}"></i></span></div>`+(i===1?`<div class="n l1"><span data-icon="chevron" data-size="12"></span>Rack A<span class="c mono">12</span></div><div class="n l1"><span data-icon="chevron" data-size="12"></span>Rack B<span class="c mono">9</span></div><div class="n l2">Plasmids · Box 2</div><div class="n l2 on"><span data-icon="box" data-size="13"></span>Plasmids · Box 3</div><div class="n l2">Oligos · Box 1</div>`:'')).join('');
+const x=LF.selected;
+document.getElementById('ins').innerHTML=`<div class=blk><div style="display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px">${LF.glyph('plasmid')} Plasmid <span class=mono style="margin-left:auto">${x.id}</span></div><h2>${x.name}</h2><div class=mono style="color:var(--mute);font-size:12px">Box 3 · ${x.pos}</div></div>
+<div class=blk><dl class=kv><dt>Concentration</dt><dd class=mono>${x.conc}</dd><dt>Volume</dt><dd class=mono>${x.volume}</dd><dt>Owner</dt><dd>Nived S.</dd><dt>Made</dt><dd class=mono>2026-03-12</dd><dt>Made from</dt><dd style="color:var(--acc)">${x.madeFrom}</dd><dt>Aliquots</dt><dd>3 · C6, C7, Box 4 A1</dd><dt>Notes</dt><dd>${x.notes}</dd></dl></div>
+<div class=blk><div class=acts><button class="b p"><span data-icon="take"></span>Take one<kbd>T</kbd></button><button class=b><span data-icon="move"></span>Move<kbd>M</kbd></button><button class=b><span data-icon="split"></span>Aliquot<kbd>A</kbd></button><button class=b><span data-icon="tag"></span>Label<kbd>P</kbd></button><button class=b><span data-icon="trash"></span>Used up<kbd>U</kbd></button><button class=b><span data-icon="dots"></span>More</button></div></div>
+<div class=blk><div style="font-weight:500;margin-bottom:4px">History</div>${x.history.map(h=>`<div class=ev><span data-icon="history" data-size="13" style="color:var(--mute)"></span>${h[0]}<span class="d mono">${h[1]} · ${h[2]}</span></div>`).join('')}</div>
+<div class=blk style="display:flex;gap:12px;align-items:center"><svg width=64 height=64 viewBox="-1 -1 23 23" style="background:#fff;border-radius:4px">${LF.qr(5,'#0f1115')}</svg><div style="font-size:12px;color:var(--mute)"><span data-icon="lock" data-size="12"></span> Private QR. Opens only for lab members.</div></div>`;
+LF.hydrate();
+</script></body></html>

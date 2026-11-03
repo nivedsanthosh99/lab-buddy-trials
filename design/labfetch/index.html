@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 20 UI concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1012;--s1:#17181b;--s2:#1f2024;--line:#2b2d32;--ink:#ececee;--mute:#9a9ca3;--acc:#f0b429}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Geist,system-ui,sans-serif}
+.mono{font-family:'Geist Mono',monospace}
+a{color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:36px 28px 60px}
+.hd{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px}
+h1{font-size:40px;line-height:1.05;margin:18px 0 8px;letter-spacing:-.03em;font-weight:600;max-width:820px}
+.lede{color:var(--mute);max-width:760px;margin:0}
+.tabs{display:flex;gap:6px;margin:28px 0 18px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--ink);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s}
+.card:hover{border-color:var(--acc)}
+.th{position:relative;aspect-ratio:16/10;background:var(--s2);overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.th.duo img{position:absolute;inset:0}.th.duo img.dk{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%)}
+.th .n{position:absolute;left:10px;top:10px;background:#000c;color:#fff;font:500 12px 'Geist Mono';padding:2px 7px;border-radius:4px}
+.th .m{position:absolute;right:10px;bottom:10px;background:#000c;color:#fff;font:500 11px 'Geist Mono';padding:2px 7px;border-radius:4px}
+.meta{padding:12px 14px 14px}
+.meta b{font-size:15px}.meta p{margin:4px 0 8px;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{font:11px 'Geist Mono';color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+section[hidden]{display:none}
+.research table{border-collapse:collapse;width:100%;font-size:13px;background:var(--s1);border:1px solid var(--line)}
+.research th,.research td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.research th{color:var(--mute);font-weight:500}
+.research h3{margin:28px 0 10px}
+.research ul{color:var(--mute)}
+.src a{color:var(--mute)}
+/* viewer */
+.view{position:fixed;inset:0;background:#000e;display:none;flex-direction:column;z-index:10}
+.view.open{display:flex}
+.vbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--s1);border-bottom:1px solid var(--line)}
+.vbar b{font-size:14px}.vbar .r{margin-left:auto;display:flex;gap:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--s2);color:var(--ink);font:500 13px Geist;cursor:pointer;text-decoration:none}
+.view iframe{flex:1;border:0;background:#fff;width:100%}
+.hint{color:var(--mute);font-size:12px}
+</style></head><body>
+<div class="wrap">
+  <div class="hd"><div class="brand"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M9 2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9z" fill="#ececee"/><path d="M9 2v5a2 2 0 0 1-2 2H2z" fill="#f0b429"/><path d="M7 14h10M7 17.5h6" stroke="#0f1012" stroke-width="2" stroke-linecap="round"/></svg>LabFetch</div>
+  <span class="hint mono">UI concepts · 31 Oct 2026</span></div>
+  <h1>20 directions for an open-source lab inventory app.</h1>
+  <p class="lede">Every screen uses the same demo lab, so you can compare them directly. Set 1 explores visual styles. Set 2 is based on UX research: each concept is built around one job, uses sans + mono type, and has light and dark modes. Click a card to open the live mockup.</p>
+  <nav class="tabs"><a href="#set1" data-t="set1">Set 1 · Visual directions</a><a href="#set2" data-t="set2">Set 2 · Research-led (light + dark)</a><a href="#research" data-t="research">Research notes</a></nav>
+  <section id="s-set1"><div class="grid" id="g1"></div></section>
+  <section id="s-set2" hidden><div class="grid" id="g2"></div></section>
+  <section id="s-research" class="research" hidden></section>
+</div>
+<div class="view" id="view"><div class="vbar"><button class="btn" id="prev">←</button><button class="btn" id="next">→</button><b id="vt"></b><span class="hint" id="vh"></span>
+  <div class="r"><a class="btn" id="vopen" target="_blank" rel="noopener">Open page</a><button class="btn" id="close">Close ✕</button></div></div><iframe id="frame" title="Concept preview"></iframe></div>
+<script>
+const set1=[
+ ['01-clinical','Clinical','Clean, calm default. Tree + box grid + item panel.',['Inter','teal']],
+ ['02-black-lab','Black Lab','Dark, keyboard-first. ⌘K fetch palette over the box.',['IBM Plex','amber']],
+ ['03-yellow-lab','Yellow Lab','Warm home dashboard: search hero, freezers, pending scans.',['Manrope','gold']],
+ ['04-chocolate-lab','Chocolate Lab','Editorial item page with the aliquot dialog.',['Fraunces','brown']],
+ ['05-bench-mobile','Bench mode (phone)','Scan → slot → one tap, at the freezer.',['Jakarta','mobile']],
+ ['06-blueprint','Blueprint map','Freezer → rack → box drill-down as a schematic.',['Space Grotesk','map']],
+ ['07-data-grid','Data grid + import','Spreadsheet view, bulk actions, Excel import wizard.',['Inter Tight','table']],
+ ['08-swiss-labels','Swiss labels','Bold label designer with sheet start position.',['Archivo','labels']],
+ ['09-notebook','Notebook','Printable box maps and restock list on graph paper.',['Work Sans','print']],
+ ['10-spotlight','Spotlight','Ask like a labmate; results show exactly where.',['Sora','search']]];
+const set2=[
+ ['11-workbench','Workbench','Dense three-pane desk tool. Shapes + colour for type, undo toast.',['Geist','desk']],
+ ['12-task-first','Task-first home','“What are you doing?” Five verbs, then only what needs you.',['IBM Plex','home']],
+ ['13-freezer-twin','Freezer twin','Room → freezer → rack → box. Search hits pinned on the freezer.',['Public Sans','find']],
+ ['14-pull-list','Pull list','Everything for an experiment, in walking order, with a route.',['Instrument Sans','collect']],
+ ['15-bulk-checkin','Bulk check-in','Paste from Excel, watch the box fill, clashes resolved inline.',['Hanken Grotesk','entry']],
+ ['16-bench-tablet','Bench tablet','Gloved use: 20 mm targets, hyperlegible type, scan-first.',['Atkinson','bench']],
+ ['17-custody','History & family','Lineage built from actions, plus a tamper-proof history.',['Red Hat','trust']],
+ ['18-space-planner','Space planner','Rack heatmaps, freezer-failure plan, free-up suggestions.',['Schibsted','space']],
+ ['19-reorder','Consumables & orders','Low → requested → ordered → received, with a “we already have it” check.',['Figtree','stock']],
+ ['20-access','Lab setup & access','Groups, inherited rights, private QR codes, preview as a user.',['Onest','admin']]];
+const all=[...set1.map(x=>({...x,src:x[0]+'.html',set:1})),...set2.map(x=>({...x,src:'set2/'+x[0]+'.html',set:2}))];
+const card=(x,i)=>`<div class=card data-i="${i}"><div class="th ${x.set===2?'duo':''}">${x.set===2?`<img src="thumbs/${x[0]}-light.jpg" alt=""><img class=dk src="thumbs/${x[0]}-dark.jpg" alt=""><span class=m>light / dark</span>`:`<img src="thumbs/${x[0]}.jpg" alt="">`}<span class=n>${x[0].slice(0,2)}</span></div><div class=meta><b>${x[1]}</b><p>${x[2]}</p><div class=chips>${x[3].map(c=>`<span>${c}</span>`).join('')}</div></div></div>`;
+document.getElementById('g1').innerHTML=all.filter(x=>x.set===1).map(x=>card(x,all.indexOf(x))).join('');
+document.getElementById('g2').innerHTML=all.filter(x=>x.set===2).map(x=>card(x,all.indexOf(x))).join('');
+let cur=0;const v=document.getElementById('view'),fr=document.getElementById('frame');
+function open(i){cur=(i+all.length)%all.length;const x=all[cur];fr.src=x.src;document.getElementById('vt').textContent=x[0].slice(0,2)+' · '+x[1];document.getElementById('vh').textContent=x.set===2?'Use the Light/Dark button inside the page to switch modes.':'';document.getElementById('vopen').href=x.src;v.classList.add('open')}
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>open(+c.dataset.i));
+document.getElementById('close').onclick=()=>{v.classList.remove('open');fr.src='about:blank'};
+document.getElementById('prev').onclick=()=>open(cur-1);document.getElementById('next').onclick=()=>open(cur+1);
+addEventListener('keydown',e=>{if(!v.classList.contains('open'))return;if(e.key==='Escape')document.getElementById('close').click();if(e.key==='ArrowRight')open(cur+1);if(e.key==='ArrowLeft')open(cur-1)});
+function route(){const t=(location.hash||'#set1').slice(1);['set1','set2','research'].forEach(k=>{document.getElementById('s-'+k).hidden=k!==t;document.querySelector(`[data-t=${k}]`).classList.toggle('on',k===t)})}
+addEventListener('hashchange',route);route();
+document.getElementById('s-research').innerHTML=`<p class="lede">Short notes on what makes lab inventory software easy or hard for biologists,</p>
+<p class="lede">and how each finding shaped the second set of concepts (11–20).</p>
+<h3>What we found</h3>
+<table><thead><tr><th>Finding</th><th>Evidence</th><th>Design response</th></tr></thead><tbody><tr><td>The biggest LIMS problems are poor adoption and poor ease of use, not missing features.</td><td>Astrix LIMS survey (2019); LabVantage notes most users use a small subset of functions daily.</td><td>Small task-first home (12); hide rarely used actions behind "More".</td></tr><tr><td>Physical location must be obvious to anyone; biobanks want graphical maps, not coordinate forms.</td><td>LIMS comparison guides; reviewers praise Freezerworks' visual cryotube positions.</td><td>Slot shown as a big code plus a map at every level (11, 13, 16); "Row C, 5th from left" in plain words.</td></tr><tr><td>People drop tools that make them enter data twice (bench and desk).</td><td>Kanza et al., <i>J. Cheminformatics</i> 2017: 74% worried about entering data in both places.</td><td>Scan now, fill in later queue (12, 16); paste a column from Excel (15).</td></tr><tr><td>Make the right action the easiest one.</td><td>Lab Manager, "Bridging the UX gap".</td><td>One primary button per screen; suggested next free slot (15, 16).</td></tr><tr><td>Gloved touch needs bigger targets: about 20 mm (vs 15 mm bare).</td><td>MIL-STD-1472 and Ray et al. touch-zone study (small sample).</td><td>Bench tablet uses ≥ 20 mm targets and a hyperlegible typeface (16).</td></tr><tr><td>Colour alone fails for colour-blind users (~8% of men).</td><td>Okabe &amp; Ito colour-universal-design palette; Wong, <i>Nature Methods</i> 2011.</td><td>Okabe-Ito type colours plus a distinct shape per type, in every set-2 screen.</td></tr><tr><td>Numbers, IDs and positions should line up and be easy to read aloud.</td><td>Data-table design guides: monospace / tabular figures for codes and numbers.</td><td>Monospace with tabular figures for IDs, slots, concentrations, times; sans everywhere else.</td></tr><tr><td>Dark mode is not an inverted light mode.</td><td>Dark-UI guides: fewer surface shades, re-tested contrast, brighter accents.</td><td>Each concept defines its own dark palette and its own Okabe-Ito tints for dark.</td></tr><tr><td>Rigid tools break research workflows.</td><td>UK PSDI ELN guidance.</td><td>Only the name is required; defaults for everything else (15); custom fields stay optional.</td></tr><tr><td>Feature-rich tools get hard to use.</td><td>Clarkston LIMS case study: removing rarely used functions improved satisfaction.</td><td>Each set-2 concept focuses on one job instead of a general dashboard.</td></tr></tbody></table>
+<h3>Set 2: one job per concept</h3>
+<table><thead><tr><th>#</th><th>Concept</th><th>Job it is built for</th><th>Type</th></tr></thead><tbody><tr><td>11</td><td>Workbench</td><td>Daily desk work on boxes</td><td>Geist + Geist Mono</td></tr><tr><td>12</td><td>Task-first home</td><td>"What are you here to do?"</td><td>IBM Plex Sans + Plex Mono</td></tr><tr><td>13</td><td>Freezer twin</td><td>Finding things physically, room → slot</td><td>Public Sans + JetBrains Mono</td></tr><tr><td>14</td><td>Pull list</td><td>Collect everything for an experiment in walking order</td><td>Instrument Sans + Spline Sans Mono</td></tr><tr><td>15</td><td>Bulk check-in</td><td>Paste a batch from Excel and see it fill the box</td><td>Hanken Grotesk + Fragment Mono</td></tr><tr><td>16</td><td>Bench tablet</td><td>Gloved use at the freezer</td><td>Atkinson Hyperlegible + Mono</td></tr><tr><td>17</td><td>History &amp; family</td><td>Trust: who did what, and where it came from</td><td>Red Hat Text + Red Hat Mono</td></tr><tr><td>18</td><td>Space planner</td><td>Full freezers and failure plans</td><td>Schibsted Grotesk + Azeret Mono</td></tr><tr><td>19</td><td>Consumables &amp; orders</td><td>Low stock → request → received, with a duplicate check</td><td>Figtree + Martian Mono</td></tr><tr><td>20</td><td>Lab setup &amp; access</td><td>Groups, inherited rights, private QR codes</td><td>Onest + Ubuntu Sans Mono</td></tr></tbody></table>
+<h3>Visual rules for set 2</h3>
+<ul><li>Flat surfaces, 1 px borders, small radii (3–8 px). No gradients, glass or soft drop shadows.</li><li>Line icons on a 16 px grid. No emoji.</li><li>One accent colour per concept, used only for the main action and the current selection.</li><li>Brand mark: a sample label with a dog-eared corner (the "Lab" pun without a dog).</li></ul>
+<h3>Sources</h3>
+<ul class="src"><li>Astrix, LIMS Survey Summary Report (2019): <a href="https://astrixinc.com/wp-content/uploads/2019/04/LIMS-Survey-Summary-Report-Final.pdf" target="_blank" rel="noopener">https://astrixinc.com/wp-content/uploads/2019/04/LIMS-Survey-Summary-Report-Final.pdf</a></li><li>LabVantage, on LIMS usability: <a href="https://www.labvantage.com/?p=3726" target="_blank" rel="noopener">https://www.labvantage.com/?p=3726</a></li><li>Clarkston Consulting, clinical LIMS enhancement: <a href="https://clarkstonconsulting.com/insights/clinical-lims-enhancement/" target="_blank" rel="noopener">https://clarkstonconsulting.com/insights/clinical-lims-enhancement/</a></li><li>Lab Manager, "Bridging the UX gap": <a href="https://www.labmanager.com/bridging-the-ux-gap-what-labs-can-learn-from-great-software-design-34336" target="_blank" rel="noopener">https://www.labmanager.com/bridging-the-ux-gap-what-labs-can-learn-from-great-software-design-34336</a></li><li>Kanza et al., "Electronic lab notebooks: can they replace paper?" (J. Cheminformatics, 2017): <a href="https://limswiki.org/index.php/Journal:Electronic_lab_notebooks:_Can_they_replace_paper" target="_blank" rel="noopener">https://limswiki.org/index.php/Journal:Electronic_lab_notebooks:_Can_they_replace_paper</a></li><li>PSDI guidance on notebook adoption barriers: <a href="https://guidance.psdi.ac.uk/docusaurus-pages/docs/guidance/notebooks/barriers/" target="_blank" rel="noopener">https://guidance.psdi.ac.uk/docusaurus-pages/docs/guidance/notebooks/barriers/</a></li><li>Touch zone sizing with gloves (Ray et al.): <a href="https://katalog.lib.cas.cz/KNAV/EdsRecord/edsair,edsair.doi...........9465c900e5780072de7a168d106fd14d" target="_blank" rel="noopener">https://katalog.lib.cas.cz/KNAV/EdsRecord/edsair,edsair.doi...........9465c900e5780072de7a168d106fd14d</a></li><li>Nielsen Norman Group, touch target size: <a href="https://www.nngroup.com/articles/touch-target-size/" target="_blank" rel="noopener">https://www.nngroup.com/articles/touch-target-size/</a></li><li>Okabe-Ito palette reference: <a href="https://www.rdocumentation.org/packages/factoextra/versions/2.2.0/topics/factoextra_palette" target="_blank" rel="noopener">https://www.rdocumentation.org/packages/factoextra/versions/2.2.0/topics/factoextra_palette</a></li><li>Freezerworks reviews (visual cryotube positions): <a href="https://trustradius.com/products/freezerworks/reviews" target="_blank" rel="noopener">https://trustradius.com/products/freezerworks/reviews</a></li><li>Data table design patterns: <a href="https://bootcamp.uxdesign.cc/data-table-design-patterns-4e38188a0981" target="_blank" rel="noopener">https://bootcamp.uxdesign.cc/data-table-design-patterns-4e38188a0981</a></li></ul>`;
+</script></body></html>

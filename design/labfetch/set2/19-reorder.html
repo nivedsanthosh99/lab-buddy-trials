@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 19 Consumables & orders</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Martian+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--bg:#f6f7f5;--s1:#fff;--s2:#f0f2ee;--line:#dfe3dc;--ink:#141712;--mute:#626a5e;--acc:#2b8a3e;--acc-bg:#e6f4e9;--mark-line:#fff}
+[data-theme=dark]{--bg:#0d0f0c;--s1:#151814;--s2:#1c201a;--line:#2a2f28;--ink:#e9ede6;--mute:#97a092;--acc:#69db7c;--acc-bg:#16301b;--mark-line:#151814}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Figtree,system-ui,sans-serif}
+.mono{font-family:'Martian Mono',monospace;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:20px;padding:12px 28px;border-bottom:1px solid var(--line);background:var(--s1)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}
+nav{display:flex;gap:4px}nav a{padding:6px 12px;border-radius:6px;color:var(--mute)}nav a.on{background:var(--ink);color:var(--s1)}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--s1);color:var(--ink);font:600 13px Figtree}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}[data-theme=dark] .b.p{color:#0b2410}
+.wrap{padding:22px 28px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+h1{margin:0;font-size:24px}
+.req{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:18px}
+.req .in{flex:1;color:var(--ink);font-size:15px}
+.dup{display:flex;align-items:center;gap:10px;background:var(--acc-bg);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:13px;margin:-8px 0 18px}
+.cols{display:grid;grid-template-columns:1.35fr repeat(3,1fr);gap:14px}
+.col{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:520px}
+.col h3{display:flex;align-items:center;gap:8px;margin:2px 4px 10px;font-size:13px}
+.col h3 .c{margin-left:auto;color:var(--mute)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.card .h{display:flex;align-items:center;gap:8px}.card .h b{font-weight:600}
+.card small{color:var(--mute);display:block}.card small.mono{font-size:10.5px}
+.lvl{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}
+.lvl .t{height:6px;background:var(--s2);border-radius:3px;position:relative}.lvl .t i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ink)}
+.lvl .t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--bad)}
+.low i{background:var(--bad)!important}
+.meta{display:flex;gap:10px;margin-top:8px;align-items:center;font-size:12px;color:var(--mute)}
+.av{width:20px;height:20px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font:500 9px 'Martian Mono';color:var(--ink)}
+.chip{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 6px}
+</style></head><body>
+<header><div class="brand"><span data-mark="24" style="color:var(--ink)"></span>LabFetch</div>
+<nav><a>Storage</a><a>Items</a><a class="on">Inventory</a><a>Labels</a></nav>
+<div class="r"><span data-theme-btn></span><button class="b"><span data-icon="import"></span>Export order list</button></div></header>
+<div class="wrap">
+  <div class="top"><h1>Consumables &amp; orders</h1><span style="color:var(--mute)">Nobody counts stock. “Used one” and “Used up” keep it close enough.</span></div>
+  <div class="req"><span data-icon="cart"></span><span class="in">Request: anti-GAPDH antibody</span><span class="mono" style="color:var(--mute)">↵ request</span></div>
+  <div class="dup"><span data-icon="check" style="color:var(--acc)"></span><span><b>The lab already has 2 tubes</b> — −20 °C › Antibodies · B7 (15 µL, NS) and B8 (100 µL, AK, sealed).</span><span class="r"><button class="b">Ask AK for B8</button><button class="b">Request anyway</button></span></div>
+  <div class="cols">
+    <div class="col"><h3><span data-icon="alert" style="color:var(--bad)"></span>Running low<span class="c mono">5</span></h3><div id="low"></div></div>
+    <div class="col"><h3><span data-icon="clock"></span>Requested<span class="c mono">3</span></h3><div id="req"></div></div>
+    <div class="col"><h3><span data-icon="cart"></span>Ordered<span class="c mono">2</span></h3><div id="ord"></div></div>
+    <div class="col"><h3><span data-icon="check" style="color:var(--acc)"></span>Received<span class="c mono">2</span></h3><div id="rec"></div></div>
+  </div>
+</div>
+<script>
+const low=[['Tris-HCl 1M','reagent','1 bottle','Shelf 3',.15,.25,'~9 days left'],['Pipette tips 200 µL','reagent','2 racks','Drawer 4',.1,.2,'~4 days left'],['anti-p53','antibody','15 µL','−20 · Antibodies B4',.12,.2,'~2 blots'],['DMEM + GlutaMAX','reagent','2 bottles','4 °C · Shelf 1',.3,.35,'~2 weeks'],['FBS','reagent','1 bottle','−20 · Shelf 4',.2,.3,'~3 weeks']];
+document.getElementById('low').innerHTML=low.map(l=>`<div class="card"><div class=h>${LF.glyph(l[1])}<b>${l[0]}</b><span class="r mono">${l[2]}</span></div><small class=mono style="margin-top:2px">${l[3]}</small><div class="lvl low"><span class=t><i style="width:${l[4]*100}%"></i><u style="left:${l[5]*100}%"></u></span><small>${l[6]}</small></div><div class=meta><button class="b" style="height:26px">Request</button><button class="b" style="height:26px">Used one</button></div></div>`).join('');
+const card=(n,t,sub,who,extra)=>`<div class=card><div class=h>${LF.glyph(t)}<b>${n}</b></div><small>${sub}</small><div class=meta><span class=av>${who}</span>${extra}</div></div>`;
+document.getElementById('req').innerHTML=card('Pipette tips 200 µL','reagent','10 racks · Starlab S1120','JL','<span class=chip>auto from low stock</span>')+card('Lipofectamine 3000','reagent','1 kit · 0.75 mL','MR','<span class=chip>waiting for PI</span>')+card('anti-HA (3F10)','antibody','50 µg','AK','<span class=chip>budget: R01</span>');
+document.getElementById('ord').innerHTML=card('Tris base 1 kg','reagent','PO 4471-22 · Sigma','NS','<span class=mono>ETA Thu</span>')+card('Cryo boxes 9×9','reagent','×20 · for new rack','NS','<span class=mono>ETA 7 Nov</span>');
+document.getElementById('rec').innerHTML=card('FBS, heat-inact.','reagent','2 × 500 mL → −20 · Shelf 4','AK','<span class=chip>labels printed</span>')+card('DTT 1M','reagent','→ −20 · Box 9 · A2','JL','<span class=chip>checked in</span>');
+LF.hydrate();
+</script></body></html>

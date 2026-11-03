@@ -1,0 +1,13 @@
+/* Shared colour tokens for set 2. Each page adds its own layout and type.
+   Type colours are Okabe-Ito (colour-blind safe), tuned per theme. */
+:root,[data-theme=light]{
+  --t-plasmid:#0072B2;--t-cell:#009E73;--t-antibody:#CC79A7;--t-oligo:#E69F00;--t-reagent:#6b6b6b;--t-sample:#D55E00;
+  --ok:#0f8a5f;--warn:#b25e00;--bad:#c4321f;
+}
+[data-theme=dark]{
+  --t-plasmid:#56B4E9;--t-cell:#2fc59a;--t-antibody:#e08fc0;--t-oligo:#F0B429;--t-reagent:#a3a3a3;--t-sample:#ff7a33;
+  --ok:#3ccf91;--warn:#f0a43a;--bad:#ff6b57;
+}
+.lf-theme{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer}
+.lf-glyph,.lf-icon{flex:none;vertical-align:middle}
+.tnum{font-variant-numeric:tabular-nums}

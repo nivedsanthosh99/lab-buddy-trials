@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 13 Freezer twin</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="../shared/data.js"></script><script src="kit.js"></script>
+<style>
+[data-theme=light]{--bg:#eceef1;--s1:#fff;--s2:#f5f6f8;--line:#d5d9df;--ink:#14171c;--mute:#5f6773;--acc:#e8590c;--acc-bg:#fff0e6;--metal:#c9ced6;--metal2:#e3e6ea;--mark-line:#fff}
+[data-theme=dark]{--bg:#0b0d10;--s1:#14171b;--s2:#1b1f24;--line:#2b3038;--ink:#e9ecf0;--mute:#8e96a3;--acc:#ff8a3d;--acc-bg:#3a2112;--metal:#3a414b;--metal2:#262b32;--mark-line:#14171b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Public Sans',system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--s1);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}
+.q{flex:1;max-width:520px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--acc);border-radius:6px;padding:7px 10px}
+.q .chip{background:var(--acc-bg);color:var(--acc);font-size:12px;padding:1px 8px;border-radius:3px;margin-left:auto}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.wrap{display:grid;grid-template-columns:200px 1fr 420px;gap:0;height:calc(100vh - 55px);min-height:680px}
+.ladder{padding:16px;border-right:1px solid var(--line);background:var(--s1);display:flex;flex-direction:column;gap:6px}
+.rung{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--s2);font-size:13px}
+.rung small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.rung.on{border-color:var(--acc);background:var(--acc-bg)}
+.rung.cur{border:2px solid var(--ink);background:var(--s1)}
+.ladder .ln{width:1px;height:10px;background:var(--line);margin-left:16px}
+.stage{display:grid;place-items:center;position:relative;overflow:hidden}
+.room{position:absolute;top:14px;left:20px;color:var(--mute);font-size:12px}
+.fridge{width:420px;height:580px;background:var(--metal2);border:2px solid var(--metal);border-radius:10px;padding:16px;display:grid;grid-template-rows:auto repeat(4,1fr);gap:10px;position:relative;box-shadow:inset 0 0 0 6px var(--s1)}
+.door{position:absolute;left:-150px;top:8px;bottom:8px;width:140px;background:var(--metal2);border:2px solid var(--metal);border-radius:8px 0 0 8px;transform:perspective(600px) rotateY(40deg);transform-origin:right}
+.disp{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.disp b{font-size:18px;color:var(--ink)}
+.shelf{border-top:3px solid var(--metal);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-top:8px}
+.rack{background:var(--s1);border:1px solid var(--line);border-radius:4px;display:grid;grid-template-rows:repeat(5,1fr);gap:2px;padding:4px;position:relative}
+.rack i{background:var(--s2);border-radius:2px}
+.rack i.f{background:var(--metal)}
+.rack.hit{border:2px solid var(--acc)}
+.rack .pin{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font:600 11px 'JetBrains Mono';display:grid;place-items:center;border:2px solid var(--s1)}
+.rack.cur{outline:3px solid var(--ink);outline-offset:2px}
+.zoomline{position:absolute;right:0;top:50%;width:60px;border-top:2px dashed var(--acc)}
+.detail{background:var(--s1);border-left:1px solid var(--line);padding:18px;overflow:auto}
+.detail h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.boxes{display:flex;flex-direction:column;gap:6px;margin:10px 0 18px}
+.bx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
+.bx.hit{border-color:var(--acc);background:var(--acc-bg)}
+.bx.open{border:2px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px}
+.grid i{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--s1)}
+.grid i.e{background:transparent;border-style:dashed}
+.grid i.s{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 3px var(--s2),0 0 0 5px var(--acc)}
+.grid i.s svg{color:#fff!important}
+.found{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:8px}
+.found .pos{font:600 26px 'JetBrains Mono';color:var(--acc)}
+.b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--s1);color:var(--ink);font:500 13px 'Public Sans'}
+.b.p{background:var(--ink);color:var(--s1);border-color:var(--ink)}
+.legend{position:absolute;bottom:16px;left:20px;display:flex;gap:16px;color:var(--mute);font-size:12px}
+</style></head><body>
+<header><div class="brand"><span data-mark="24" style="color:var(--ink)"></span>LabFetch</div>
+  <div class="q"><span data-icon="search"></span>gfp<span class="chip mono">3 matches in 2 freezers</span></div>
+  <div class="r"><button class="b"><span data-icon="map"></span>Edit layout</button><span data-theme-btn></span></div></header>
+<div class="wrap">
+  <div class="ladder">
+    <div class="rung"><small>Building</small>B-wing</div><div class="ln"></div>
+    <div class="rung"><small>Room</small>B214 · Cold store</div><div class="ln"></div>
+    <div class="rung cur"><small>Freezer</small>−80 °C Freezer 2</div><div class="ln"></div>
+    <div class="rung on"><small>Rack</small>Shelf 2 · Rack B</div><div class="ln"></div>
+    <div class="rung on"><small>Box</small>Plasmids · Box 3</div><div class="ln"></div>
+    <div class="rung on"><small>Slot</small><span class="mono">C5</span></div>
+    <div style="margin-top:auto;font-size:12px;color:var(--mute)">Scroll to zoom in or out. Every level uses the same view.</div>
+  </div>
+  <div class="stage">
+    <div class="room mono">ROOM B214 › −80 °C FREEZER 2 · THERMO TSX · FRONT</div>
+    <div style="position:relative"><div class="door"></div>
+    <div class="fridge"><div class="disp"><span class="mono"><span data-icon="thermo" data-size="14"></span> no sensor linked</span><b class="mono">64% full</b></div><div id="shelves" style="display:contents"></div></div></div>
+    <div class="zoomline"></div>
+    <div class="legend"><span><b style="color:var(--acc)">●</b> search match</span><span>■ filled box</span><span>□ free box space</span></div>
+  </div>
+  <div class="detail">
+    <h3>Rack B · shelf 2</h3>
+    <div class="boxes" id="boxes"></div>
+    <h3>Plasmids · Box 3</h3>
+    <div class="grid" id="grid" style="margin-top:10px"></div>
+    <div class="found"><span class="pos">C5</span><div><b>pET28a-GFP</b><div class="mono" style="font-size:12px;color:var(--mute)">LF-3MK · 120 ng/µL · NS</div></div><div class="r"><button class="b p"><span data-icon="take"></span>Take</button><button class="b"><span data-icon="move"></span>Move</button></div></div>
+  </div>
+</div>
+<script>
+const sh=document.getElementById('shelves');let h='';
+for(let s=1;s<=4;s++){h+='<div class=shelf>';for(let r=0;r<5;r++){const hit=(s===2&&r===1)||(s===3&&r===4);let cells='';for(let k=0;k<5;k++)cells+=`<i class="${(s*7+r*3+k)%4?'f':''}"></i>`;h+=`<div class="rack ${hit?'hit':''} ${s===2&&r===1?'cur':''}">${cells}${hit?`<span class=pin>${s===2?2:1}</span>`:''}</div>`}h+='</div>'}
+sh.innerHTML=h;
+document.getElementById('boxes').innerHTML=[['Plasmids · Box 1',''],['Plasmids · Box 2',''],['Plasmids · Box 3','2'],['Oligos · Box 1',''],['Antibodies · Box 1','']].map((b,i)=>`<div class="bx ${b[1]?'hit':''} ${i===2?'open':''}"><span data-icon="box"></span><span>${b[0]}</span><span class=mono style="color:${b[1]?'var(--acc)':'var(--mute)'}">${b[1]?b[1]+' matches':(40+i*7)+'/81'}</span></div>`).join('');
+document.getElementById('grid').innerHTML=LF.slots.map((s,i)=>`<i class="${i===22?'s':s.type?'':'e'}">${s.type?LF.glyph(s.type,11):''}</i>`).join('');
+LF.hydrate();
+</script></body></html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabFetch · 10 Spotlight</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16182b;--mute:#6c7090;--line:#ffffff;--acc:#5b5bf0;--teal:#11b5a4}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.5 Sora,system-ui,sans-serif;min-height:100vh;
+background:radial-gradient(900px 600px at 15% 10%,#dcd9ff 0,transparent 60%),radial-gradient(800px 600px at 90% 20%,#c9f2ec 0,transparent 60%),radial-gradient(700px 500px at 50% 100%,#ffe3d1 0,transparent 60%),#f4f4fb}
+.mono{font-family:'DM Mono',monospace}
+header{display:flex;align-items:center;padding:20px 36px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.glass{background:#ffffffb3;backdrop-filter:blur(18px);border:1px solid #ffffffd9;box-shadow:0 10px 40px #2a2a6014;border-radius:22px}
+.pills{margin-left:auto;display:flex;gap:6px;padding:5px}.pills span{padding:7px 14px;border-radius:999px;color:var(--mute);font-weight:500}.pills span.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0000000d}
+.hero{text-align:center;padding:40px 0 18px}
+.hero h1{margin:0;font-size:44px;letter-spacing:-.04em;font-weight:600}
+.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--teal));-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--mute);margin:8px 0 0}
+.sbox{width:760px;margin:24px auto 0;padding:10px;border-radius:26px}
+.sin{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px 18px;font-size:18px}
+.sin .q{flex:1}.sin .cur{display:inline-block;width:2px;height:22px;background:var(--acc);vertical-align:-4px;animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:0}}
+.sin .k{font-size:12px;color:var(--mute);border:1px solid #e3e4f0;border-radius:6px;padding:2px 7px}
+.understood{display:flex;gap:8px;align-items:center;padding:12px 10px 4px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.understood b{background:#eeeefe;color:var(--acc);font-weight:600;padding:3px 10px;border-radius:999px}
+.res{width:760px;margin:16px auto;display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.card{padding:18px}
+.card h3{margin:0;font-size:13px;color:var(--mute);font-weight:500}
+.big{display:flex;gap:16px;align-items:center;margin-top:12px}
+.slot{width:86px;height:86px;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--teal));color:#fff;display:grid;place-items:center;font:600 30px 'DM Mono'}
+.path{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.path span{background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;border:1px solid #eceefa}
+.mini{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:14px;max-width:250px}.mini i{aspect-ratio:1;border-radius:50%;background:#e6e7f4}.mini i.f{background:#b8bce6}.mini i.s{background:var(--acc);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--acc)}
+.acts{display:flex;gap:8px;margin-top:14px}
+.b{border:0;border-radius:12px;padding:10px 14px;font:600 13px Sora;background:#fff;color:var(--ink);box-shadow:0 1px 0 #e3e4f0}.b.p{background:var(--ink);color:#fff}
+.other{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #e9eaf5}.other:first-of-type{border:0}
+.other small{color:var(--mute)}
+.tiles{width:760px;margin:0 auto 40px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{padding:16px}.tile b{display:block;font-size:24px;letter-spacing:-.02em}.tile small{color:var(--mute)}
+</style></head><body>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#5b5bf0"/><stop offset="1" stop-color="#11b5a4"/></linearGradient></defs><circle cx="15" cy="15" r="10" fill="none" stroke="url(#g)" stroke-width="3.2"/><path d="M22.5 22.5l6 6" stroke="#16182b" stroke-width="3.6" stroke-linecap="round"/><path d="M8 7.5C4 7.5 2.6 11 3 14c.3 2 1.4 2.8 2.6 2.6 1.4-.3 2-2 2.6-4" fill="#16182b"/><circle cx="15" cy="15" r="3" fill="url(#g)"/></svg>LabFetch</div>
+  <div class="pills glass"><span class="on">Fetch</span><span>Storage</span><span>Inventory</span><span>Labels</span><span>Scans · 3</span></div>
+</header>
+<div class="hero"><h1>What can I <span>fetch</span> for you?</h1><p>Type how you’d ask a labmate. Results show exactly where it is.</p></div>
+<div class="sbox glass">
+  <div class="sin">⌕ <span class="q">nived’s gfp plasmid in the −80<span class="cur"></span></span><span class="k mono">↵</span></div>
+  <div class="understood">Understood as <b>owner: Nived S.</b><b>contains: GFP</b><b>type: plasmid</b><b>freezer: −80 °C</b><span style="margin-left:auto">2 matches · 21 ms</span></div>
+</div>
+<div class="res">
+  <div class="card glass"><h3>Best match</h3>
+    <div class="big"><div class="slot">C5</div><div><div style="font-size:22px;font-weight:600;letter-spacing:-.02em">pET28a-GFP</div><div class="mono" style="color:var(--mute);font-size:12px">LF-3MK · 120 ng/µL · 40 µL · 12 Mar 2026</div>
+    <div class="path"><span>−80 °C Freezer 2</span><span>Rack B</span><span>Plasmids · Box 3</span></div></div></div>
+    <div class="mini" id="mini"></div>
+    <div class="acts"><button class="b p">Take one</button><button class="b">Move</button><button class="b">Aliquot</button><button class="b">Label</button></div></div>
+  <div style="display:grid;gap:14px;align-content:start">
+    <div class="card glass"><h3>Also matched</h3>
+      <div class="other"><div><b>pcDNA3.1-GFP</b><br><small>F1 › Rack A › Box 9 · D2</small></div><small class="mono">LF-2ZX</small></div>
+      <div class="other"><div><b>GFP antibody</b> <small>(not a plasmid)</small><br><small>−20 °C › Antibodies · B4</small></div><small class="mono">LF-1HQ</small></div></div>
+    <div class="card glass"><h3>Same family</h3>
+      <div class="other"><div><b>Made from</b> pET28a<br><small>Box 1 · A4</small></div></div>
+      <div class="other"><div><b>3 aliquots</b><br><small>Box 3 · C6, C7 · Box 4 · A1</small></div></div></div>
+  </div>
+</div>
+<div class="tiles"><div class="tile glass"><small>Items</small><b>4,812</b></div><div class="tile glass"><small>Free slots in −80</small><b>1,204</b></div><div class="tile glass"><small>Running low</small><b style="color:#e0567a">3</b></div><div class="tile glass"><small>Waiting for names</small><b style="color:var(--acc)">3</b></div></div>
+<script src="shared/data.js"></script>
+<script>document.getElementById('mini').innerHTML=LF.slots.map((s,i)=>`<i class="${i===22?'s':s.type?'f':''}"></i>`).join('');</script>
+</body></html>
