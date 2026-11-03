@@ -79,3 +79,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # New labs require an authenticator app for everyone. Admins can change
 # this in the lab settings; this value is only the default for a new lab.
 REQUIRE_TWO_FACTOR_BY_DEFAULT = read_bool("LABBUDDY_REQUIRE_TWO_FACTOR", default=True)
+
+# --- First-run setup --------------------------------------------------------
+# Optional. If set, the first-run setup screen asks for this phrase, so only
+# the person installing Lab Buddy can create the owner account.
+SETUP_TOKEN = read_text("LABBUDDY_SETUP_TOKEN")

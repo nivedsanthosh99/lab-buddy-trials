@@ -5,7 +5,9 @@ from apps.core.models import Lab
 
 
 class FirstRunSetupSerializer(serializers.Serializer):
-    setup_code = serializers.CharField(max_length=100, trim_whitespace=True)
+    setup_token = serializers.CharField(
+        max_length=200, required=False, allow_blank=True, trim_whitespace=True
+    )
     lab_name = serializers.CharField(max_length=200)
     display_name = serializers.CharField(max_length=150)
     email = serializers.EmailField(max_length=254)

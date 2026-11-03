@@ -9,10 +9,7 @@ python manage.py backup_before_upgrade
 # 2. Bring the database up to date (safe to run every time).
 python manage.py migrate --noinput
 python manage.py createcachetable
-# 3. On a brand-new install, print the one-time setup code to the log.
-python manage.py show_setup_code
-
-# 4. Start the web server. Hosting platforms set PORT; 8000 otherwise.
+# 3. Start the web server. Hosting platforms set PORT; 8000 otherwise.
 exec gunicorn labbuddy.wsgi \
   --bind "0.0.0.0:${PORT:-8000}" \
   --workers "${WEB_CONCURRENCY:-2}" \

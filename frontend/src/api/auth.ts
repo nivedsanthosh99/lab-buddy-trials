@@ -17,7 +17,7 @@ export const authApi = {
   updateProfile: (displayName: string) => api.patch("auth/profile/", { display_name: displayName }),
   readInvitation: (token: string) => api.get<{ email: string; display_name: string; lab_name: string }>(`auth/invitations/${encodeURIComponent(token)}/`),
   acceptInvitation: (token: string, password: string) => api.post<NextLoginStep>(`auth/invitations/${encodeURIComponent(token)}/`, { password }),
-  setupStatus: () => api.get<{ is_set_up: boolean }>("setup/"),
-  setUp: (form: { setup_code: string; lab_name: string; display_name: string; email: string; password: string }) =>
+  setupStatus: () => api.get<{ is_set_up: boolean; needs_setup_token: boolean }>("setup/"),
+  setUp: (form: { setup_token: string; lab_name: string; display_name: string; email: string; password: string }) =>
     api.post<NextLoginStep>("setup/", form),
 };

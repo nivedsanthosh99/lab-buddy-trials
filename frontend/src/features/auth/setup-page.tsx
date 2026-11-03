@@ -15,15 +15,15 @@ import { EnrollTwoFactor } from "./enroll-two-factor";
 import { FinishSignIn } from "./finish-sign-in";
 import { useRefreshSession, useSession } from "./session";
 
-/** First run: name the lab and create the owner account. */
+/** First run: whoever opens a new install first names the lab and becomes its owner. */
 export function SetupPage() {
   const { data: session, isPending } = useSession();
   const refreshSession = useRefreshSession();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ setup_code: "", lab_name: "", display_name: "", email: "", password: "" });
+  const [form, setForm] = useState({ setup_token: "", lab_name: "", display_name: "", email: "", password: "" });
   const setUp = useMutation({ mutationFn: () => authApi.setUp(form) });
-  // Asking the server for its setup status also prints the setup code to its log.
-  useQuery({ queryKey: ["setup-status"], queryFn: authApi.setupStatus, staleTime: Infinity });
+  // Only installs that set LABBUDDY_SETUP_TOKEN ask for a token.
+  const setupStatus = useQuery({ queryKey: ["setup-status"], queryFn: authApi.setupStatus, staleTime: Infinity });
 
   if (isPending) return <Loading />;
   if (session?.is_set_up && !setUp.isSuccess) return <Navigate to="/sign-in" replace />;
@@ -54,9 +54,11 @@ export function SetupPage() {
   return (
     <AuthLayout title="Welcome to Lab Buddy" subtitle="Set up your lab. You'll be its owner.">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Field label="Setup code" hint="Printed in the server log when Lab Buddy started. It proves you installed it." error={fieldErrors.setup_code}>
-          <Input required autoComplete="off" value={form.setup_code} onChange={update("setup_code")} />
-        </Field>
+        {setupStatus.data?.needs_setup_token && (
+          <Field label="Setup token" hint="The LABBUDDY_SETUP_TOKEN set on the server when Lab Buddy was installed." error={fieldErrors.setup_token}>
+            <Input required type="password" autoComplete="off" value={form.setup_token} onChange={update("setup_token")} />
+          </Field>
+        )}
         <Field label="Lab name" error={fieldErrors.lab_name}>
           <Input required placeholder="e.g. Sharma Lab" value={form.lab_name} onChange={update("lab_name")} />
         </Field>
