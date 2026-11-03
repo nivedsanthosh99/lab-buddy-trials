@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
 import { authApi } from "@/api/auth";
@@ -11,8 +11,10 @@ import { RecoveryCodes } from "./recovery-codes";
 
 /** Scan the QR code with an authenticator app, then type the first code. */
 export function EnrollTwoFactor({ onDone }: { onDone: () => void }) {
+  const queryClient = useQueryClient();
   const [code, setCode] = useState("");
-  const enrollment = useQuery({ queryKey: ["two-factor-enrollment"], queryFn: authApi.startEnrollment, staleTime: Infinity, gcTime: 0, retry: false });
+  // The server keeps the same QR code until setup is finished, so reloading is safe.
+  const enrollment = useQuery({ queryKey: ["two-factor-enrollment"], queryFn: () => authApi.startEnrollment(), staleTime: Infinity, retry: false });
   const confirm = useMutation({ mutationFn: () => authApi.confirmEnrollment(code) });
 
   if (confirm.data?.recovery_codes) {
@@ -24,6 +26,12 @@ export function EnrollTwoFactor({ onDone }: { onDone: () => void }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     confirm.mutate();
+  };
+  const showNewQrCode = async () => {
+    const freshEnrollment = await authApi.startEnrollment(true);
+    queryClient.setQueryData(["two-factor-enrollment"], freshEnrollment);
+    confirm.reset();
+    setCode("");
   };
 
   return (
@@ -48,6 +56,12 @@ export function EnrollTwoFactor({ onDone }: { onDone: () => void }) {
       <Button type="submit" size="large" disabled={confirm.isPending || code.replace(/\D/g, "").length !== 6}>
         Confirm
       </Button>
+      {confirm.isError && (
+        <p className="text-sm text-ink-muted">
+          Still not working? Delete the Lab Buddy entry in your authenticator app, then{" "}
+          <button type="button" className="text-brand underline" onClick={showNewQrCode}>show a new QR code</button> and scan it again.
+        </p>
+      )}
     </form>
   );
 }

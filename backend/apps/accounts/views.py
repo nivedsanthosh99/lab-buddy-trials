@@ -181,7 +181,8 @@ class TwoFactorEnrollmentView(APIView):
 
     def get(self, request):
         user = self.enrolling_user(request)
-        plain_secret = two_factor.start_enrollment(user)
+        start_over = request.query_params.get("start_over") == "true"
+        plain_secret = two_factor.start_enrollment(user, start_over=start_over)
         return Response(two_factor.describe_enrollment(user, plain_secret))
 
     def post(self, request):
@@ -192,7 +193,11 @@ class TwoFactorEnrollmentView(APIView):
         device = getattr(user, "two_factor_device", None)
         recovery_codes = device and two_factor.confirm_enrollment(device, form.validated_data["code"])
         if not recovery_codes:
-            raise LabBuddyError("That code didn't work. Check the time on your phone.", code="wrong_code")
+            raise LabBuddyError(
+                "That code didn't match. Type the newest code from the Lab Buddy entry in your app, "
+                "and check that your phone sets its time automatically.",
+                code="wrong_code",
+            )
 
         record_event(
             lab=user.lab, actor=user, kind="account.two_factor_added", summary="Set up an authenticator app"

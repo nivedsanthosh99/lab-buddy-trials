@@ -8,7 +8,7 @@ export const authApi = {
   signIn: (email: string, password: string) => api.post<NextLoginStep>("auth/sign-in/", { email, password }),
   verifyCode: (code: string) => api.post<NextLoginStep>("auth/sign-in/two-factor/", { code }),
   useRecoveryCode: (code: string) => api.post<NextLoginStep & { recovery_codes_left: number }>("auth/sign-in/recovery-code/", { code }),
-  startEnrollment: () => api.get<EnrollmentDetails>("auth/two-factor/enrollment/"),
+  startEnrollment: (startOver = false) => api.get<EnrollmentDetails>("auth/two-factor/enrollment/", { start_over: startOver ? "true" : undefined }),
   confirmEnrollment: (code: string) => api.post<NextLoginStep>("auth/two-factor/enrollment/", { code }),
   newRecoveryCodes: (password: string) => api.post<{ recovery_codes: string[] }>("auth/two-factor/recovery-codes/", { password }),
   signOut: () => api.post<void>("auth/sign-out/"),

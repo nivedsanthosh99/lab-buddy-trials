@@ -2,6 +2,7 @@
 
 import io
 import secrets
+from datetime import timedelta
 
 import pyotp
 import qrcode
@@ -18,19 +19,26 @@ NUMBER_OF_RECOVERY_CODES = 10
 # Accept the code from one step before or after now, for phones whose
 # clocks are slightly off.
 ALLOWED_CLOCK_DRIFT_STEPS = 1
+UNFINISHED_SETUP_LIFETIME = timedelta(hours=1)
 
 
-def start_enrollment(user):
-    """Creates (or replaces) an unconfirmed device and returns its secret."""
-    plain_secret = pyotp.random_base32()
-    TwoFactorDevice.objects.update_or_create(
-        user=user,
-        defaults={
-            "encrypted_secret": encrypt_text(plain_secret),
-            "confirmed_at": None,
-            "last_used_time_step": 0,
-        },
+def start_enrollment(user, start_over=False):
+    """Returns the secret for the QR code, creating one only if needed.
+
+    The same unfinished secret is reused for up to an hour, so reloading the
+    page (which phones often do when you switch to the authenticator app)
+    shows the same QR code and the app's codes keep working.
+    """
+    unfinished_device = TwoFactorDevice.objects.filter(user=user, confirmed_at__isnull=True).first()
+    still_fresh = (
+        unfinished_device and timezone.now() - unfinished_device.created_at < UNFINISHED_SETUP_LIFETIME
     )
+    if still_fresh and not start_over:
+        return decrypt_text(unfinished_device.encrypted_secret)
+
+    plain_secret = pyotp.random_base32()
+    TwoFactorDevice.objects.filter(user=user).delete()
+    TwoFactorDevice.objects.create(user=user, encrypted_secret=encrypt_text(plain_secret))
     return plain_secret
 
 

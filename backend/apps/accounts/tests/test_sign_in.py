@@ -161,3 +161,22 @@ def test_weak_password_is_refused(lab, owner, client_for):
         format="json",
     )
     assert response.status_code == 400
+
+
+def test_reloading_the_setup_screen_keeps_the_same_qr_code(lab_requiring_two_factor, owner):
+    client = csrf_client()
+    post(client, "/api/auth/sign-in/", {"email": owner.email, "password": STRONG_PASSWORD})
+    scanned_secret = client.get("/api/auth/two-factor/enrollment/").json()["secret"]
+    assert client.get("/api/auth/two-factor/enrollment/").json()["secret"] == scanned_secret
+
+    confirmation = post(
+        client, "/api/auth/two-factor/enrollment/", {"code": pyotp.TOTP(scanned_secret).now()}
+    )
+    assert confirmation.json()["next_step"] == "signed_in"
+
+
+def test_start_over_gives_a_new_qr_code(lab_requiring_two_factor, owner):
+    client = csrf_client()
+    post(client, "/api/auth/sign-in/", {"email": owner.email, "password": STRONG_PASSWORD})
+    first_secret = client.get("/api/auth/two-factor/enrollment/").json()["secret"]
+    assert client.get("/api/auth/two-factor/enrollment/?start_over=true").json()["secret"] != first_secret
