@@ -12,22 +12,24 @@ docker build -t labfetch .
 docker run -d -p 8000:8000 -v labfetch-data:/data --name labfetch labfetch
 ```
 
-Open http://localhost:8000, name your lab and create your account. The first
-person to open a new install becomes its owner. You'll then set up an authenticator app (Google Authenticator,
-Microsoft Authenticator, Aegis, 1Password…), which the lab requires by default.
+Open http://localhost:8000 and sign in as **admin** / **admin** (demo mode, below).
 
-**Demo mode (no setup at all)**
+With demo mode off (`-e LABFETCH_DEMO_MODE=false`), the first person to open a
+new install names the lab and becomes its owner, then sets up an authenticator
+app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…).
 
-```bash
-docker run -d -p 8000:8000 -e LABFETCH_DEMO_MODE=true --name labfetch-demo labfetch
-```
+**Demo mode — currently ON by default**
 
+For now, every install starts in demo mode, so a fresh deploy needs no setup.
 An empty install fills itself with a demo lab (freezers, boxes, about 60 items,
 a few colleagues and groups) and you sign in as **admin** with password
 **admin**, without an authenticator app. Every page shows a warning bar.
 Anyone who can reach the app can sign in, so use demo mode only to try
 LabFetch, never for real data. On Render without a disk, the demo lab is
 rebuilt on every deploy.
+
+**Before real use**, set `LABFETCH_DEMO_MODE=false` and start from an empty
+database. The first person to open it then creates the lab and becomes its owner.
 
 **Without Docker (for development)**
 
@@ -60,7 +62,7 @@ Everything works without configuration. For a real install, set:
 | `DATABASE_URL` | Use Postgres instead of the built-in SQLite. |
 | `SECRET_KEY`, `FIELD_ENCRYPTION_KEY` | Optional. Created automatically in `/data/secrets` if not set. |
 | `LABFETCH_TIME_ZONE` | The lab's time zone, e.g. `Asia/Kolkata`. Used for dates printed on labels and for "expiring soon". Default `UTC`. |
-| `LABFETCH_DEMO_MODE` | `true` fills an empty install with a demo lab and an `admin` / `admin` login. For trying LabFetch only. |
+| `LABFETCH_DEMO_MODE` | **On by default for now.** Fills an empty install with a demo lab and an `admin` / `admin` login. Set to `false` for real use. |
 | `LABFETCH_SETUP_TOKEN` | Optional. If the install is reachable from the internet before you open it, set this to a secret phrase; the setup screen then asks for it, so nobody else can claim the new lab first. |
 | `LABFETCH_REQUIRE_TWO_FACTOR` | Default for a new lab (`true`). Admins can change it in Lab settings. |
 

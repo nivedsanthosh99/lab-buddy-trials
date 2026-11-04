@@ -9,8 +9,9 @@ python manage.py backup_before_upgrade
 # 2. Bring the database up to date (safe to run every time).
 python manage.py migrate --noinput
 python manage.py createcachetable
-# 3. Demo mode only: fill an empty database with a demo lab (admin / admin).
-if [ "${LABFETCH_DEMO_MODE:-false}" = "true" ]; then
+# 3. Demo mode (on unless LABFETCH_DEMO_MODE=false): fill an empty database
+#    with a demo lab, signed in as admin / admin.
+if [ "${LABFETCH_DEMO_MODE:-true}" != "false" ]; then
   echo "WARNING: demo mode is on. Anyone can sign in as admin / admin."
   python manage.py load_demo_data --admin-login --if-empty
 fi

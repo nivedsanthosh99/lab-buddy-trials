@@ -86,7 +86,8 @@ REQUIRE_TWO_FACTOR_BY_DEFAULT = read_bool("LABFETCH_REQUIRE_TWO_FACTOR", default
 SETUP_TOKEN = read_text("LABFETCH_SETUP_TOKEN")
 
 # --- Demo mode --------------------------------------------------------------
-# Off by default. When on, an empty install fills itself with a demo lab and
-# an owner who signs in as admin / admin, and every page shows a warning.
-# Anyone who can reach the app can sign in, so never use it for real data.
-DEMO_MODE = read_bool("LABFETCH_DEMO_MODE", default=False)
+# ON BY DEFAULT for now, while LabFetch is being tried out: an empty install
+# fills itself with a demo lab and an owner who signs in as admin / admin,
+# and every page shows a warning. Anyone who can reach the app can sign in.
+# Set LABFETCH_DEMO_MODE=false before keeping real lab data.
+DEMO_MODE = read_bool("LABFETCH_DEMO_MODE", default=True)
