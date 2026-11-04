@@ -1,18 +1,16 @@
 """Authenticator-app codes (TOTP, RFC 6238) and recovery codes."""
 
-import io
 import secrets
 from datetime import timedelta
 
 import pyotp
-import qrcode
-import qrcode.image.svg
 from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.hashing import hash_token
 from apps.accounts.models import RecoveryCode, TwoFactorDevice
 from apps.accounts.secret_box import decrypt_text, encrypt_text
+from apps.core.qr_codes import make_qr_code_svg
 
 ISSUER_NAME = "LabFetch"
 NUMBER_OF_RECOVERY_CODES = 10
@@ -49,13 +47,6 @@ def describe_enrollment(user, plain_secret):
         "setup_link": setup_link,
         "qr_code_svg": make_qr_code_svg(setup_link),
     }
-
-
-def make_qr_code_svg(text):
-    qr_image = qrcode.make(text, image_factory=qrcode.image.svg.SvgPathImage, box_size=10)
-    svg_buffer = io.BytesIO()
-    qr_image.save(svg_buffer)
-    return svg_buffer.getvalue().decode()
 
 
 def code_is_valid(device, entered_code):

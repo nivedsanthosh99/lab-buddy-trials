@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.access.policies import visible_items, visible_storage_nodes
+from apps.dashboard.summaries import boxes_with_fill, recent_activity, stat_cards, storage_units
 from apps.items.models import Item
 from apps.items.serializers import ItemListSerializer
 from apps.items.views.references import ancestor_names_for
@@ -44,12 +45,18 @@ class DashboardView(APIView):
         shown_items = [*low_on_stock, *expiring_soon, *taken_out_by_me]
         context = {"ancestor_names": ancestor_names_for(shown_items)}
 
+        visible_nodes = visible_storage_nodes(request)
+        boxes = boxes_with_fill(visible_nodes)
+        pending_scan_count = pending_scans_for(request).count()
         return Response(
             {
+                "stats": stat_cards(items_in_storage, boxes, pending_scan_count, lab.expiry_warning_days),
+                "storage_units": storage_units(visible_nodes, boxes),
+                "recent_activity": recent_activity(request, visible_items(request).values("id")),
                 "low_on_stock": ItemListSerializer(low_on_stock, many=True, context=context).data,
                 "expiring_soon": ItemListSerializer(expiring_soon, many=True, context=context).data,
                 "taken_out_by_me": ItemListSerializer(taken_out_by_me, many=True, context=context).data,
-                "pending_scan_count": pending_scans_for(request).count(),
+                "pending_scan_count": pending_scan_count,
                 "nearly_full_boxes": self.nearly_full_boxes(request),
                 "expiry_warning_days": lab.expiry_warning_days,
             }

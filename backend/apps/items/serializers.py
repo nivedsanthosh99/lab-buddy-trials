@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.accounts.serializers import UserSummarySerializer
@@ -52,6 +55,8 @@ class LocationSerializer(serializers.Serializer):
 
 class ItemListSerializer(serializers.ModelSerializer):
     item_type_name = serializers.CharField(source="item_type.name", default=None, read_only=True)
+    item_type_preset = serializers.CharField(source="item_type.preset_key", default="", read_only=True)
+    expiry_state = serializers.SerializerMethodField()
     owner_name = serializers.CharField(source="owner.display_name", read_only=True)
     location = LocationSerializer(source="*", read_only=True)
 
@@ -72,7 +77,23 @@ class ItemListSerializer(serializers.ModelSerializer):
             "quantity_unit",
             "expiry_date",
             "visibility",
+            "item_type_preset",
+            "expiry_state",
         ]
+
+    def get_expiry_state(self, item):
+        """ "expired", "expiring" (within the lab's warning window) or None."""
+        if item.expiry_date is None:
+            return None
+        # Looked up once per list, not once per item.
+        if not hasattr(self, "_expiry_warning_days"):
+            self._expiry_warning_days = item.lab.expiry_warning_days
+        today = timezone.localdate()
+        if item.expiry_date < today:
+            return "expired"
+        if item.expiry_date <= today + timedelta(days=self._expiry_warning_days):
+            return "expiring"
+        return None
 
 
 class ItemDetailSerializer(ItemListSerializer):

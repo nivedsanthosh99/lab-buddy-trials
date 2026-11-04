@@ -17,7 +17,7 @@ from apps.history.serializers import EventSerializer
 from apps.items.serializers import ItemDetailSerializer, ItemListSerializer, ItemWriteSerializer
 from apps.items.services.creation import create_item, set_aliases
 from apps.items.services.field_values import clean_field_values
-from apps.items.services.filtering import filter_items
+from apps.items.services.filtering import facet_counts, filter_items, sort_items
 from apps.items.services.lots import find_or_create_lot
 from apps.items.services.normalising import refresh_search_text
 from apps.items.services.placement import check_placement
@@ -60,12 +60,14 @@ class ItemListView(ListAPIView):
         items = visible_items(self.request).select_related("storage_node", "item_type", "owner")
 
         items = filter_items(items, parameters, self.request.user)
-        return items.order_by("name", "id")
+        return sort_items(items, parameters.get("sort"))
 
     def list(self, request, *args, **kwargs):
         page = self.paginate_queryset(self.get_queryset())
         context = {"ancestor_names": ancestor_names_for(page)}
         response = self.get_paginated_response(ItemListSerializer(page, many=True, context=context).data)
+        if request.query_params.get("facets") == "true":
+            response.data["facets"] = facet_counts(visible_items(request), request.query_params, request.user)
         if request.query_params.get("q") and not page:
             response.data["suggestions"] = suggest_similar_names(
                 visible_items(request), request.query_params["q"]
