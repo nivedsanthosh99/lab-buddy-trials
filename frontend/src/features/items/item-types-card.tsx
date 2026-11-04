@@ -25,7 +25,7 @@ export function ItemTypesCard() {
 
   return (
     <Card>
-      <CardTitle>Item types and extra fields</CardTitle>
+      <CardTitle>Types and their extra fields</CardTitle>
       <ul className="mb-4 flex flex-col gap-3">
         {itemTypes.data?.map((itemType) => <ItemTypeRow key={itemType.id} itemType={itemType} onChanged={refresh} />)}
       </ul>

@@ -18,7 +18,7 @@ class ItemTypeListView(APIView):
         return Response(ItemTypeSerializer(item_types_in_lab(request), many=True).data)
 
     def post(self, request):
-        require_lab_permission(request, "admin.lab_settings")
+        require_lab_permission(request, "items.manage_types")
         form = ItemTypeSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         item_type = form.save(lab=request.user.lab)
@@ -33,7 +33,7 @@ class ItemTypeListView(APIView):
 
 class ItemTypeDetailView(APIView):
     def patch(self, request, item_type_id):
-        require_lab_permission(request, "admin.lab_settings")
+        require_lab_permission(request, "items.manage_types")
         item_type = get_object_or_404(item_types_in_lab(request), pk=item_type_id)
         form = ItemTypeSerializer(item_type, data=request.data, partial=True)
         form.is_valid(raise_exception=True)
@@ -42,10 +42,10 @@ class ItemTypeDetailView(APIView):
 
 
 class FieldDefinitionListView(APIView):
-    """Admins add optional fields to an item type. They are never required."""
+    """People who manage item types add optional fields to them. They are never required."""
 
     def post(self, request, item_type_id):
-        require_lab_permission(request, "admin.lab_settings")
+        require_lab_permission(request, "items.manage_types")
         item_type = get_object_or_404(item_types_in_lab(request), pk=item_type_id)
         form = FieldDefinitionSerializer(data=request.data)
         form.is_valid(raise_exception=True)
@@ -66,7 +66,7 @@ class FieldDefinitionDetailView(APIView):
         )
 
     def patch(self, request, item_type_id, field_id):
-        require_lab_permission(request, "admin.lab_settings")
+        require_lab_permission(request, "items.manage_types")
         form = FieldDefinitionSerializer(
             self.get_definition(request, item_type_id, field_id), data=request.data, partial=True
         )
@@ -75,7 +75,7 @@ class FieldDefinitionDetailView(APIView):
         return Response(form.data)
 
     def delete(self, request, item_type_id, field_id):
-        require_lab_permission(request, "admin.lab_settings")
+        require_lab_permission(request, "items.manage_types")
         # Removing the field hides it; values already saved on items are kept.
         self.get_definition(request, item_type_id, field_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

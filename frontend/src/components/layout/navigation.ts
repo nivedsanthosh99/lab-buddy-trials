@@ -1,5 +1,5 @@
 import {
-  Boxes, ClipboardList, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shield, Tags, Trash2, Users, UsersRound, Zap,
+  Boxes, ClipboardList, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shapes, Shield, Tags, Trash2, Users, UsersRound, Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +25,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
       { to: "/search", label: "Search", icon: Search },
       { to: "/storage", label: "Storage", icon: Boxes, needs: "storage.view" },
       { to: "/scan", label: "Scan", icon: ScanLine },
+      { to: "/item-types", label: "Item types", icon: Shapes, needsLabWide: "items.manage_types" },
     ],
   },
   {

@@ -10,6 +10,7 @@ PERMISSIONS = {
     "items.move": "Move items",
     "items.dispose": "Dispose of items and move them to the trash",
     "items.restore": "Restore items from the trash",
+    "items.manage_types": "Add and change item types and their extra fields",
     # Storage
     "storage.view": "See freezers, racks and boxes",
     "storage.edit_containers": "Add and edit boxes and pouches",
@@ -36,6 +37,7 @@ PERMISSIONS = {
 ALL_PERMISSION_CODES = frozenset(PERMISSIONS)
 
 # Permissions that only make sense for the whole lab, never for one box.
+# Item types are shared by the whole lab, so managing them is lab-wide too.
 LAB_ONLY_PERMISSIONS = frozenset(
     code for code in PERMISSIONS if code.startswith(("people.", "admin.", "data."))
-)
+) | {"items.manage_types"}

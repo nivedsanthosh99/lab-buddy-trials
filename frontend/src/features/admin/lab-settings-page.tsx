@@ -9,15 +9,12 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Loading, PageHeader } from "@/components/ui/page";
 
-import { ItemTypesCard } from "./item-types-card";
-
 export function LabSettingsPage() {
   return (
     <>
       <PageHeader title="Lab settings" />
       <div className="grid gap-6 lg:grid-cols-2">
         <GeneralSettingsCard />
-        <ItemTypesCard />
       </div>
     </>
   );
