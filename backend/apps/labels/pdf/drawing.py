@@ -1,50 +1,125 @@
-"""Draws one label: an optional QR code on the left, text lines on the right."""
+"""Draws a label's elements onto a PDF page.
 
-from reportlab.graphics import renderPDF
-from reportlab.graphics.barcode.qr import QrCodeWidget
-from reportlab.graphics.shapes import Drawing
-from reportlab.lib.units import mm
+Elements are stored in pixels at 96 dpi with the origin at the label's top
+left; the PDF uses points (1 px = 0.75 pt) with the origin at the bottom left.
+Labels always print black on white.
+"""
+
+from reportlab.lib.colors import black, white
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-INNER_PADDING = 0.8 * mm
-FONT_NAME = "Helvetica"
-BOLD_FONT_NAME = "Helvetica-Bold"
+from apps.labels.codes import code128_barcode, datamatrix_modules, qr_modules
+
+POINTS_PER_PIXEL = 0.75
+FONTS = {
+    (False, False): "Helvetica",
+    (True, False): "Helvetica-Bold",
+    (False, True): "Courier",
+    (True, True): "Courier-Bold",
+}
 
 
-def draw_label(canvas, *, left, bottom, width, height, lines, qr_text, font_size):
-    text_left = left + INNER_PADDING
-    if qr_text:
-        qr_size = height - 2 * INNER_PADDING
-        draw_qr_code(canvas, qr_text, left + INNER_PADDING, bottom + INNER_PADDING, qr_size)
-        text_left += qr_size + INNER_PADDING
+def draw_elements(canvas, elements, content, label_left, label_bottom, label_height):
+    for element in elements:
+        box = ElementBox(element, label_left, label_bottom, label_height)
+        kind = element["kind"]
+        if kind == "field":
+            draw_text(canvas, box, element, content.values.get(element.get("field", ""), ""))
+        elif kind == "text":
+            draw_text(canvas, box, element, element.get("text", ""))
+        elif kind == "divider":
+            canvas.setLineWidth(0.5)
+            canvas.line(
+                box.left, box.bottom + box.height / 2, box.left + box.width, box.bottom + box.height / 2
+            )
+        else:
+            draw_code(
+                canvas, box, element, content.code_values.get(element.get("code_value", "short_id"), "")
+            )
 
-    text_width = left + width - INNER_PADDING - text_left
-    if text_width <= 2 * mm:
+
+class ElementBox:
+    """An element's rectangle in PDF points."""
+
+    def __init__(self, element, label_left, label_bottom, label_height):
+        self.width = element["width"] * POINTS_PER_PIXEL
+        self.height = element["height"] * POINTS_PER_PIXEL
+        self.left = label_left + element["x"] * POINTS_PER_PIXEL
+        self.bottom = label_bottom + label_height - element["y"] * POINTS_PER_PIXEL - self.height
+
+    @classmethod
+    def strip_below(cls, box, height):
+        """The bottom strip of a box, used for the text under a code."""
+        strip = cls.__new__(cls)
+        strip.left, strip.width, strip.bottom, strip.height = box.left, box.width, box.bottom, height
+        return strip
+
+
+def draw_text(canvas, box, element, text, font_size=None):
+    if not text:
         return
+    font_size = font_size or element.get("font_size", 7)
+    font_name = FONTS[(bool(element.get("bold")), bool(element.get("mono")))]
+    text = text.upper() if element.get("caps") else text
+    text = shorten_to_width(text, font_name, font_size, box.width)
+    # Vertically centred in the element's box, as in the designer.
+    baseline = box.bottom + (box.height - font_size) / 2 + font_size * 0.22
+    canvas.setFillColor(black)
+    canvas.setFont(font_name, font_size)
+    align = element.get("align", "left")
+    if align == "center":
+        canvas.drawCentredString(box.left + box.width / 2, baseline, text)
+    elif align == "right":
+        canvas.drawRightString(box.left + box.width, baseline, text)
+    else:
+        canvas.drawString(box.left, baseline, text)
 
-    line_height = font_size * 1.15
-    lines_that_fit = max(1, int((height - 2 * INNER_PADDING) / line_height))
-    first_baseline = bottom + height - INNER_PADDING - font_size
-    for line_number, line in enumerate(lines[:lines_that_fit]):
-        font_name = BOLD_FONT_NAME if line_number == 0 else FONT_NAME
-        canvas.setFont(font_name, font_size)
-        canvas.drawString(
-            text_left,
-            first_baseline - line_number * line_height,
-            shorten_to_width(line, font_name, font_size, text_width),
+
+def draw_code(canvas, box, element, value, short_id=""):
+    text_size = element.get("font_size", 7) * 0.6
+    text_space = text_size * 1.3 if element.get("show_code_text") else 0
+    code_height = box.height - text_space
+    if element["kind"] == "barcode":
+        draw_barcode(canvas, box, value, code_height, text_space)
+    else:
+        modules = qr_modules(value) if element["kind"] == "qr" else datamatrix_modules(value)
+        draw_modules(canvas, modules, box, code_height, text_space)
+    if text_space:
+        draw_text(
+            canvas,
+            ElementBox.strip_below(box, text_space),
+            {"mono": True, "align": "center"},
+            value,
+            font_size=text_size,
         )
 
 
-def draw_qr_code(canvas, text, left, bottom, size):
-    qr_widget = QrCodeWidget(text, barLevel="M")
-    widget_left, widget_bottom, widget_right, widget_top = qr_widget.getBounds()
-    drawing = Drawing(
-        size,
-        size,
-        transform=[size / (widget_right - widget_left), 0, 0, size / (widget_top - widget_bottom), 0, 0],
-    )
-    drawing.add(qr_widget)
-    renderPDF.draw(drawing, canvas, left, bottom)
+def draw_modules(canvas, modules, box, code_height, text_space):
+    side = min(box.width, code_height)
+    module_size = side / len(modules)
+    left = box.left + (box.width - side) / 2
+    top = box.bottom + text_space + code_height - (code_height - side) / 2
+    canvas.setFillColor(white)
+    canvas.rect(left, top - side, side, side, stroke=0, fill=1)
+    canvas.setFillColor(black)
+    for row_number, row in enumerate(modules):
+        for column_number, is_dark in enumerate(row):
+            if is_dark:
+                canvas.rect(
+                    left + column_number * module_size,
+                    top - (row_number + 1) * module_size,
+                    module_size,
+                    module_size,
+                    stroke=0,
+                    fill=1,
+                )
+
+
+def draw_barcode(canvas, box, value, code_height, text_space):
+    # Measure the code at 1 point per bar, then stretch it to the element's width.
+    width_in_bars = code128_barcode(value, bar_height_points=code_height, bar_width=1).width
+    barcode = code128_barcode(value, bar_height_points=code_height, bar_width=box.width / width_in_bars)
+    barcode.drawOn(canvas, box.left, box.bottom + text_space)
 
 
 def shorten_to_width(text, font_name, font_size, maximum_width):

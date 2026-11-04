@@ -12,3 +12,4 @@ whitenoise==6.12.0
 gunicorn==26.2.0
 dj-database-url==3.1.2
 psycopg[binary]==3.3.7  # only used when DATABASE_URL points to Postgres
+ppf-datamatrix==0.2  # Data Matrix codes for cryovial caps (pure Python, MIT)
