@@ -20,7 +20,10 @@ export type ItemForm = {
   aliases?: string[];
 };
 
-export type ItemSearch = { q?: string; status?: string; item_type?: number | string; owner?: string; inside?: number; page?: number };
+export type ItemSearch = {
+  q?: string; status?: string; item_type?: number | string; owner?: string; inside?: number; page?: number;
+  sort?: string; facets?: "true"; flag?: "low_stock" | "expiring" | "";
+};
 
 export type ItemAction =
   | "take-out" | "put-back" | "used-up" | "dispose" | "bring-back" | "trash" | "restore" | "undo" | "move" | "use-some" | "change-owner";
@@ -43,6 +46,7 @@ export const itemsApi = {
   addField: (itemTypeId: number, field: { key: string; label: string; kind: string; choices?: string[] }) => api.post(`item-types/${itemTypeId}/fields/`, field),
   removeField: (itemTypeId: number, fieldId: number) => api.delete(`item-types/${itemTypeId}/fields/${fieldId}/`),
   lots: (typedText: string) => api.get<{ id: number; lot_number: string; vendor: string }[]>("lots/", { q: typedText }),
+  qrCodeUrl: (itemId: number) => `/api/qr/items/${itemId}.svg`,
   publicLinks: (itemId: number) => api.get<PublicLink[]>(`items/${itemId}/public-links/`),
   createPublicLink: (itemId: number, shownFields: string[]) => api.post<PublicLink>(`items/${itemId}/public-links/`, { shown_fields: shownFields }),
   revokePublicLink: (itemId: number, linkId: number) => api.post<PublicLink>(`items/${itemId}/public-links/${linkId}/revoke/`),

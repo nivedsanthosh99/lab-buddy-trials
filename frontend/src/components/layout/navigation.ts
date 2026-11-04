@@ -1,5 +1,5 @@
 import {
-  Boxes, ClipboardList, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shield, Trash2, Users, Zap,
+  Boxes, ClipboardList, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shield, Trash2, Users, UsersRound, Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -10,24 +10,52 @@ export type NavigationLink = {
   /** Shown only if the person has this permission somewhere (the server checks again). */
   needs?: string;
   needsLabWide?: string;
+  /** Shows the number of scans waiting for details, amber when above zero. */
+  showsPendingCount?: boolean;
 };
 
-export const MAIN_LINKS: NavigationLink[] = [
-  { to: "/", label: "Home", icon: Home },
-  { to: "/search", label: "Find", icon: Search },
-  { to: "/storage", label: "Storage", icon: Boxes, needs: "storage.view" },
-  { to: "/scan", label: "Scan", icon: ScanLine },
-  { to: "/bench", label: "Bench mode", icon: Zap },
-  { to: "/pending", label: "Pending scans", icon: Inbox, needs: "items.add" },
-  { to: "/labels", label: "Labels", icon: Printer, needs: "labels.print" },
-  { to: "/import", label: "Import & export", icon: FileUp, needsLabWide: "data.export" },
-  { to: "/trash", label: "Trash", icon: Trash2, needs: "items.restore" },
+export type NavigationGroup = { title: string; links: NavigationLink[] };
+
+/** The sidebar, grouped as in the Stagewise layout: Work · Make · Flow · Oversight. */
+export const NAVIGATION_GROUPS: NavigationGroup[] = [
+  {
+    title: "Work",
+    links: [
+      { to: "/", label: "Dashboard", icon: Home },
+      { to: "/search", label: "Search", icon: Search },
+      { to: "/storage", label: "Storage", icon: Boxes, needs: "storage.view" },
+      { to: "/scan", label: "Scan", icon: ScanLine },
+    ],
+  },
+  {
+    title: "Make",
+    links: [{ to: "/labels", label: "Labels", icon: Printer, needs: "labels.print" }],
+  },
+  {
+    title: "Flow",
+    links: [
+      { to: "/pending", label: "Pending", icon: Inbox, needs: "items.add", showsPendingCount: true },
+      { to: "/import", label: "Import & export", icon: FileUp, needsLabWide: "data.export" },
+      { to: "/trash", label: "Trash", icon: Trash2, needs: "items.restore" },
+    ],
+  },
+  {
+    title: "Oversight",
+    links: [
+      { to: "/admin/audit-log", label: "Audit log", icon: ClipboardList, needsLabWide: "admin.view_audit_log" },
+      { to: "/admin/people", label: "People", icon: Users, needsLabWide: "people.invite" },
+      { to: "/admin/groups", label: "Groups", icon: UsersRound, needsLabWide: "people.manage_groups" },
+      { to: "/admin/roles", label: "Roles & access", icon: Shield, needsLabWide: "people.assign_roles" },
+    ],
+  },
 ];
 
-export const ADMIN_LINKS: NavigationLink[] = [
-  { to: "/admin/people", label: "People", icon: Users, needsLabWide: "people.invite" },
-  { to: "/admin/groups", label: "Groups", icon: ClipboardList, needsLabWide: "people.manage_groups" },
-  { to: "/admin/roles", label: "Roles & access", icon: Shield, needsLabWide: "people.assign_roles" },
-  { to: "/admin/settings", label: "Lab settings", icon: Settings, needsLabWide: "admin.lab_settings" },
-  { to: "/admin/audit-log", label: "Audit log", icon: ClipboardList, needsLabWide: "admin.view_audit_log" },
+export const FOOTER_LINKS: NavigationLink[] = [
+  { to: "/bench", label: "Bench mode", icon: Zap },
+  { to: "/admin/settings", label: "Settings", icon: Settings, needsLabWide: "admin.lab_settings" },
 ];
+
+export function useLinkFilter(permissions: { hasAnywhere: (code: string) => boolean; hasLabWide: (code: string) => boolean }) {
+  return (link: NavigationLink) =>
+    (!link.needs || permissions.hasAnywhere(link.needs)) && (!link.needsLabWide || permissions.hasLabWide(link.needsLabWide));
+}

@@ -1,6 +1,9 @@
 """Filters, sorting and facet counts shared by search and CSV export."""
 
-from django.db.models import Count
+from datetime import timedelta
+
+from django.db.models import Count, F
+from django.utils import timezone
 
 from apps.items.models import Item, ItemStatus
 from apps.items.services.search import filter_by_search_words
@@ -32,8 +35,22 @@ def filter_items(items, parameters, user, skip=()):
         items = items.filter(owner=user)
     if parameters.get("inside", "").isdigit():
         items = items.filter(storage_node__path__contains=f"/{int(parameters['inside'])}/")
+    if parameters.get("flag"):
+        items = filter_by_flag(items, parameters["flag"], user)
     if parameters.get("q"):
         items = filter_by_search_words(items, parameters["q"][:200])
+    return items
+
+
+def filter_by_flag(items, flag, user):
+    """The "needs attention" filters the dashboard and alerts link to."""
+    if flag == "low_stock":
+        return items.filter(
+            quantity__isnull=False, low_stock_threshold__isnull=False, quantity__lte=F("low_stock_threshold")
+        )
+    if flag == "expiring":
+        warning_end = timezone.localdate() + timedelta(days=user.lab.expiry_warning_days)
+        return items.filter(expiry_date__isnull=False, expiry_date__lte=warning_end)
     return items
 
 

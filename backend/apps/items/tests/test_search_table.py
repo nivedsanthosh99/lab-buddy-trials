@@ -98,3 +98,30 @@ def test_qr_code_needs_access_to_the_item(lab, owner, freezer_with_box, make_per
     assert (
         client_for(make_person("Vic Viewer", "viewer")).get(f"/api/qr/items/{item.pk}.svg").status_code == 404
     )
+
+
+def test_needs_attention_flags_filter_search(lab, owner, freezer_with_box, client_for):
+    box = freezer_with_box[2]
+    create_item(
+        lab=lab,
+        actor=owner,
+        name="Low",
+        storage_node=box,
+        slot_row=1,
+        slot_column=1,
+        quantity=1,
+        low_stock_threshold=5,
+    )
+    create_item(
+        lab=lab,
+        actor=owner,
+        name="Soon",
+        storage_node=box,
+        slot_row=1,
+        slot_column=2,
+        expiry_date=timezone.localdate() + timedelta(days=2),
+    )
+    create_item(lab=lab, actor=owner, name="Fine", storage_node=box, slot_row=1, slot_column=3)
+    client = client_for(owner)
+    assert names(client.get("/api/items/?flag=low_stock")) == ["Low"]
+    assert names(client.get("/api/items/?flag=expiring")) == ["Soon"]

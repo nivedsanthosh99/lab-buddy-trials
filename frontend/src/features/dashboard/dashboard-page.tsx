@@ -1,76 +1,65 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { Link } from "react-router";
 
 import { dashboardApi } from "@/api/dashboard";
-import type { ItemSummary } from "@/api/types";
 import { ErrorMessage } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardTitle } from "@/components/ui/card";
 import { Loading, PageHeader } from "@/components/ui/page";
-import { useSession } from "@/features/auth/session";
-import { ItemList } from "@/features/items/item-list";
-import { formatDate } from "@/lib/format";
+import { usePermissions, useSession } from "@/features/auth/session";
 
-/** What needs attention today. Lists only appear when they have something in them. */
+import { NeedsAttention } from "./needs-attention";
+import { RecentActivity } from "./recent-activity";
+import { StatCard } from "./stat-card";
+import { StorageStrip } from "./storage-strip";
+
+/** The landing page: a set of doors. Every number and row leads somewhere useful. */
 export function DashboardPage() {
   const { data: session } = useSession();
+  const permissions = usePermissions();
   const summary = useQuery({ queryKey: ["dashboard"], queryFn: dashboardApi.summary });
+  const today = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 
   return (
     <>
-      <PageHeader title={`Hello, ${session?.user?.display_name ?? ""}`} subtitle="Here's what needs attention." />
+      <PageHeader title="Overview" actions={<span className="text-small text-muted-foreground">{today} · {session?.user?.display_name}</span>} />
       {summary.isPending && <Loading />}
       <ErrorMessage error={summary.error} />
       {summary.data && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {summary.data.pending_scan_count > 0 && (
-            <Card draft>
-              <CardTitle>Scans waiting for details</CardTitle>
-              <p><Link className="font-semibold underline" to="/pending">{summary.data.pending_scan_count} scanned tubes</Link> still need a name.</p>
-            </Card>
-          )}
-          <ListCard title="Taken out by you" items={summary.data.taken_out_by_me} />
-          <ListCard title="Low on stock" items={summary.data.low_on_stock} chip={() => <Badge tone="warn">Low stock</Badge>} />
-          <ListCard
-            title={`Expiring within ${summary.data.expiry_warning_days} days`}
-            items={summary.data.expiring_soon}
-            chip={(item) => <Badge tone={item.expiry_date && item.expiry_date < today() ? "danger" : "warn"}>{item.expiry_date && item.expiry_date < today() ? "Expired" : `Expires ${formatDate(item.expiry_date)}`}</Badge>}
-          />
-          {summary.data.nearly_full_boxes.length > 0 && (
-            <Card>
-              <CardTitle>Nearly full boxes</CardTitle>
-              <ul className="flex flex-col gap-1 text-small">
-                {summary.data.nearly_full_boxes.map((box) => (
-                  <li key={box.id}><Link className="underline" to={`/storage/${box.id}`}>{box.name}</Link> · {box.filled} of {box.capacity} slots</li>
-                ))}
-              </ul>
-            </Card>
-          )}
-          <Card>
-            <CardTitle>Quick start</CardTitle>
-            <ul className="flex flex-col gap-1 text-small">
-              <li><Link className="underline" to="/search">Find a tube</Link></li>
-              <li><Link className="underline" to="/scan">Scan a QR code or barcode</Link></li>
-              <li><Link className="underline" to="/storage">Browse storage</Link></li>
-            </ul>
-          </Card>
-        </div>
+        <>
+          <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <StatCard
+              label="Records"
+              value={String(summary.data.stats.records)}
+              detail={summary.data.stats.added_this_week ? `+${summary.data.stats.added_this_week} this week` : "none added this week"}
+              detailTone={summary.data.stats.added_this_week ? "good" : undefined}
+              to="/search"
+            />
+            <StatCard
+              label="Flagged"
+              value={String(summary.data.stats.flagged)}
+              detail={`${summary.data.stats.expiring} expiring · ${summary.data.stats.low_on_stock} low`}
+              detailTone={summary.data.stats.flagged ? "warn" : undefined}
+              to={summary.data.stats.expiring ? "/search?flag=expiring" : "/search?flag=low_stock"}
+            />
+            <StatCard
+              label="Positions free"
+              value={summary.data.stats.free_positions === null ? "—" : String(summary.data.stats.free_positions)}
+              detail={summary.data.stats.free_share === null ? "no boxes with slots yet" : `${summary.data.stats.free_share} % free`}
+              to="/storage"
+            />
+            <StatCard
+              label="Pending scans"
+              value={String(summary.data.stats.pending_scans)}
+              detail={summary.data.stats.pending_scans ? "need a name" : "all described"}
+              detailTone={summary.data.stats.pending_scans ? "warn" : "good"}
+              to="/pending"
+            />
+          </div>
+          <StorageStrip units={summary.data.storage_units} />
+          <div className="grid gap-4 xl:grid-cols-[58fr_42fr]">
+            <NeedsAttention summary={summary.data} />
+            <RecentActivity entries={summary.data.recent_activity} canSeeAuditLog={permissions.hasLabWide("admin.view_audit_log")} />
+          </div>
+        </>
       )}
     </>
-  );
-}
-
-function today() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function ListCard({ title, items, chip }: { title: string; items: ItemSummary[]; chip?: (item: ItemSummary) => ReactNode }) {
-  if (items.length === 0) return null;
-  return (
-    <Card>
-      <CardTitle>{title}</CardTitle>
-      <ItemList items={items} statusChipFor={chip} />
-    </Card>
   );
 }

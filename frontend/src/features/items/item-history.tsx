@@ -14,7 +14,7 @@ export function ItemHistory({ itemId }: { itemId: number }) {
         <li key={event.id} className="border-l-2 border-border pl-3">
           <p className="text-small font-semibold">{event.summary}</p>
           <p className="text-caption text-muted-foreground">
-            {event.actor_name ?? "LabFetch"} · {formatDateTime(event.created_at)}
+            {event.actor_name ?? "LabFetch"} · <span className="lf-mono">{formatDateTime(event.created_at)}</span>
             {event.reason && ` · “${event.reason}”`}
           </p>
         </li>

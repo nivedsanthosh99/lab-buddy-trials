@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 
 import { ApiError } from "./api/http";
+import { ToastHost } from "./components/feedback/toasts";
 import { applyAppearance, readAppearance } from "./lib/appearance";
 import { router } from "./routes";
 
@@ -24,7 +25,9 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <ToastHost>
+        <RouterProvider router={router} />
+      </ToastHost>
     </QueryClientProvider>
   </StrictMode>,
 );

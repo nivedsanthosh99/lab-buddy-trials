@@ -37,6 +37,8 @@ export const router = createBrowserRouter([
   {
     element: <RequireSignIn />,
     children: [
+      // Bench mode takes over the whole screen, without the sidebar.
+      { path: "/bench", element: <BenchPage /> },
       {
         element: <AppShell />,
         children: [
@@ -47,7 +49,6 @@ export const router = createBrowserRouter([
           { path: "/items/:itemId", element: <ItemPage /> },
           { path: "/q/:code", element: <QrLinkPage /> },
           { path: "/scan", element: <ScanPage /> },
-          { path: "/bench", element: <BenchPage /> },
           { path: "/pending", element: <PendingScansPage /> },
           { path: "/labels", element: <PrintLabelsPage /> },
           { path: "/labels/templates", element: <LabelTemplatesPage /> },

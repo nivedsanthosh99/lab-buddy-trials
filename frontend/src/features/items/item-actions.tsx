@@ -11,17 +11,21 @@ import { usePermissions } from "@/features/auth/session";
 import { AliquotDialog } from "./aliquot-dialog";
 import { ChangeOwnerDialog } from "./change-owner-dialog";
 import { MoveDialog } from "./move-dialog";
-import { ActionToast } from "./action-toast";
+import { useActionToast } from "./action-toast";
 import { useItemUpdated } from "./use-item";
 
 /** The big buttons on an item. Each one is a single tap. */
 export function ItemActions({ item, canEdit }: { item: ItemDetail; canEdit: boolean }) {
   const permissions = usePermissions();
   const onItemUpdated = useItemUpdated();
+  const showActionToast = useActionToast();
   const [openDialog, setOpenDialog] = useState<"move" | "aliquot" | "owner" | null>(null);
   const action = useMutation({
     mutationFn: ({ name, details }: { name: ItemAction; details?: Record<string, unknown> }) => itemsApi.act(item.id, name, details),
-    onSuccess: onItemUpdated,
+    onSuccess: (updatedItem, { name }) => {
+      onItemUpdated(updatedItem);
+      showActionToast(name, updatedItem.name, () => action.mutate({ name: "undo" }));
+    },
   });
   const run = (name: ItemAction, details?: Record<string, unknown>) => action.mutate({ name, details });
   const askReasonThen = (name: ItemAction, question: string) => {
@@ -45,7 +49,7 @@ export function ItemActions({ item, canEdit }: { item: ItemDetail; canEdit: bool
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 [&_button]:!px-3">
         {isInStorage && can("items.use") && <Button variant="primary" size="large" onClick={() => run("take-out")}><LogOut aria-hidden className="h-5 w-5" /> Take out</Button>}
         {isTakenOut && can("items.use") && <Button variant="primary" size="large" onClick={() => run("put-back")}><LogIn aria-hidden className="h-5 w-5" /> Put back</Button>}
         {!isGone && can("items.move") && <Button size="large" variant="secondary" onClick={() => setOpenDialog("move")}><ArrowRightLeft aria-hidden className="h-5 w-5" /> Move</Button>}
@@ -60,9 +64,6 @@ export function ItemActions({ item, canEdit }: { item: ItemDetail; canEdit: bool
         {can("items.dispose") && <Button variant="ghost" size="small" onClick={() => askReasonThen("trash", "Move to the trash? You can restore it for 30 days. Reason (optional):")}><Trash2 aria-hidden className="h-4 w-4" /> Trash</Button>}
       </div>
       <ErrorMessage error={action.error} />
-      {action.isSuccess && action.variables && (
-        <ActionToast action={action.variables.name} itemName={item.name} onUndo={() => run("undo")} />
-      )}
       <MoveDialog item={item} open={openDialog === "move"} onOpenChange={(open) => setOpenDialog(open ? "move" : null)} />
       {openDialog === "owner" && <ChangeOwnerDialog item={item} open onOpenChange={(open) => setOpenDialog(open ? "owner" : null)} />}
       <AliquotDialog item={item} open={openDialog === "aliquot"} onOpenChange={(open) => setOpenDialog(open ? "aliquot" : null)} />

@@ -3,8 +3,6 @@ import { ClipboardPaste, FileText, Lock, Plus, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 
-import { SampleId } from "@labfetch/ui";
-
 import { apiDownload } from "@/api/http";
 import { itemsApi } from "@/api/items";
 import { storageApi } from "@/api/storage";
@@ -16,7 +14,9 @@ import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { Loading, PageHeader } from "@/components/ui/page";
 import { usePermissions } from "@/features/auth/session";
+import { FillBar } from "@/components/data/fill-bar";
 import { ItemList } from "@/features/items/item-list";
+import { ItemSidePanel } from "@/features/items/item-side-panel";
 import { openPdf } from "@/lib/download";
 import { parseSlotName } from "@/lib/slots";
 
@@ -26,6 +26,7 @@ import { BoxGrid, BoxLegend } from "./box-grid";
 import { PasteColumnDialog } from "./paste-column-dialog";
 import { QuickAddPanel } from "./quick-add-panel";
 import { kindLabel } from "./storage-labels";
+import { StorageLayout } from "./storage-layout";
 import { useStorageTree } from "./use-storage-tree";
 import { VisibilityDialog } from "./visibility-dialog";
 
@@ -42,6 +43,7 @@ export function NodePage() {
   const [selectedSlot, setSelectedSlot] = useState<SlotPosition | null>(null);
   const [colourBy, setColourBy] = useState<"none" | "type" | "owner">("none");
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
+  const [openItemId, setOpenItemId] = useState<number | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["storage-contents", nodeId] });
   const moveItem = useMutation({
@@ -65,23 +67,28 @@ export function NodePage() {
   };
 
   return (
-    <>
-      <nav aria-label="Breadcrumb" className="mb-2 text-small text-muted-foreground">
-        <Link to="/storage" className="hover:underline">Storage</Link>
-        {breadcrumb.map((ancestor) => (
-          <span key={ancestor.id}> › <Link to={`/storage/${ancestor.id}`} className="hover:underline">{ancestor.name}</Link></span>
-        ))}
-      </nav>
+    <StorageLayout activeId={node.id} ancestorIds={breadcrumb.map((ancestor) => ancestor.id)}>
       <PageHeader
         title={node.name}
+        above={
+          <nav aria-label="Breadcrumb">
+            <Link to="/storage" className="hover:underline">All storage</Link>
+            {breadcrumb.map((ancestor) => (
+              <span key={ancestor.id}> <span className="text-input">/</span> <Link to={`/storage/${ancestor.id}`} className="hover:underline">{ancestor.name}</Link></span>
+            ))}
+          </nav>
+        }
+        meta={[
+          node.short_id,
+          kindLabel(node.kind),
+          node.temperature_label && `set ${node.temperature_label}`,
+          node.capacity ? `${items.length + hiddenSlots.length} / ${node.capacity} filled` : `${items.length} items`,
+          node.rows && node.columns ? `${node.rows} × ${node.columns}` : null,
+        ].filter(Boolean).join(" · ")}
         subtitle={
-          <span className="flex flex-wrap items-center gap-2">
-            {kindLabel(node.kind)}
-            {node.temperature_label && <Badge>{node.temperature_label}</Badge>}
-            {node.capacity ? <Badge tone="info">{items.length + hiddenSlots.length} of {node.capacity} slots used</Badge> : null}
-            {node.visibility !== "organization" && <Badge tone="warn"><Lock aria-hidden className="h-3 w-3" /> {node.visibility === "private" ? "Private" : "Some groups only"}</Badge>}
-            <SampleId value={node.short_id ?? ""} />
-          </span>
+          node.visibility !== "organization" ? (
+            <Badge tone="warn"><Lock aria-hidden className="h-3 w-3" /> {node.visibility === "private" ? "Private" : "Some groups only"}</Badge>
+          ) : undefined
         }
         actions={
           <>
@@ -125,6 +132,7 @@ export function NodePage() {
               colourBy={colourBy}
               onSelectEmptySlot={setSelectedSlot}
               onMoveItem={(itemId, slot) => moveItem.mutate({ itemId, slot })}
+              onOpenItem={(item) => { setSelectedSlot(null); setOpenItemId(item.id); }}
             />
             <BoxLegend items={items} colourBy={colourBy} />
             <ErrorMessage error={moveItem.error} />
@@ -145,20 +153,32 @@ export function NodePage() {
           {children.length > 0 && (
             <section aria-label="Inside">
               <h2 className="mb-2 text-lead font-bold">Inside</h2>
-              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {children.map((child) => (
-                  <li key={child.id}>
-                    {child.access === "full" ? (
-                      <Link to={`/storage/${child.id}`} className="block rounded-lg border border-border bg-card p-3 hover:border-primary">
-                        <span className="font-semibold">{child.name}</span>
-                        <span className="block text-small text-muted-foreground">{kindLabel(child.kind)}{child.capacity ? ` · ${child.item_count}/${child.capacity}` : ""}</span>
-                      </Link>
-                    ) : (
-                      <div className="rounded-lg border border-dashed border-input p-3 text-muted-foreground"><Lock aria-hidden className="mr-1 inline h-3.5 w-3.5" />{child.name} ({child.item_count} items)</div>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                <table className="data-table">
+                  <thead>
+                    <tr><th>Name</th><th>Kind</th><th className="w-56">Fill</th><th>ID</th></tr>
+                  </thead>
+                  <tbody>
+                    {children.map((child) => (
+                      <tr key={child.id}>
+                        <td>
+                          {child.access === "full" ? (
+                            <Link to={`/storage/${child.id}`} className="font-bold text-foreground hover:underline">{child.name}</Link>
+                          ) : (
+                            <span className="text-muted-foreground"><Lock aria-hidden className="mr-1 inline h-3.5 w-3.5" />{child.name}</span>
+                          )}
+                        </td>
+                        <td className="text-muted-foreground">{kindLabel(child.kind)}</td>
+                        <td>
+                          {/* A bar only for boxes with a known size; anything else shows a plain count. */}
+                          <FillBar used={child.capacity ? child.item_count : null} capacity={child.capacity ?? null} countWhenUnknown={`${child.item_count ?? 0} items`} />
+                        </td>
+                        <td className="lf-mono text-muted-foreground">{child.short_id ?? ""}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           )}
           {(items.length > 0 || node.kind === "pouch") && (
@@ -176,6 +196,7 @@ export function NodePage() {
       {nextFreeSlot && (
         <PasteColumnDialog box={node} startSlot={selectedSlot ?? nextFreeSlot} open={openDialog === "paste"} onOpenChange={(open) => setOpenDialog(open ? "paste" : null)} onSaved={refresh} />
       )}
-    </>
+      {openItemId !== null && <ItemSidePanel itemId={openItemId} onClose={() => setOpenItemId(null)} />}
+    </StorageLayout>
   );
 }

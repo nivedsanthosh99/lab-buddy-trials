@@ -1,7 +1,7 @@
-import { LocationPath } from "@labfetch/ui";
+import { LocationPath, Logo } from "@labfetch/ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LogIn, LogOut, PackageX, Search } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
 import { itemsApi, type ItemAction } from "@/api/items";
@@ -12,14 +12,30 @@ import { Alert, ErrorMessage } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ActionToast } from "@/features/items/action-toast";
+import { useActionToast } from "@/features/items/action-toast";
 import { StatusBadge } from "@/features/items/status-badge";
 
 /**
  * At the freezer, on a phone, with gloves on: scan, then one big tap.
  * Every action is at most three taps from opening this page.
  */
+/** Bench mode is always dark and glove-sized, whatever the person's display setting. */
+function useBenchAppearance() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const previousTheme = root.getAttribute("data-theme");
+    root.setAttribute("data-theme", "dark");
+    root.setAttribute("data-bench", "");
+    return () => {
+      root.removeAttribute("data-bench");
+      if (previousTheme) root.setAttribute("data-theme", previousTheme);
+      else root.removeAttribute("data-theme");
+    };
+  }, []);
+}
+
 export function BenchPage() {
+  useBenchAppearance();
   const codeInput = useRef<HTMLInputElement>(null);
   const [typedCode, setTypedCode] = useState("");
   const [cameraIsOn, setCameraIsOn] = useState(false);
@@ -41,8 +57,11 @@ export function BenchPage() {
   const submit = (event: FormEvent) => { event.preventDefault(); if (typedCode.trim()) lookUp.mutate(typedCode.trim()); };
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-4">
-      <h1 className="text-h1 font-bold">Bench mode</h1>
+    <div className="mx-auto flex min-h-screen max-w-lg flex-col gap-4 p-4">
+      <header className="flex items-center justify-between">
+        <span className="flex items-center gap-2"><Logo variant="icon" size={28} /><span className="text-h3">Bench mode</span></span>
+        <Link to="/"><Button>Exit</Button></Link>
+      </header>
       <form onSubmit={submit} className="flex gap-2">
         <label className="relative flex-1">
           <span className="sr-only">Scan or type a code</span>
@@ -60,7 +79,14 @@ export function BenchPage() {
 }
 
 function BenchItemCard({ item, onChanged }: { item: ItemDetail; onChanged: () => void }) {
-  const action = useMutation({ mutationFn: (name: ItemAction) => itemsApi.act(item.id, name), onSuccess: onChanged });
+  const showActionToast = useActionToast();
+  const action = useMutation({
+    mutationFn: (name: ItemAction) => itemsApi.act(item.id, name),
+    onSuccess: (_updatedItem, name) => {
+      onChanged();
+      showActionToast(name, item.name, () => action.mutate("undo"));
+    },
+  });
   return (
     <Card className="flex flex-col gap-4">
       <div>
@@ -76,7 +102,6 @@ function BenchItemCard({ item, onChanged }: { item: ItemDetail; onChanged: () =>
         {(item.status === "in_storage" || item.status === "taken_out") && (
           <Button size="large" variant="secondary" onClick={() => action.mutate("used-up")}><PackageX aria-hidden className="h-5 w-5" /> Used up</Button>
         )}
-        {action.isSuccess && action.variables && <ActionToast action={action.variables} itemName={item.name} onUndo={() => action.mutate("undo")} />}
       </div>
       <ErrorMessage error={action.error} />
     </Card>

@@ -20,7 +20,8 @@ export function Button({ variant = "secondary", size = "normal", className, ...b
     <LabFetchButton
       variant={variant}
       size={DESIGN_SYSTEM_SIZES[size]}
-      className={cn(size === "icon" && "!w-10 !px-0", className)}
+      // Icons never shrink away when a label is long.
+      className={cn("[&_svg]:shrink-0", size === "icon" && "!w-10 !px-0", className)}
       {...buttonProps}
     />
   );

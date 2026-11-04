@@ -9,6 +9,7 @@ export type Page<Record> = {
   previous: string | null;
   results: Record[];
   suggestions?: string[];
+  facets?: Facets;
 };
 
 export type Session = {
@@ -47,6 +48,13 @@ export type ItemSummary = {
   quantity_unit: string;
   expiry_date: string | null;
   visibility: Visibility;
+  item_type_preset: string;
+  expiry_state: "expiring" | "expired" | null;
+};
+
+export type Facets = {
+  item_type: { id: number | null; name: string; preset_key: string; count: number }[];
+  status: { value: ItemStatus; name: string; count: number }[];
 };
 
 export type ItemDetail = ItemSummary & {
@@ -148,7 +156,35 @@ export type Permission = { code: string; description: string };
 export type Grant = { id: number; user: number | null; group: number | null; principal_name: string; role: number; role_name: string; scope_type: string; scope_name: string };
 export type LabSettings = { id: number; name: string; require_two_factor: boolean; expiry_warning_days: number };
 
+export type DashboardStats = {
+  records: number;
+  added_this_week: number;
+  flagged: number;
+  low_on_stock: number;
+  expiring: number;
+  free_positions: number | null;
+  free_share: number | null;
+  pending_scans: number;
+};
+
+export type StorageUnitTile = {
+  id: number;
+  name: string;
+  short_id: string;
+  kind: string;
+  temperature_label: string;
+  item_count: number;
+  box_count: number;
+  capacity: number | null;
+  used: number | null;
+};
+
+export type ActivityEntry = HistoryEvent & { item: number; item_name: string; item_short_id: string };
+
 export type Dashboard = {
+  stats: DashboardStats;
+  storage_units: StorageUnitTile[];
+  recent_activity: ActivityEntry[];
   low_on_stock: ItemSummary[];
   expiring_soon: ItemSummary[];
   taken_out_by_me: ItemSummary[];
