@@ -90,6 +90,7 @@ export type HistoryEvent = {
 export type FieldDefinition = { id: number; key: string; label: string; kind: "text" | "long_text" | "number" | "date" | "choice" | "link"; choices: string[] };
 export type ItemType = { id: number; name: string; preset_key: string; description: string; field_definitions: FieldDefinition[] };
 
+export type ChildLayout = "vertical" | "horizontal";
 export type StorageAccess = "full" | "navigation_only" | "private_placeholder";
 export type StorageNode = {
   id: number;
@@ -115,6 +116,11 @@ export type StorageNode = {
   /** Slots in all sized boxes inside; null when none has a size. */
   total_capacity?: number | null;
   total_used?: number | null;
+  /** Where this sits inside its parent, counted from 1. */
+  layout_row?: number | null;
+  layout_column?: number | null;
+  /** How the locations inside this one line up. */
+  child_layout?: ChildLayout;
   access: StorageAccess;
 };
 

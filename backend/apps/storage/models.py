@@ -29,6 +29,13 @@ UNIT_KINDS = {
 }
 
 
+class ChildLayout(models.TextChoices):
+    """How the locations inside this one are drawn: shelves stack, racks stand side by side."""
+
+    VERTICAL = "vertical", "Top to bottom"
+    HORIZONTAL = "horizontal", "Side by side"
+
+
 class SlotNaming(models.TextChoices):
     LETTER_AND_NUMBER = "letter_number", "A1, A2 … (row letter, column number)"
     NUMBERS = "numbers", "1, 2, 3 … (counting across rows)"
@@ -54,6 +61,12 @@ class StorageNode(LabScopedModel):
     temperature_label = models.CharField(max_length=40, blank=True, help_text="For example “−80 °C”.")
     notes = models.TextField(blank=True, max_length=5000)
     sort_order = models.PositiveIntegerField(default=0)
+
+    # Where this location sits inside its parent, for the layout builder. Empty
+    # means "after the others, in the parent's direction" (see layout.py).
+    grid_row = models.PositiveSmallIntegerField(null=True, blank=True)
+    grid_column = models.PositiveSmallIntegerField(null=True, blank=True)
+    child_layout = models.CharField(max_length=12, choices=ChildLayout.choices, blank=True)
 
     # Only boxes have a grid. A pouch holds items without positions.
     rows = models.PositiveSmallIntegerField(null=True, blank=True)

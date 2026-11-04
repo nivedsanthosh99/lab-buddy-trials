@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.storage.views import box_map_views, change_views, tree_views
+from apps.storage.views import box_map_views, change_views, layout_views, tree_views
 
 urlpatterns = [
     path("storage/tree/", tree_views.StorageTreeView.as_view(), name="storage-tree"),
@@ -21,6 +21,10 @@ urlpatterns = [
         box_map_views.BoxMapPdfView.as_view(),
         name="storage-box-map",
     ),
+    # The layout builder. These come before the catch-all "<action>/" below.
+    path("storage/nodes/<int:node_id>/arrange/", layout_views.ArrangeView.as_view(), name="storage-arrange"),
+    path("storage/nodes/<int:node_id>/rearrange/", layout_views.RearrangeView.as_view(), name="storage-rearrange"),
+    path("storage/nodes/<int:node_id>/copy-beside/", layout_views.CopyBesideView.as_view(), name="storage-copy-beside"),
     path(
         "storage/nodes/<int:node_id>/<slug:action>/",
         change_views.StorageNodeActionView.as_view(),

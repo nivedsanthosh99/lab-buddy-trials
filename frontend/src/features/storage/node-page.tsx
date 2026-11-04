@@ -14,7 +14,6 @@ import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { Loading, PageHeader } from "@/components/ui/page";
 import { usePermissions } from "@/features/auth/session";
-import { FillBar } from "@/components/data/fill-bar";
 import { ItemList } from "@/features/items/item-list";
 import { ItemSidePanel } from "@/features/items/item-side-panel";
 import { openPdf } from "@/lib/download";
@@ -23,6 +22,7 @@ import { parseSlotName } from "@/lib/slots";
 import { AddBoxesDialog } from "./add-boxes-dialog";
 import { AddStorageDialog } from "./add-storage-dialog";
 import { BoxGrid, BoxLegend } from "./box-grid";
+import { InsideSection } from "./inside-section";
 import { PasteColumnDialog } from "./paste-column-dialog";
 import { QuickAddPanel } from "./quick-add-panel";
 import { kindLabel } from "./storage-labels";
@@ -154,37 +154,7 @@ export function NodePage() {
         </div>
       ) : (
         <div className="flex flex-col gap-6">
-          {children.length > 0 && (
-            <section aria-label="Inside">
-              <h2 className="mb-2 text-lead font-bold">Inside</h2>
-              <div className="overflow-x-auto rounded-lg border border-border bg-card">
-                <table className="data-table">
-                  <thead>
-                    <tr><th>Name</th><th>Kind</th><th className="w-56">Fill</th><th>ID</th></tr>
-                  </thead>
-                  <tbody>
-                    {children.map((child) => (
-                      <tr key={child.id}>
-                        <td>
-                          {child.access === "full" ? (
-                            <Link to={`/storage/${child.id}`} className="font-bold text-foreground hover:underline">{child.name}</Link>
-                          ) : (
-                            <span className="text-muted-foreground"><Lock aria-hidden className="mr-1 inline h-3.5 w-3.5" />{child.name}</span>
-                          )}
-                        </td>
-                        <td className="text-muted-foreground">{kindLabel(child.kind)}</td>
-                        <td>
-                          {/* A bar only for boxes with a known size; anything else shows a plain count. */}
-                          <FillBar used={child.total_used ?? null} capacity={child.total_capacity ?? null} countWhenUnknown={`${child.total_items ?? child.item_count ?? 0} items`} />
-                        </td>
-                        <td className="lf-mono text-muted-foreground">{child.short_id ?? ""}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
+          {children.length > 0 && <InsideSection parent={tree.nodes.find((treeNode) => treeNode.id === node.id) ?? node} children={children} childrenOf={tree.childrenOf} canEdit={canEditStorage} />}
           {(items.length > 0 || node.kind === "pouch") && (
             <section aria-label="Items here">
               <h2 className="mb-2 text-lead font-bold">Items here</h2>

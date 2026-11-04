@@ -10,6 +10,7 @@ from apps.items.services.placement import next_free_slot
 from apps.items.views.references import ancestor_names_for
 from apps.storage.fill_totals import fill_totals
 from apps.storage.item_counts import count_items_in_storage
+from apps.storage.layout import layout_for_lab
 from apps.storage.models import StorageNode
 from apps.storage.serializers import (
     ACCESS_NAVIGATION_ONLY,
@@ -41,12 +42,18 @@ class StorageTreeView(APIView):
         all_node_ids = visible_ids | ancestor_ids | {node.pk for node in hidden_children}
         item_counts = count_items_in_storage(all_node_ids)
         totals = fill_totals(request.user.lab)
-        context = {"item_counts": item_counts, "fill_totals": totals}
+        positions, directions = layout_for_lab(request.user.lab)
+        context = {
+            "item_counts": item_counts,
+            "fill_totals": totals,
+            "layout_positions": positions,
+            "layout_directions": directions,
+        }
 
         tree = StorageNodeSerializer(visible_nodes, many=True, context=context).data
         tree += [describe_hidden_node(node, ACCESS_NAVIGATION_ONLY, item_counts) for node in navigation_nodes]
         tree += [
-            describe_hidden_node(node, ACCESS_PRIVATE_PLACEHOLDER, item_counts, totals)
+            describe_hidden_node(node, ACCESS_PRIVATE_PLACEHOLDER, item_counts, totals, positions)
             for node in hidden_children
         ]
         return Response(sorted(tree, key=lambda node: (node["depth"], node["sort_order"], node["name"])))

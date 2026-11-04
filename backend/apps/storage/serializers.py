@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.storage.layout import direction_of
 from apps.storage.models import SlotNaming, StorageKind, StorageNode
 from apps.storage.starter_templates import BOX_SIZES, STARTER_TEMPLATES
 
@@ -14,6 +15,9 @@ class StorageNodeSerializer(serializers.ModelSerializer):
     total_items = serializers.SerializerMethodField()
     total_capacity = serializers.SerializerMethodField()
     total_used = serializers.SerializerMethodField()
+    layout_row = serializers.SerializerMethodField()
+    layout_column = serializers.SerializerMethodField()
+    child_layout = serializers.SerializerMethodField()
     visible_group_ids = serializers.PrimaryKeyRelatedField(source="visible_groups", many=True, read_only=True)
     access = serializers.SerializerMethodField()
 
@@ -41,6 +45,9 @@ class StorageNodeSerializer(serializers.ModelSerializer):
             "total_items",
             "total_capacity",
             "total_used",
+            "layout_row",
+            "layout_column",
+            "child_layout",
             "access",
         ]
         read_only_fields = ["short_id", "depth", "visibility"]
@@ -60,11 +67,23 @@ class StorageNodeSerializer(serializers.ModelSerializer):
     def get_total_used(self, node):
         return self.totals_for(node).get("total_used")
 
+    def cell_for(self, node):
+        return self.context.get("layout_positions", {}).get(node.pk, (node.grid_row, node.grid_column))
+
+    def get_layout_row(self, node):
+        return self.cell_for(node)[0]
+
+    def get_layout_column(self, node):
+        return self.cell_for(node)[1]
+
+    def get_child_layout(self, node):
+        return self.context.get("layout_directions", {}).get(node.pk) or direction_of(node)
+
     def get_access(self, node):
         return ACCESS_FULL
 
 
-def describe_hidden_node(node, access, item_counts, fill_totals=None):
+def describe_hidden_node(node, access, item_counts, fill_totals=None, layout_positions=None):
     """The little that may be shown about storage the user can't open."""
     is_placeholder = access == ACCESS_PRIVATE_PLACEHOLDER
     return {
@@ -79,6 +98,9 @@ def describe_hidden_node(node, access, item_counts, fill_totals=None):
         "total_items": (fill_totals or {}).get(node.pk, {}).get("total_items", 0) if is_placeholder else None,
         "total_capacity": None,
         "total_used": None,
+        # A private box still takes up its place in the layout.
+        "layout_row": (layout_positions or {}).get(node.pk, (None, None))[0],
+        "layout_column": (layout_positions or {}).get(node.pk, (None, None))[1],
         "access": access,
     }
 

@@ -1,5 +1,7 @@
 import { api } from "./http";
-import type { NodeContents, StorageNode, Visibility } from "./types";
+import type { ChildLayout, NodeContents, StorageNode, Visibility } from "./types";
+
+export type LayoutSide = "above" | "below" | "left" | "right";
 
 export type NewStorageNode = {
   parent?: number | null;
@@ -25,5 +27,12 @@ export const storageApi = {
   starterTemplates: () => api.get<{ templates: { key: string; title: string }[]; box_sizes: string[] }>("storage/templates/"),
   createFromTemplate: (templateKey: string, name: string, parentId: number | null) =>
     api.post<StorageNode>("storage/templates/", { template_key: templateKey, name, parent: parentId }),
+  /** Everything inside in one column (top to bottom) or one row (side by side). */
+  arrange: (nodeId: number, direction: ChildLayout) => api.post<void>(`storage/nodes/${nodeId}/arrange/`, { direction }),
+  /** New places inside the parent, for one or more locations. */
+  rearrange: (parentId: number, cells: { id: number; row: number; column: number }[]) =>
+    api.post<void>(`storage/nodes/${parentId}/rearrange/`, { cells }),
+  /** An identical, empty copy of a location next to it. */
+  copyBeside: (nodeId: number, side: LayoutSide) => api.post<StorageNode>(`storage/nodes/${nodeId}/copy-beside/`, { side }),
   boxMapUrl: (nodeId: number) => `storage/nodes/${nodeId}/box-map.pdf`,
 };
