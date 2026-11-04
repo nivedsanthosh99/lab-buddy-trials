@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 
 import { authApi } from "@/api/auth";
-import { ErrorMessage } from "@/components/ui/alert";
+import { Alert, ErrorMessage } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -51,6 +51,11 @@ export function SignInPage() {
   }
   return (
     <AuthLayout title="Sign in">
+      {session?.demo_mode && (
+        <div className="mb-4">
+          <Alert tone="info">This is a demo. Sign in as <strong className="lf-mono">admin</strong> with password <strong className="lf-mono">admin</strong>.</Alert>
+        </div>
+      )}
       <PasswordStep onNextStep={(nextStep) => (nextStep === "signed_in" ? finish() : setStep(nextStep))} />
     </AuthLayout>
   );
@@ -72,7 +77,8 @@ function PasswordStep({ onNextStep }: { onNextStep: (nextStep: Step | "signed_in
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="Email">
-        <Input type="email" autoComplete="username" required autoFocus value={email} onChange={(event) => setEmail(event.target.value)} />
+        {/* Plain text, not type="email": a demo install's owner signs in as "admin". */}
+        <Input type="text" inputMode="email" autoCapitalize="none" autoComplete="username" required autoFocus value={email} onChange={(event) => setEmail(event.target.value)} />
       </Field>
       <Field label="Password">
         <Input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />

@@ -4,6 +4,7 @@ Every view here answers in the same way whether an email exists or not,
 so the sign-in form can't be used to find out who has an account.
 """
 
+from django.conf import settings
 from django.contrib.auth import authenticate, logout, update_session_auth_hash
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -70,6 +71,7 @@ class SessionView(APIView):
             return Response(
                 {
                     "is_set_up": Lab.objects.exists(),
+                    "demo_mode": settings.DEMO_MODE,
                     "signed_in": False,
                     "pending_step": describe_pending_step(pending_user),
                 }
@@ -79,6 +81,7 @@ class SessionView(APIView):
         return Response(
             {
                 "is_set_up": True,
+                "demo_mode": settings.DEMO_MODE,
                 "signed_in": True,
                 "needs_two_factor_enrollment": user.lab.require_two_factor and not user.has_two_factor,
                 "user": CurrentUserSerializer(user).data,

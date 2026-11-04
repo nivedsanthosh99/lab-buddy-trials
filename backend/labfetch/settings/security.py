@@ -84,3 +84,9 @@ REQUIRE_TWO_FACTOR_BY_DEFAULT = read_bool("LABFETCH_REQUIRE_TWO_FACTOR", default
 # Optional. If set, the first-run setup screen asks for this phrase, so only
 # the person installing LabFetch can create the owner account.
 SETUP_TOKEN = read_text("LABFETCH_SETUP_TOKEN")
+
+# --- Demo mode --------------------------------------------------------------
+# Off by default. When on, an empty install fills itself with a demo lab and
+# an owner who signs in as admin / admin, and every page shows a warning.
+# Anyone who can reach the app can sign in, so never use it for real data.
+DEMO_MODE = read_bool("LABFETCH_DEMO_MODE", default=False)

@@ -34,7 +34,7 @@ export function StoragePage() {
     <StorageLayout>
       <PageHeader
         title="Storage"
-        meta={`${tree.topLevel.length} units · ${boxCount} boxes`}
+        meta={`${tree.topLevel.length} ${tree.topLevel.length === 1 ? "unit" : "units"} · ${boxCount} ${boxCount === 1 ? "box" : "boxes"}`}
         actions={canAddUnits && <Button variant="primary" onClick={() => setIsAdding(true)}><Plus aria-hidden className="h-4 w-4" /> Add storage</Button>}
       />
       {tree.isPending && <Loading />}
@@ -56,7 +56,7 @@ export function StoragePage() {
                   {node.temperature_label && <span className="lf-mono text-small text-muted-foreground">set {node.temperature_label}</span>}
                 </span>
                 <span className="lf-mono text-caption text-muted-foreground">
-                  {node.short_id} · {kindLabel(node.kind)}{tile ? ` · ${tile.box_count} boxes · ${tile.item_count} items` : ""}
+                  {node.short_id} · {kindLabel(node.kind)}{tile ? ` · ${tile.box_count} ${tile.box_count === 1 ? "box" : "boxes"} · ${tile.item_count} ${tile.item_count === 1 ? "item" : "items"}` : ""}
                 </span>
                 {tile && <FillBar used={tile.used} capacity={tile.capacity} />}
               </Link>

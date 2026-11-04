@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 
 import { useOpenScannedCode } from "@/components/scanner/open-scanned-code";
 import { useUsbScanner } from "@/components/scanner/use-usb-scanner";
+import { useSession } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
 
 import { CommandPalette } from "./command-palette";
@@ -25,6 +26,7 @@ function readCollapsed() {
  * content, and a content column that scrolls on its own.
  */
 export function AppShell() {
+  const { data: session } = useSession();
   const [isCollapsed, setIsCollapsed] = useState(readCollapsed);
   const [mobileMenuIsOpen, setMobileMenuIsOpen] = useState(false);
   const [paletteIsOpen, setPaletteIsOpen] = useState(false);
@@ -62,6 +64,11 @@ export function AppShell() {
         <Sidebar isCollapsed={isCollapsed && !mobileMenuIsOpen} onToggleCollapsed={toggleCollapsed} onNavigate={() => setMobileMenuIsOpen(false)} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
+        {session?.demo_mode && (
+          <p role="status" className="no-print px-4 py-1.5 text-center text-small font-bold" style={{ background: "var(--lf-warning-bg)", color: "var(--lf-warning-text)" }}>
+            Demo mode: anyone can sign in as admin / admin. Don't keep real lab data here.
+          </p>
+        )}
         <TopBar searchInput={searchInput} onOpenPalette={() => setPaletteIsOpen(true)} onOpenMobileMenu={() => setMobileMenuIsOpen(true)} />
         <main id="main" className="w-full max-w-[1440px] flex-1 px-4 py-6 lg:px-8">
           <Outlet />

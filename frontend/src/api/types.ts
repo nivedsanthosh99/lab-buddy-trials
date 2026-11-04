@@ -14,6 +14,8 @@ export type Page<Record> = {
 
 export type Session = {
   is_set_up: boolean;
+  /** A demo install: anyone can sign in as admin / admin. */
+  demo_mode?: boolean;
   signed_in: boolean;
   pending_step?: "verify_two_factor" | "enroll_two_factor" | null;
   needs_two_factor_enrollment?: boolean;

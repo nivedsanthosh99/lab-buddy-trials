@@ -20,7 +20,7 @@ export function StorageStrip({ units }: { units: StorageUnitTile[] }) {
               {/* No temperature sensor, so this is the set point only, never a reading. */}
               {unit.temperature_label && <span className="lf-mono text-caption text-muted-foreground">set {unit.temperature_label}</span>}
               <FillBar used={unit.used} capacity={unit.capacity} />
-              <span className="lf-mono text-caption text-muted-foreground">{unit.box_count} boxes · {unit.item_count} items</span>
+              <span className="lf-mono text-caption text-muted-foreground">{unit.box_count} {unit.box_count === 1 ? "box" : "boxes"} · {unit.item_count} {unit.item_count === 1 ? "item" : "items"}</span>
             </Link>
           </li>
         ))}

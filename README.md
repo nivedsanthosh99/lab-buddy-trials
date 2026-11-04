@@ -16,6 +16,19 @@ Open http://localhost:8000, name your lab and create your account. The first
 person to open a new install becomes its owner. You'll then set up an authenticator app (Google Authenticator,
 Microsoft Authenticator, Aegis, 1Password…), which the lab requires by default.
 
+**Demo mode (no setup at all)**
+
+```bash
+docker run -d -p 8000:8000 -e LABFETCH_DEMO_MODE=true --name labfetch-demo labfetch
+```
+
+An empty install fills itself with a demo lab (freezers, boxes, about 60 items,
+a few colleagues and groups) and you sign in as **admin** with password
+**admin**, without an authenticator app. Every page shows a warning bar.
+Anyone who can reach the app can sign in, so use demo mode only to try
+LabFetch, never for real data. On Render without a disk, the demo lab is
+rebuilt on every deploy.
+
 **Without Docker (for development)**
 
 ```bash
@@ -23,7 +36,7 @@ cd backend
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 python manage.py migrate && python manage.py createcachetable
-python manage.py load_demo_data      # optional: a demo lab to click around
+python manage.py load_demo_data --admin-login   # optional: demo lab, sign in as admin / admin
 python manage.py runserver
 ```
 
@@ -47,6 +60,7 @@ Everything works without configuration. For a real install, set:
 | `DATABASE_URL` | Use Postgres instead of the built-in SQLite. |
 | `SECRET_KEY`, `FIELD_ENCRYPTION_KEY` | Optional. Created automatically in `/data/secrets` if not set. |
 | `LABFETCH_TIME_ZONE` | The lab's time zone, e.g. `Asia/Kolkata`. Used for dates printed on labels and for "expiring soon". Default `UTC`. |
+| `LABFETCH_DEMO_MODE` | `true` fills an empty install with a demo lab and an `admin` / `admin` login. For trying LabFetch only. |
 | `LABFETCH_SETUP_TOKEN` | Optional. If the install is reachable from the internet before you open it, set this to a secret phrase; the setup screen then asks for it, so nobody else can claim the new lab first. |
 | `LABFETCH_REQUIRE_TWO_FACTOR` | Default for a new lab (`true`). Admins can change it in Lab settings. |
 

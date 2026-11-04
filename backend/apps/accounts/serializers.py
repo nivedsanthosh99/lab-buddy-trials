@@ -5,7 +5,8 @@ from apps.accounts.models import User
 
 
 class SignInSerializer(serializers.Serializer):
-    email = serializers.EmailField(max_length=254)
+    # Usually an email address; a demo install's owner signs in as plain "admin".
+    email = serializers.CharField(max_length=254)
     password = serializers.CharField(max_length=256, trim_whitespace=False)
 
     def validate_email(self, email):
