@@ -14,7 +14,7 @@ import { SignInPage } from "@/features/auth/sign-in-page";
 import { BenchPage } from "@/features/bench/bench-page";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import { ItemPage } from "@/features/items/item-page";
-import { LabelTemplatesPage } from "@/features/labels/label-templates-page";
+import { LabelDesignerPage } from "@/features/labels/designer/designer-page";
 import { PrintLabelsPage } from "@/features/labels/print-labels-page";
 import { PublicItemPage } from "@/features/public/public-item-page";
 import { PendingScansPage } from "@/features/scan/pending-scans-page";
@@ -51,7 +51,8 @@ export const router = createBrowserRouter([
           { path: "/scan", element: <ScanPage /> },
           { path: "/pending", element: <PendingScansPage /> },
           { path: "/labels", element: <PrintLabelsPage /> },
-          { path: "/labels/templates", element: <LabelTemplatesPage /> },
+          { path: "/labels/designer", element: <LabelDesignerPage /> },
+          { path: "/labels/designer/:templateId", element: <LabelDesignerPage /> },
           { path: "/import", element: <ImportPage /> },
           { path: "/trash", element: <TrashPage /> },
           { path: "/account", element: <AccountPage /> },

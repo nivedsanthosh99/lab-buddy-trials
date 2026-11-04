@@ -13,6 +13,7 @@ from apps.labels.qr_links import qr_link
 from apps.labels.stock_library import STOCK_LIBRARY
 
 SAMPLE_ROW_COUNT = 12
+MAXIMUM_PREVIEWED = 60
 
 
 class LabelStockView(APIView):
@@ -37,15 +38,29 @@ class CodePictureView(APIView):
 
 
 class SampleRowsView(APIView):
-    """Real items to preview a design with ("Row 3 of 12"), using the same values as printing."""
+    """Real items to preview a design with ("Row 3 of 12"), using the same values as printing.
+
+    ?item_ids=1,2,3 previews chosen items (the print page); otherwise the newest ones.
+    """
 
     def get(self, request):
-        items = (
-            visible_items(request)
-            .filter(status__in=Item.STATUSES_IN_STORAGE)
-            .select_related("storage_node", "item_type", "owner", "lot")
-            .order_by("-created_at")[:SAMPLE_ROW_COUNT]
-        )
+        items = visible_items(request).select_related("storage_node", "item_type", "owner", "lot")
+        chosen_ids = [
+            int(part)
+            for part in request.query_params.get("item_ids", "").split(",")
+            if part.strip().isdigit()
+        ][:MAXIMUM_PREVIEWED]
+        if chosen_ids:
+            items_by_id = {item.pk: item for item in items.filter(pk__in=chosen_ids)}
+            items = [items_by_id[item_id] for item_id in chosen_ids if item_id in items_by_id]
+        elif request.query_params.get("box", "").isdigit():
+            items = items.filter(
+                storage_node_id=int(request.query_params["box"]), status__in=Item.STATUSES_IN_STORAGE
+            ).order_by("slot_row", "slot_column")[:MAXIMUM_PREVIEWED]
+        else:
+            items = items.filter(status__in=Item.STATUSES_IN_STORAGE).order_by("-created_at")[
+                :SAMPLE_ROW_COUNT
+            ]
         rows = []
         for item in items:
             content = item_label(item, qr_link(request, item.short_id))

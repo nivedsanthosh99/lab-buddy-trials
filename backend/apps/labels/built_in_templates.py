@@ -35,11 +35,11 @@ BUILT_IN_LABEL_TEMPLATES = {
         "name": "Cryo vial 2D",
         "stock_key": "cryovial_wrap",
         "elements": [
-            field("name", "name", 0.8, 0.8, 17.4, 3.2, font_size=6.5, bold=True),
-            element("code", "datamatrix", 0.8, 4.4, 7.6, 7.6, code_value="short_id"),
-            field("lot", "lot", 9.2, 4.6, 9.4, 2.6, font_size=4.5, mono=True),
-            field("date", "date", 9.2, 7.3, 9.4, 2.6, font_size=4.5, mono=True),
-            field("id", "short_id", 9.2, 9.9, 9, 2.4, font_size=4.5, mono=True),
+            field("name", "name", 1, 1, 17, 3.2, font_size=6.5, bold=True),
+            element("code", "datamatrix", 1, 4.4, 7.4, 7.4, code_value="short_id"),
+            field("lot", "lot", 9.2, 4.6, 8.8, 2.4, font_size=4.5, mono=True),
+            field("date", "date", 9.2, 7.1, 8.8, 2.4, font_size=4.5, mono=True),
+            field("id", "short_id", 9.2, 9.5, 8.8, 2.4, font_size=4.5, mono=True),
         ],
     },
     "cryo_cap": {
@@ -88,11 +88,11 @@ BUILT_IN_LABEL_TEMPLATES = {
         "name": "Cryo labels (A4 sheet)",
         "stock_key": "cryo_sheet",
         "elements": [
-            element("code", "qr", 0.8, 0.8, 11.4, 11.4, code_value="link"),
-            field("name", "name", 13, 0.9, 19.2, 3.4, font_size=6, bold=True),
-            field("id", "short_id", 13, 4.6, 19.2, 2.8, font_size=5, mono=True),
-            field("date", "date", 13, 7.6, 19.2, 2.6, font_size=5, mono=True),
-            field("owner", "owner", 13, 10, 19.2, 2.6, font_size=4.5),
+            element("code", "qr", 1, 1, 11, 11, code_value="link"),
+            field("name", "name", 13, 1, 19, 3.2, font_size=6, bold=True),
+            field("id", "short_id", 13, 4.4, 19, 2.6, font_size=5, mono=True),
+            field("date", "date", 13, 7, 19, 2.4, font_size=5, mono=True),
+            field("owner", "owner", 13, 9.5, 19, 2.4, font_size=4.5),
         ],
     },
 }

@@ -9,19 +9,18 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
 import { Loading, PageHeader } from "@/components/ui/page";
-import { usePermissions } from "@/features/auth/session";
 import { openPdf } from "@/lib/download";
 
+import { PrintPreview } from "./print-preview";
 import { StartPositionPicker } from "./start-position-picker";
 
 /** Print labels for chosen items (?items=1,2,3) or a whole box (?box=7). Always a PDF. */
 export function PrintLabelsPage() {
   const [searchParams] = useSearchParams();
-  const permissions = usePermissions();
   const itemIds = (searchParams.get("items") ?? "").split(",").filter(Boolean).map(Number);
   const boxId = searchParams.get("box") ? Number(searchParams.get("box")) : null;
   const templates = useQuery({ queryKey: ["label-templates"], queryFn: labelsApi.templates });
-  const [templateId, setTemplateId] = useState<number | null>(null);
+  const [templateId, setTemplateId] = useState<number | null>(searchParams.get("template") ? Number(searchParams.get("template")) : null);
   const [copies, setCopies] = useState(1);
   const [skipFirst, setSkipFirst] = useState(0);
   const [whatToPrint, setWhatToPrint] = useState<"contents" | "box">("contents");
@@ -44,12 +43,13 @@ export function PrintLabelsPage() {
       <PageHeader
         title="Print labels"
         subtitle="Prints to PDF, which works with any printer and label sheet."
-        actions={permissions.hasLabWide("labels.edit_templates") && <Link to="/labels/templates"><Button variant="secondary">Label templates</Button></Link>}
+        actions={<Link to={template ? `/labels/designer/${template.id}` : "/labels/designer"}><Button>Open the label maker</Button></Link>}
       />
       {nothingChosen ? (
-        <Card draft><p>Choose what to print from an item page (“Print label”) or a box page (“Labels”). You can also select several items on the <Link className="underline" to="/search">Find</Link> page.</p></Card>
+        <Card draft><p>Choose what to print from an item page (“Print label”) or a box page (“Labels”). You can also select several items on the <Link className="underline" to="/search">Search</Link> page.</p></Card>
       ) : (
-        <Card className="flex max-w-xl flex-col gap-4">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+        <Card className="flex flex-col gap-4">
           <p className="font-semibold">{boxId ? "This box" : `${itemIds.length} ${itemIds.length === 1 ? "item" : "items"}`}</p>
           {boxId && (
             <Field label="What to print">
@@ -69,6 +69,17 @@ export function PrintLabelsPage() {
           <ErrorMessage error={print.error} />
           <Button variant="primary" size="large" disabled={!template || print.isPending} onClick={() => print.mutate()}>{print.isPending ? "Making PDF…" : "Make PDF"}</Button>
         </Card>
+        {template && (
+          <Card>
+            <h2 className="lf-card__title">Preview</h2>
+            {boxId && whatToPrint === "box" ? (
+              <p className="text-small text-muted-foreground">One label for the box itself, using its name, ID and QR code.</p>
+            ) : (
+              <PrintPreview template={template} itemIds={itemIds} boxId={boxId} copies={copies} />
+            )}
+          </Card>
+        )}
+        </div>
       )}
     </>
   );

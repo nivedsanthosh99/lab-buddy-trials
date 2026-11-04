@@ -96,3 +96,16 @@ def test_sample_rows_only_show_visible_items(lab, owner, freezer_with_box, make_
     )
     rows = client_for(make_person("Rae Researcher", "researcher")).get("/api/labels/sample-rows/").json()
     assert [row["values"]["name"] for row in rows] == ["Shared"]
+
+
+def test_sample_rows_for_chosen_items_skip_hidden_ones(lab, owner, freezer_with_box, make_person, client_for):
+    box = freezer_with_box[2]
+    shared = create_item(lab=lab, actor=owner, name="Shared", storage_node=box, slot_row=1, slot_column=1)
+    secret = create_item(
+        lab=lab, actor=owner, name="Secret", storage_node=box, slot_row=1, slot_column=2, visibility="private"
+    )
+    researcher = client_for(make_person("Rae Researcher", "researcher"))
+    rows = researcher.get("/api/labels/sample-rows/", {"item_ids": f"{secret.pk},{shared.pk}"}).json()
+    assert [row["item_id"] for row in rows] == [shared.pk]
+    box_rows = researcher.get("/api/labels/sample-rows/", {"box": box.pk}).json()
+    assert [row["values"]["slot"] for row in box_rows] == ["A1"]

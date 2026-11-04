@@ -124,10 +124,37 @@ export type ScanResult = { kind: "item" | "storage_node" | "no_access" | "unknow
 export type PendingScan = { id: number; scanned_text: string; scanned_by_name: string; storage_node: number | null; storage_node_name: string | null; slot_row: number | null; slot_column: number | null; note: string; created_at: string };
 export type PublicLink = { id: number; token: string; shown_fields: string[]; expires_at: string | null; is_active: boolean; created_at: string };
 
+export type LabelShape = "rect" | "rounded" | "circle" | "wrap";
+export type LabelElementKind = "field" | "text" | "qr" | "barcode" | "datamatrix" | "divider";
+
+/** One part of a label. Positions and sizes are pixels at 96 dpi from the label's top left. */
+export type LabelElement = {
+  id: string;
+  kind: LabelElementKind;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  field?: string;
+  text?: string;
+  code_value?: "link" | "short_id";
+  show_code_text?: boolean;
+  font_size?: number;
+  bold?: boolean;
+  mono?: boolean;
+  caps?: boolean;
+  align?: "left" | "center" | "right";
+};
+
 export type LabelTemplate = {
   id: number;
   name: string;
   built_in_key: string;
+  stock_key: string;
+  shape: LabelShape;
+  printable_width_mm: string | null;
+  elements: LabelElement[];
+  version: number;
   layout: "sheet" | "roll";
   label_width_mm: string;
   label_height_mm: string;
@@ -139,11 +166,22 @@ export type LabelTemplate = {
   margin_left_mm: string;
   gap_horizontal_mm: string;
   gap_vertical_mm: string;
-  fields: string[];
-  include_qr_code: boolean;
-  font_size_pt: string;
   labels_per_page: number;
 };
+
+export type LabelStock = {
+  key: string;
+  group: string;
+  name: string;
+  width_mm: number;
+  height_mm: number;
+  shape: LabelShape;
+  printable_width_mm?: number;
+  note: string;
+  sheet?: { page_width_mm: number; page_height_mm: number; columns: number; rows: number; margin_top_mm: number; margin_left_mm: number; gap_horizontal_mm: number; gap_vertical_mm: number };
+};
+
+export type LabelSampleRow = { item_id: number; values: Record<string, string>; code_values: { link: string; short_id: string } };
 
 export type ImportJob = { id: number; file_name: string; status: "previewing" | "saved" | "undone"; headers: string[]; column_mapping: Record<string, string>; target_storage_node: number | null; created_item_ids: number[] };
 export type ImportResults = { total_rows: number; rows_ok: number; rows_with_problems: number; rows: { row_number: number; name: string; place: string; problems: string[] }[] };

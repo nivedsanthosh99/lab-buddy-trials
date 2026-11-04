@@ -1,5 +1,5 @@
 import {
-  Boxes, ClipboardList, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shield, Trash2, Users, UsersRound, Zap,
+  Boxes, ClipboardList, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shield, Tags, Trash2, Users, UsersRound, Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -29,7 +29,10 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
   },
   {
     title: "Make",
-    links: [{ to: "/labels", label: "Labels", icon: Printer, needs: "labels.print" }],
+    links: [
+      { to: "/labels/designer", label: "Label maker", icon: Tags, needs: "labels.print" },
+      { to: "/labels", label: "Print labels", icon: Printer, needs: "labels.print" },
+    ],
   },
   {
     title: "Flow",

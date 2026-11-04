@@ -1,0 +1,157 @@
+import { Redo2, Undo2 } from "lucide-react";
+import { useMemo, useState } from "react";
+
+import type { LabelElement, LabelElementKind, LabelSampleRow, LabelStock, LabelTemplate } from "@/api/types";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
+import { DesignCanvas } from "./design-canvas";
+import { ElementPalette } from "./element-palette";
+import { clampToLabel, labelSizeOf, tidyMm } from "./geometry";
+import { Inspector } from "./inspector";
+import { makeElement, newElementId } from "./new-elements";
+import { StockPicker } from "./stock-picker";
+import type { StockFields } from "./stock-settings";
+import { useDesignerKeys } from "./use-designer-keys";
+import type { useDesignHistory } from "./use-design-history";
+
+const ZOOMS = [1.2, 1.6, 2.2, 3, 4, 6];
+const COMFORTABLE_CANVAS_WIDTH = 720;
+
+/** The largest zoom that still fits the label on screen, so small caps don't open tiny. */
+function startingZoom(labelWidthPx: number) {
+  return [...ZOOMS].reverse().find((level) => labelWidthPx * level <= COMFORTABLE_CANVAS_WIDTH) ?? ZOOMS[0]!;
+}
+
+type DesignerWorkspaceProps = {
+  template: LabelTemplate;
+  history: ReturnType<typeof useDesignHistory>;
+  stocks: LabelStock[];
+  fields: Record<string, string>;
+  codeValues: Record<string, string>;
+  sampleRows: LabelSampleRow[];
+  readOnly: boolean;
+  onChangeStock: (fields: StockFields) => void;
+};
+
+/** The middle and right panels: stock, canvas, palette and inspector for one template. */
+export function DesignerWorkspace({ template, history, stocks, fields, codeValues, sampleRows, readOnly, onChangeStock }: DesignerWorkspaceProps) {
+  const size = labelSizeOf(template);
+  const [zoom, setZoom] = useState(() => startingZoom(size.widthPx));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [rowIndex, setRowIndex] = useState(0);
+  const { elements } = history;
+  const selected = elements.find((element) => element.id === selectedId) ?? null;
+  const row = sampleRows[rowIndex] ?? sampleRows[0];
+
+  const updateSelected = (changes: Partial<LabelElement>) => {
+    if (!selected || readOnly) return;
+    history.change(elements.map((element) => (element.id === selected.id ? clampToLabel({ ...element, ...changes }, size) : element)));
+  };
+  const add = (kind: LabelElementKind, field?: string) => {
+    const element = clampToLabel(makeElement(kind, size, elements, field), size);
+    history.change([...elements, element]);
+    setSelectedId(element.id);
+  };
+  const remove = () => { if (selected && !readOnly) { history.change(elements.filter((element) => element.id !== selected.id)); setSelectedId(null); } };
+  const restack = (direction: 1 | -1) => {
+    if (!selected) return;
+    const position = elements.indexOf(selected);
+    const target = Math.min(elements.length - 1, Math.max(0, position + direction));
+    const reordered = [...elements];
+    reordered.splice(position, 1);
+    reordered.splice(target, 0, selected);
+    history.change(reordered);
+  };
+
+  const keys = useMemo(
+    () => ({
+      onNudge: (deltaX: number, deltaY: number) => updateSelected({ x: (selected?.x ?? 0) + deltaX, y: (selected?.y ?? 0) + deltaY }),
+      onDelete: remove,
+      onUndo: history.undo,
+      onRedo: history.redo,
+      onPreviousRow: () => setRowIndex((index) => Math.max(0, index - 1)),
+      onNextRow: () => setRowIndex((index) => Math.min(sampleRows.length - 1, index + 1)),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selected, elements, history.undo, history.redo, sampleRows.length, readOnly],
+  );
+  useDesignerKeys(keys);
+
+  return (
+    <div className="grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1fr)_260px]">
+      <Card className="min-w-0 !gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="radiogroup" aria-label="Zoom" className="flex gap-1">
+            {ZOOMS.map((level) => (
+              <button key={level} type="button" role="radio" aria-checked={zoom === level} onClick={() => setZoom(level)} className={`lf-mono rounded-sm px-2 py-1 text-caption ${zoom === level ? "bg-muted font-bold text-primary" : "text-muted-foreground hover:bg-muted"}`}>
+                {Math.round(level * 100)} %
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 text-small">
+            <span>Preview with</span>
+            <Button size="small" aria-label="Previous sample" disabled={rowIndex === 0} onClick={() => setRowIndex(rowIndex - 1)}>‹</Button>
+            <span className="lf-mono">row {rowIndex + 1} of {sampleRows.length}</span>
+            <Button size="small" aria-label="Next sample" disabled={rowIndex >= sampleRows.length - 1} onClick={() => setRowIndex(rowIndex + 1)}>›</Button>
+          </div>
+          <div className="flex gap-1">
+            <Button size="small" onClick={history.undo} disabled={!history.canUndo || readOnly}><Undo2 aria-hidden className="h-3.5 w-3.5" /> Undo</Button>
+            <Button size="small" onClick={history.redo} disabled={!history.canRedo || readOnly}><Redo2 aria-hidden className="h-3.5 w-3.5" /> Redo</Button>
+          </div>
+        </div>
+
+        <div className="overflow-auto rounded-md bg-[repeating-linear-gradient(45deg,transparent_0_8px,rgb(0_0_0/.025)_8px_16px)] p-6">
+          {elements.length === 0 && <p className="mb-3 text-small text-muted-foreground">Add fields from “Place on label” to begin.</p>}
+          <DesignCanvas
+            size={size}
+            elements={elements}
+            row={row!}
+            zoom={zoom}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onBeginChange={readOnly ? () => undefined : history.beginChange}
+            onLiveChange={readOnly ? () => undefined : history.changeWithoutHistory}
+          />
+          <p className="lf-mono mt-3 text-caption text-muted-foreground">
+            {tidyMm(template.label_width_mm)} × {tidyMm(template.label_height_mm)} mm{size.printableWidthPx ? ` · printable ${tidyMm(template.printable_width_mm ?? 0)} mm, rest is clear tail` : ""} · dashed line = 1 mm safe margin
+          </p>
+        </div>
+
+        <MergeFieldStrip elements={elements} row={row!} fields={fields} />
+        <ElementPalette fields={fields} elements={elements} onAdd={add} disabled={readOnly} />
+      </Card>
+
+      <div className="flex flex-col gap-5">
+        <Card><StockPicker template={template} elements={elements} stocks={stocks} disabled={readOnly} onChangeStock={(stockFields, keptElements) => { onChangeStock(stockFields); history.change(keptElements); }} /></Card>
+        <Card>
+          <Inspector
+            element={selected}
+            size={size}
+            fields={fields}
+            codeValues={codeValues}
+            readOnly={readOnly}
+            onChange={updateSelected}
+            onDuplicate={() => { if (selected) { const copy = clampToLabel({ ...selected, id: newElementId(), x: selected.x + 6, y: selected.y + 6 }, size); history.change([...elements, copy]); setSelectedId(copy.id); } }}
+            onDelete={remove}
+            onBringForward={() => restack(1)}
+            onSendBack={() => restack(-1)}
+          />
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/** What each data field will print for the sample row, e.g. name → "pLenti-GFP a7". */
+function MergeFieldStrip({ elements, row, fields }: { elements: LabelElement[]; row: LabelSampleRow; fields: Record<string, string> }) {
+  const boundFields = [...new Set(elements.filter((element) => element.kind === "field").map((element) => element.field!))];
+  if (boundFields.length === 0) return null;
+  return (
+    <p className="lf-mono flex flex-wrap gap-x-4 gap-y-1 border-y border-border py-2 text-caption text-muted-foreground">
+      {boundFields.map((fieldKey) => (
+        <span key={fieldKey}>{(fields[fieldKey] ?? fieldKey).toLowerCase()} → <span className="text-foreground">“{row.values[fieldKey] || "—"}”</span></span>
+      ))}
+    </p>
+  );
+}
