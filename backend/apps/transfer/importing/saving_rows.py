@@ -1,4 +1,4 @@
-"""Turns spreadsheet rows into items.
+"""Turns spreadsheet rows into items, from an uploaded file or the in-app sheet.
 
 The same code runs for the preview and for the real import. The preview
 runs inside a transaction that is rolled back, so what people see in the
@@ -39,10 +39,29 @@ class RowResult:
         return not self.problems
 
 
-class ImportRun:
-    def __init__(self, request, job):
+@dataclass
+class SheetRow:
+    """One row to save: text by import target ("name", "location", "slot", ...).
+
+    default_place is where the row goes when it names no location, as
+    (storage_node, (row, column) or None). A pending scan gives its own.
+    """
+
+    row_number: int
+    values: dict
+    default_place: tuple | None = None
+    pending_scan_id: int | None = None
+
+    def value(self, target):
+        return str(self.values.get(target) or "").strip()
+
+
+class RowSaver:
+    """Checks and saves rows of item details. Used by the import wizard and the sheet."""
+
+    def __init__(self, request, *, event_summary):
         self.request = request
-        self.job = job
+        self.event_summary = event_summary
         self.lab = request.user.lab
         self.profile = get_access_profile(request)
         self.location_finder = LocationFinder(list(visible_storage_nodes(request)))
@@ -51,29 +70,12 @@ class ImportRun:
         }
         self.users_by_email = {user.email: user for user in User.objects.filter(lab=self.lab, is_active=True)}
 
-    def run(self, *, keep_changes):
-        """Returns one RowResult per row. With keep_changes=False nothing is saved."""
-        with transaction.atomic():
-            results = [
-                self.import_one_row(row_number, row) for row_number, row in enumerate(self.job.rows, start=2)
-            ]
-            if keep_changes:
-                self.job.status = ImportJob.STATUS_SAVED
-                self.job.saved_at = timezone.now()
-                self.job.created_item_ids = [result.item_id for result in results if result.item_id]
-                self.job.save(update_fields=["status", "saved_at", "created_item_ids"])
-            else:
-                transaction.set_rollback(True)
-        return results
+    def save_rows(self, rows):
+        """One RowResult per row. Call inside a transaction; roll it back for a preview."""
+        return [self.save_one_row(row) for row in rows]
 
-    def value(self, row, target):
-        for column_index, mapped_target in self.job.column_mapping.items():
-            if mapped_target == target and int(column_index) < len(row):
-                return row[int(column_index)].strip()
-        return ""
-
-    def import_one_row(self, row_number, row):
-        result = RowResult(row_number=row_number, name=self.value(row, "name"))
+    def save_one_row(self, row):
+        result = RowResult(row_number=row.row_number, name=row.value("name"))
         if not result.name:
             result.problems.append("No name.")
             return result
@@ -82,7 +84,11 @@ class ImportRun:
         if result.problems:
             return result
 
-        item_type = self.item_types_by_name.get(normalise_text(self.value(row, "item_type")))
+        type_text = row.value("item_type")
+        item_type = self.item_types_by_name.get(normalise_text(type_text))
+        if type_text and item_type is None:
+            result.problems.append(f"No item type called “{type_text}”.")
+            return result
         storage_path = storage_node.path if storage_node else None
         if not self.profile.can_on_placed_item(
             "items.add", storage_path=storage_path, item_type_id=item_type.pk if item_type else None
@@ -100,17 +106,17 @@ class ImportRun:
                     storage_node=storage_node,
                     slot_row=slot[0] if slot else None,
                     slot_column=slot[1] if slot else None,
-                    concentration=self.value(row, "concentration")[:60],
+                    concentration=row.value("concentration")[:60],
                     quantity=self.read_number(row, "quantity", result),
-                    quantity_unit=self.value(row, "quantity_unit")[:20],
+                    quantity_unit=row.value("quantity_unit")[:20],
                     expiry_date=self.read_date(row, "expiry_date", result),
-                    lot_number=self.value(row, "lot_number")[:100],
-                    lot_vendor=self.value(row, "lot_vendor")[:150],
-                    external_barcode=self.value(row, "external_barcode")[:120],
-                    notes=self.value(row, "notes")[:10000],
-                    owner=self.users_by_email.get(self.value(row, "owner_email").lower(), self.request.user),
-                    aliases=[alias for alias in self.value(row, "aliases").split(",") if alias.strip()],
-                    event_summary=f"Imported from {self.job.file_name}",
+                    lot_number=row.value("lot_number")[:100],
+                    lot_vendor=row.value("lot_vendor")[:150],
+                    external_barcode=row.value("external_barcode")[:120],
+                    notes=row.value("notes")[:10000],
+                    owner=self.users_by_email.get(row.value("owner_email").lower(), self.request.user),
+                    aliases=[alias for alias in row.value("aliases").split(",") if alias.strip()],
+                    event_summary=self.event_summary,
                 )
                 if result.problems:
                     raise LabFetchError("; ".join(result.problems))
@@ -126,10 +132,11 @@ class ImportRun:
         return result
 
     def find_place(self, row, result):
-        location_text = self.value(row, "location")
-        storage_node = self.job.target_storage_node
+        location_text = row.value("location")
+        storage_node, default_slot = row.default_place or (None, None)
         if location_text:
             storage_node, problem = self.location_finder.find(location_text)
+            default_slot = None
             if problem:
                 result.problems.append(problem)
                 return None, None
@@ -140,8 +147,11 @@ class ImportRun:
         if not storage_node.has_slots:
             return storage_node, None
 
-        slot_text = self.value(row, "slot")
-        slot = parse_slot_name(storage_node, slot_text) if slot_text else next_free_slot(storage_node)
+        slot_text = row.value("slot")
+        if slot_text:
+            slot = parse_slot_name(storage_node, slot_text)
+        else:
+            slot = default_slot or next_free_slot(storage_node)
         if slot is None:
             result.problems.append(
                 f"Slot “{slot_text}” isn't in {storage_node.name}."
@@ -153,7 +163,7 @@ class ImportRun:
         return storage_node, slot
 
     def read_number(self, row, target, result):
-        text = self.value(row, target).replace(",", ".")
+        text = row.value(target).replace(",", ".")
         if not text:
             return None
         try:
@@ -163,7 +173,7 @@ class ImportRun:
             return None
 
     def read_date(self, row, target, result):
-        text = self.value(row, target)[:10]
+        text = row.value(target)[:10]
         if not text:
             return None
         try:
@@ -171,6 +181,39 @@ class ImportRun:
         except ValueError:
             result.problems.append(f"“{text}” isn't a date like 2026-12-31.")
             return None
+
+
+class ImportRun:
+    """An uploaded file's rows, read through the person's column matching."""
+
+    def __init__(self, request, job):
+        self.job = job
+        self.saver = RowSaver(request, event_summary=f"Imported from {job.file_name}")
+
+    def run(self, *, keep_changes):
+        """Returns one RowResult per row. With keep_changes=False nothing is saved."""
+        default_place = (self.job.target_storage_node, None) if self.job.target_storage_node else None
+        rows = [
+            SheetRow(row_number=row_number, values=self.values_by_target(cells), default_place=default_place)
+            for row_number, cells in enumerate(self.job.rows, start=2)
+        ]
+        with transaction.atomic():
+            results = self.saver.save_rows(rows)
+            if keep_changes:
+                self.job.status = ImportJob.STATUS_SAVED
+                self.job.saved_at = timezone.now()
+                self.job.created_item_ids = [result.item_id for result in results if result.item_id]
+                self.job.save(update_fields=["status", "saved_at", "created_item_ids"])
+            else:
+                transaction.set_rollback(True)
+        return results
+
+    def values_by_target(self, cells):
+        values = {}
+        for column_index, target in self.job.column_mapping.items():
+            if target and int(column_index) < len(cells) and target not in values:
+                values[target] = cells[int(column_index)]
+        return values
 
 
 def describe_results(results):

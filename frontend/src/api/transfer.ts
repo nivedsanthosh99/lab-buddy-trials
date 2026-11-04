@@ -3,7 +3,14 @@ import type { ImportJob, ImportResults } from "./types";
 
 export type UploadedImport = { job: ImportJob; sample_rows: string[][]; row_count: number; targets: Record<string, string> };
 
+export type SheetRowToSave = { values: Record<string, string>; pending_scan?: number };
+export type SheetResult = { saved: boolean; item_ids: number[]; rows: { row_number: number; place: string; problems: string[] }[] };
+
 export const transferApi = {
+  /** Checks rows typed in the sheet. Saves nothing. */
+  checkSheet: (rows: SheetRowToSave[]) => api.post<SheetResult>("items/sheet/check/", { rows }),
+  /** Saves the rows, but only if every one of them is fine. */
+  saveSheet: (rows: SheetRowToSave[]) => api.post<SheetResult>("items/sheet/save/", { rows }),
   upload: (file: File, targetStorageNode: number | null) => {
     const form = new FormData();
     form.append("file", file);

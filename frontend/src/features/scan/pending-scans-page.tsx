@@ -9,11 +9,17 @@ import { EmptyState, Loading, PageHeader } from "@/components/ui/page";
 import { NewItemDialog } from "@/features/items/new-item-dialog";
 import { formatDateTime } from "@/lib/format";
 
+import { PendingScansTable } from "./pending-scans-table";
+
+type View = "list" | "table";
+
 /** Tubes scanned at the freezer that still need a name. Dashed: not saved as items yet. */
 export function PendingScansPage() {
   const queryClient = useQueryClient();
   const pendingScans = useQuery({ queryKey: ["pending-scans"], queryFn: scanningApi.pendingScans });
   const [describing, setDescribing] = useState<PendingScan | null>(null);
+  const [view, setView] = useState<View>("list");
+  const scans = pendingScans.data?.results ?? [];
   const resolve = useMutation({
     mutationFn: ({ scanId, itemId }: { scanId: number; itemId: number | null }) => scanningApi.resolvePendingScan(scanId, itemId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pending-scans"] }),
@@ -21,11 +27,24 @@ export function PendingScansPage() {
 
   return (
     <>
-      <PageHeader title="Pending scans" subtitle="Scanned now, described later." />
+      <PageHeader
+        title="Pending scans"
+        subtitle="Scanned now, described later."
+        meta={`${scans.length} waiting`}
+        actions={
+          scans.length > 0 && (
+            <div role="group" aria-label="View" className="flex">
+              <Button aria-pressed={view === "list"} variant={view === "list" ? "secondary" : "ghost"} className="!rounded-r-none" onClick={() => setView("list")}>One by one</Button>
+              <Button aria-pressed={view === "table"} variant={view === "table" ? "secondary" : "ghost"} className="!rounded-l-none" onClick={() => setView("table")}>As a table</Button>
+            </div>
+          )
+        }
+      />
       {pendingScans.isPending && <Loading />}
       <ErrorMessage error={pendingScans.error ?? resolve.error} />
       {pendingScans.data?.results.length === 0 && <EmptyState title="Nothing waiting" description="Tubes you scan and save for later show up here." />}
-      <ul className="flex flex-col gap-2">
+      {view === "table" && scans.length > 0 && <PendingScansTable key={scans.map((scan) => scan.id).join(",")} scans={scans} />}
+      <ul className={view === "table" ? "hidden" : "flex flex-col gap-2"}>
         {pendingScans.data?.results.map((scan) => (
           <li key={scan.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-input bg-card p-3">
             <div className="flex-1">

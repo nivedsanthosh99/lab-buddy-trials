@@ -32,6 +32,7 @@ export function AddMenu() {
         }
       >
         <MenuItem onSelect={() => setIsAddingItem(true)}>New item</MenuItem>
+        <MenuItem onSelect={() => navigate("/items/sheet")}>Many items (sheet)</MenuItem>
         <MenuItem onSelect={() => navigate("/scan")}>Scan in</MenuItem>
         <MenuItem onSelect={() => navigate("/storage")}>Fill a box (paste a column)</MenuItem>
         {permissions.hasLabWide("data.import") && <MenuItem onSelect={() => navigate("/import")}>Import a spreadsheet</MenuItem>}
