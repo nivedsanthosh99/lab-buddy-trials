@@ -82,7 +82,11 @@ export function NodePage() {
           node.short_id,
           kindLabel(node.kind),
           node.temperature_label && `set ${node.temperature_label}`,
-          node.capacity ? `${items.length + hiddenSlots.length} / ${node.capacity} filled` : `${items.length} items`,
+          node.capacity
+            ? `${items.length + hiddenSlots.length} / ${node.capacity} filled`
+            : node.total_capacity
+              ? `${node.total_used} / ${node.total_capacity} slots filled · ${node.total_items} items`
+              : `${node.total_items ?? items.length} items`,
           node.rows && node.columns ? `${node.rows} × ${node.columns}` : null,
         ].filter(Boolean).join(" · ")}
         subtitle={
@@ -171,7 +175,7 @@ export function NodePage() {
                         <td className="text-muted-foreground">{kindLabel(child.kind)}</td>
                         <td>
                           {/* A bar only for boxes with a known size; anything else shows a plain count. */}
-                          <FillBar used={child.capacity ? child.item_count : null} capacity={child.capacity ?? null} countWhenUnknown={`${child.item_count ?? 0} items`} />
+                          <FillBar used={child.total_used ?? null} capacity={child.total_capacity ?? null} countWhenUnknown={`${child.total_items ?? child.item_count ?? 0} items`} />
                         </td>
                         <td className="lf-mono text-muted-foreground">{child.short_id ?? ""}</td>
                       </tr>

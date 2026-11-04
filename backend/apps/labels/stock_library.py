@@ -23,7 +23,7 @@ STOCK_LIBRARY = [
         "height_mm": 13,
         "shape": "wrap",
         "printable_width_mm": 19,
-        "note": "19 mm printable + 14 mm clear tail. Use polyester cryo stock; paper labels fail below −40 °C.",
+        "note": "19 mm printable + 14 mm clear tail. Use polyester cryo labels; paper labels fail below −40 °C.",
     },
     {
         "key": "cryovial_cap",

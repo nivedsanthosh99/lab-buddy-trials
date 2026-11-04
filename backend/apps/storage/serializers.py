@@ -11,6 +11,9 @@ ACCESS_PRIVATE_PLACEHOLDER = "private_placeholder"  # "Private box (3 items)".
 class StorageNodeSerializer(serializers.ModelSerializer):
     capacity = serializers.IntegerField(read_only=True)
     item_count = serializers.SerializerMethodField()
+    total_items = serializers.SerializerMethodField()
+    total_capacity = serializers.SerializerMethodField()
+    total_used = serializers.SerializerMethodField()
     visible_group_ids = serializers.PrimaryKeyRelatedField(source="visible_groups", many=True, read_only=True)
     access = serializers.SerializerMethodField()
 
@@ -35,6 +38,9 @@ class StorageNodeSerializer(serializers.ModelSerializer):
             "visible_group_ids",
             "depth",
             "item_count",
+            "total_items",
+            "total_capacity",
+            "total_used",
             "access",
         ]
         read_only_fields = ["short_id", "depth", "visibility"]
@@ -42,11 +48,23 @@ class StorageNodeSerializer(serializers.ModelSerializer):
     def get_item_count(self, node):
         return self.context.get("item_counts", {}).get(node.pk, 0)
 
+    def totals_for(self, node):
+        return self.context.get("fill_totals", {}).get(node.pk, {})
+
+    def get_total_items(self, node):
+        return self.totals_for(node).get("total_items", 0)
+
+    def get_total_capacity(self, node):
+        return self.totals_for(node).get("total_capacity")
+
+    def get_total_used(self, node):
+        return self.totals_for(node).get("total_used")
+
     def get_access(self, node):
         return ACCESS_FULL
 
 
-def describe_hidden_node(node, access, item_counts):
+def describe_hidden_node(node, access, item_counts, fill_totals=None):
     """The little that may be shown about storage the user can't open."""
     is_placeholder = access == ACCESS_PRIVATE_PLACEHOLDER
     return {
@@ -57,6 +75,10 @@ def describe_hidden_node(node, access, item_counts):
         "depth": node.depth,
         "sort_order": node.sort_order,
         "item_count": item_counts.get(node.pk, 0) if is_placeholder else None,
+        # A private box shows how many items it holds, and nothing else.
+        "total_items": (fill_totals or {}).get(node.pk, {}).get("total_items", 0) if is_placeholder else None,
+        "total_capacity": None,
+        "total_used": None,
         "access": access,
     }
 

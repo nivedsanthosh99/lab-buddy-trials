@@ -44,7 +44,7 @@ class LabelTemplateSerializer(serializers.ModelSerializer):
 
     def validate_stock_key(self, stock_key):
         if stock_key and stock_key not in STOCKS_BY_KEY:
-            raise serializers.ValidationError("Unknown label stock.")
+            raise serializers.ValidationError("Unknown label size.")
         return stock_key
 
     def validate(self, submitted):

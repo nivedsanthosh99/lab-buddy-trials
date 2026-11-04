@@ -59,3 +59,23 @@ def test_box_map_pdf(owner, freezer_with_box, client_for):
     response = client_for(owner).get(f"/api/storage/nodes/{freezer_with_box[2].pk}/box-map.pdf")
     assert response.status_code == 200
     assert response.content.startswith(b"%PDF")
+
+
+def test_fill_numbers_add_up_everything_inside(lab, owner, freezer_with_box, client_for):
+    from apps.items.services.creation import create_item
+
+    freezer, rack, box = freezer_with_box
+    second_box = create_storage_node(
+        lab=lab, actor=owner, parent=rack, name="Box 2", kind="box", rows=10, columns=10
+    )
+    create_item(lab=lab, actor=owner, name="One", storage_node=box, slot_row=1, slot_column=1)
+    create_item(lab=lab, actor=owner, name="Two", storage_node=second_box, slot_row=1, slot_column=1)
+    create_item(lab=lab, actor=owner, name="Loose on the rack", storage_node=rack)
+    tree = {node["name"]: node for node in client_for(owner).get("/api/storage/tree/").json()}
+    assert (
+        tree["Freezer 1"]["total_items"],
+        tree["Freezer 1"]["total_used"],
+        tree["Freezer 1"]["total_capacity"],
+    ) == (3, 2, 181)
+    assert (tree["Rack A"]["total_items"], tree["Rack A"]["total_capacity"]) == (3, 181)
+    assert (tree["Box 1"]["total_used"], tree["Box 1"]["total_capacity"]) == (1, 81)

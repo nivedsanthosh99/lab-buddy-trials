@@ -110,6 +110,11 @@ export type StorageNode = {
   depth: number;
   sort_order: number;
   item_count: number | null;
+  /** Everything inside this location, boxes within boxes included. */
+  total_items?: number;
+  /** Slots in all sized boxes inside; null when none has a size. */
+  total_capacity?: number | null;
+  total_used?: number | null;
   access: StorageAccess;
 };
 

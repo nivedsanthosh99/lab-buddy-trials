@@ -50,6 +50,13 @@ export function Inspector({ element, size, fields, codeValues, readOnly, onChang
       )}
       {isCode && (
         <>
+          <label className="grid gap-1">Code type
+            <Select value={element.kind} onChange={(event) => onChange(switchCodeKind(element, event.target.value as CodeKind))}>
+              <option value="qr">QR code (any phone camera reads it)</option>
+              <option value="datamatrix">Data Matrix (smallest, for caps)</option>
+              <option value="barcode">Barcode, Code 128 (for line scanners)</option>
+            </Select>
+          </label>
           <label className="grid gap-1">Encodes
             <Select value={element.code_value} onChange={(event) => onChange({ code_value: event.target.value as LabelElement["code_value"] })}>
               {Object.entries(codeValues).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
@@ -106,6 +113,17 @@ export function Inspector({ element, size, fields, codeValues, readOnly, onChang
       </div>
     </fieldset>
   );
+}
+
+type CodeKind = "qr" | "datamatrix" | "barcode";
+
+/** QR and Data Matrix are square; a barcode is wide and short. The new code stays inside the old box. */
+function switchCodeKind(element: LabelElement, kind: CodeKind): Partial<LabelElement> {
+  if (kind === "barcode") {
+    return { kind, height: element.kind === "barcode" ? element.height : Math.max(12, Math.round(element.width / 3)) };
+  }
+  const side = Math.min(element.width, element.height);
+  return { kind, width: side, height: side };
 }
 
 function ToggleButton({ label, pressed, onClick, children }: { label: string; pressed: boolean; onClick: () => void; children: ReactNode }) {

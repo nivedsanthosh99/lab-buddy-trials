@@ -25,7 +25,7 @@ export function SidePanel({ title, onClose, children, footer }: SidePanelProps) 
     <aside
       role="dialog"
       aria-label={typeof title === "string" ? title : "Details"}
-      className="fixed bottom-0 right-0 top-16 z-20 flex w-full max-w-[420px] animate-[panel-in_180ms_ease-out] flex-col border-l border-border bg-popover shadow-[var(--lf-shadow-lg)]"
+      className="fixed bottom-0 right-0 top-[var(--header-height,4rem)] z-20 flex w-full max-w-[420px] animate-[panel-in_180ms_ease-out] flex-col border-l border-border bg-popover shadow-[var(--lf-shadow-lg)]"
     >
       <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0 font-bold">{title}</div>

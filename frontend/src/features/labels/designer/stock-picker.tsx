@@ -17,7 +17,7 @@ type StockPickerProps = {
   onChangeStock: (fields: StockFields, elements: LabelElement[]) => void;
 };
 
-/** Label stock, grouped by vessel, with a custom size for anything else. */
+/** Label size, grouped by vessel, with a custom size for anything else. */
 export function StockPicker({ template, elements, stocks, disabled, onChangeStock }: StockPickerProps) {
   const [pending, setPending] = useState<StockFields | null>(null);
   const [isCustomOpen, setIsCustomOpen] = useState(false);
@@ -32,10 +32,10 @@ export function StockPicker({ template, elements, stocks, disabled, onChangeStoc
 
   const orphaned = pending ? elementsOutside(elements, labelSizeOf(pending)) : [];
   return (
-    <section aria-label="Label stock" className="flex flex-col gap-2">
-      <p className="text-caption font-bold uppercase tracking-wider text-muted-foreground">Label stock</p>
+    <section aria-label="Label size" className="flex flex-col gap-2">
+      <p className="text-caption font-bold uppercase tracking-wider text-muted-foreground">Label size</p>
       <Select
-        aria-label="Label stock"
+        aria-label="Label size"
         disabled={disabled}
         value={template.stock_key || "custom"}
         onChange={(event) => {
@@ -54,7 +54,7 @@ export function StockPicker({ template, elements, stocks, disabled, onChangeStoc
       </Select>
       {current?.note && <p className="text-caption text-muted-foreground">{current.note}</p>}
       <p className="text-caption text-muted-foreground">
-        Sizes are typical; check them against the stock you bought.{" "}
+        Sizes are typical; check them against the labels you bought.{" "}
         <button type="button" className="text-primary underline" disabled={disabled} onClick={() => setIsCustomOpen(true)}>Use a custom size</button>
       </p>
 

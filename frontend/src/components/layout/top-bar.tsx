@@ -24,7 +24,7 @@ export function TopBar({ searchInput, onOpenPalette, onOpenMobileMenu }: TopBarP
   };
 
   return (
-    <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
+    <header className="flex h-16 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
       <button type="button" className="grid h-9 w-9 place-items-center rounded-md hover:bg-muted lg:hidden" aria-label="Menu" onClick={onOpenMobileMenu}>
         <MenuIcon aria-hidden className="h-5 w-5" />
       </button>

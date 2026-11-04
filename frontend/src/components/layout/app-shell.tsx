@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router";
 
 import { useOpenScannedCode } from "@/components/scanner/open-scanned-code";
@@ -48,6 +48,8 @@ export function AppShell() {
     }
   };
 
+  const headerRef = useHeaderHeightVariable();
+
   return (
     <div className="flex min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-card focus:p-2">
@@ -64,12 +66,15 @@ export function AppShell() {
         <Sidebar isCollapsed={isCollapsed && !mobileMenuIsOpen} onToggleCollapsed={toggleCollapsed} onNavigate={() => setMobileMenuIsOpen(false)} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        {session?.demo_mode && (
-          <p role="status" className="no-print px-4 py-1.5 text-center text-small font-bold" style={{ background: "var(--lf-warning-bg)", color: "var(--lf-warning-text)" }}>
-            Demo mode: anyone can sign in as admin / admin. Don't keep real lab data here.
-          </p>
-        )}
-        <TopBar searchInput={searchInput} onOpenPalette={() => setPaletteIsOpen(true)} onOpenMobileMenu={() => setMobileMenuIsOpen(true)} />
+        {/* The banner and top bar stick together; the side panel opens just below them. */}
+        <div ref={headerRef} className="no-print sticky top-0 z-30">
+          {session?.demo_mode && (
+            <p role="status" className="px-4 py-1.5 text-center text-small font-bold" style={{ background: "var(--lf-warning-bg)", color: "var(--lf-warning-text)" }}>
+              Demo mode: anyone can sign in as admin / admin. Don't keep real lab data here.
+            </p>
+          )}
+          <TopBar searchInput={searchInput} onOpenPalette={() => setPaletteIsOpen(true)} onOpenMobileMenu={() => setMobileMenuIsOpen(true)} />
+        </div>
         <main id="main" className="w-full max-w-[1440px] flex-1 px-4 py-6 lg:px-8">
           <Outlet />
         </main>
@@ -77,4 +82,19 @@ export function AppShell() {
       <CommandPalette open={paletteIsOpen} onOpenChange={setPaletteIsOpen} />
     </div>
   );
+}
+
+/** Keeps --header-height on the page equal to the sticky header's height, for panels that sit under it. */
+function useHeaderHeightVariable() {
+  const headerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const update = () => document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+  return headerRef;
 }

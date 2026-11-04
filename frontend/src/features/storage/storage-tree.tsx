@@ -30,7 +30,7 @@ function TreeRow({ node, childrenOf, activeId, ancestorIds }: { node: StorageNod
   const isAncestor = ancestorIds?.includes(node.id) ?? false;
   const [isOpen, setIsOpen] = useState(isAncestor || isActive || node.depth < 1);
   const isPlaceholder = node.access === "private_placeholder";
-  const fill = node.capacity ? ` · ${node.item_count}/${node.capacity}` : "";
+  const fillText = node.total_capacity ? `${node.total_used ?? 0}/${node.total_capacity}` : String(node.total_items || node.item_count || "");
 
   return (
     <li role="treeitem" aria-expanded={children.length ? isOpen : undefined} aria-selected={isActive}>
@@ -55,10 +55,10 @@ function TreeRow({ node, childrenOf, activeId, ancestorIds }: { node: StorageNod
         ) : (
           <Link to={`/storage/${node.id}`} className="flex min-w-0 flex-1 items-baseline justify-between gap-2 text-small text-foreground hover:text-primary" aria-current={isActive ? "page" : undefined}>
             <span className="truncate">{node.name}</span>
-            <span className="lf-mono shrink-0 text-caption font-normal text-muted-foreground">{node.capacity ? fill.slice(3) : node.item_count || ""}</span>
+            <span className="lf-mono shrink-0 text-caption font-normal text-muted-foreground">{fillText}</span>
           </Link>
         )}
-        {isPlaceholder && <span className="lf-mono ml-auto text-caption text-muted-foreground">{node.item_count}</span>}
+        {isPlaceholder && <span className="lf-mono ml-auto text-caption text-muted-foreground">{node.total_items ?? node.item_count}</span>}
       </div>
       {isOpen && children.length > 0 && (
         <ul role="group" className="ml-3 border-l border-border pl-1">
