@@ -26,7 +26,6 @@ import { InsideSection } from "./inside-section";
 import { PasteColumnDialog } from "./paste-column-dialog";
 import { QuickAddPanel } from "./quick-add-panel";
 import { kindLabel } from "./storage-labels";
-import { StorageLayout } from "./storage-layout";
 import { useStorageTree } from "./use-storage-tree";
 import { VisibilityDialog } from "./visibility-dialog";
 
@@ -67,7 +66,7 @@ export function NodePage() {
   };
 
   return (
-    <StorageLayout activeId={node.id} ancestorIds={breadcrumb.map((ancestor) => ancestor.id)}>
+    <>
       <PageHeader
         title={node.name}
         above={
@@ -171,6 +170,6 @@ export function NodePage() {
         <PasteColumnDialog box={node} startSlot={selectedSlot ?? nextFreeSlot} open={openDialog === "paste"} onOpenChange={(open) => setOpenDialog(open ? "paste" : null)} onSaved={refresh} />
       )}
       {openItemId !== null && <ItemSidePanel itemId={openItemId} onClose={() => setOpenItemId(null)} />}
-    </StorageLayout>
+    </>
   );
 }

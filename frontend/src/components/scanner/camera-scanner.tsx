@@ -4,10 +4,13 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 
+import { CameraControls, focusAtPoint, type CameraTrack } from "./camera-controls";
+
 // The back camera on phones, at a resolution high enough for small cap codes.
+// "zoom: true" asks for zoom control too: Chrome only offers zoom when asked for it.
 const BACK_CAMERA: MediaStreamConstraints = {
   audio: false,
-  video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+  video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, zoom: true } as MediaTrackConstraints,
 };
 
 /**
@@ -19,6 +22,8 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
   const videoElement = useRef<HTMLVideoElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
+  // The running camera, for zoom, focus and light.
+  const [track, setTrack] = useState<CameraTrack | null>(null);
   const latestOnScan = useRef(onScan);
   latestOnScan.current = onScan;
 
@@ -48,7 +53,12 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
         controls = startedControls;
         // Closed before the camera finished starting: release it straight away,
         // or the phone keeps it busy and the next attempt fails.
-        if (isClosed) startedControls.stop();
+        if (isClosed) {
+          startedControls.stop();
+          return;
+        }
+        const stream = video.srcObject instanceof MediaStream ? video.srcObject : null;
+        setTrack(stream?.getVideoTracks()[0] ?? null);
       })
       .catch((error: unknown) => { if (!isClosed) setProblem(describeCameraError(error)); });
 
@@ -76,8 +86,16 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
 
   return (
     <div className="flex flex-col gap-2">
-      <video ref={videoElement} className="aspect-square w-full max-w-sm rounded-lg border border-border bg-black object-cover" muted playsInline autoPlay />
+      <video
+        ref={videoElement}
+        className="aspect-square w-full max-w-sm rounded-lg border border-border bg-black object-cover"
+        muted
+        playsInline
+        autoPlay
+        onClick={(event) => { if (track && videoElement.current) focusAtPoint(track, videoElement.current, event.clientX, event.clientY); }}
+      />
       {problem && <Alert tone="error">{problem}</Alert>}
+      {track && <CameraControls track={track} />}
       <label className="lf-button lf-button--secondary w-fit focus-within:outline focus-within:outline-[3px] focus-within:outline-[var(--lf-primary)]">
         <Camera aria-hidden className="h-4 w-4 shrink-0" /> Take a photo instead
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(event) => void readPhoto(event)} />

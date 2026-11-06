@@ -20,9 +20,11 @@ export function AddMenu() {
       <button
         type="button"
         onClick={() => setIsAddingItem(true)}
-        className="lf-button lf-button--primary !rounded-r-none !px-4"
+        aria-label="Add an item"
+        className="lf-button lf-button--primary !rounded-r-none !px-3 sm:!px-4"
       >
-        <Plus aria-hidden className="h-4 w-4" /> Add
+        {/* Just "+" on phones, so the top bar fits. */}
+        <Plus aria-hidden className="h-4 w-4" /> <span className="hidden sm:inline">Add</span>
       </button>
       <Menu
         trigger={

@@ -54,7 +54,7 @@ export function DashboardPage() {
             />
           </div>
           <StorageStrip units={summary.data.storage_units} />
-          <div className="grid gap-4 xl:grid-cols-[58fr_42fr]">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
             <NeedsAttention summary={summary.data} />
             <RecentActivity entries={summary.data.recent_activity} canSeeAuditLog={permissions.hasLabWide("admin.view_audit_log")} />
           </div>

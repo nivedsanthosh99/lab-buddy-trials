@@ -7,19 +7,23 @@ import { dashboardApi } from "@/api/dashboard";
 import { FillBar } from "@/components/data/fill-bar";
 import { ErrorMessage } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { EmptyState, Loading, PageHeader } from "@/components/ui/page";
 import { usePermissions } from "@/features/auth/session";
 
 import { AddStorageDialog } from "./add-storage-dialog";
 import { kindLabel } from "./storage-labels";
-import { StorageLayout } from "./storage-layout";
+import { StorageTable } from "./inside-section";
+import { StorageTree } from "./storage-tree";
+import { StorageViewSwitch, useStorageView } from "./storage-view-switch";
 import { useStorageTree } from "./use-storage-tree";
 
-/** All storage: the tree on the left, one card per freezer, fridge or shelf. */
+/** All storage: one card per freezer, fridge or cabinet, or the same as a list or a tree. */
 export function StoragePage() {
   const tree = useStorageTree();
   const permissions = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [view, setView] = useStorageView();
   const [isAdding, setIsAdding] = useState(searchParams.get("add") === "storage");
   const units = useQuery({ queryKey: ["dashboard"], queryFn: dashboardApi.summary });
   const canAddUnits = permissions.hasLabWide("storage.edit_units");
@@ -31,7 +35,7 @@ export function StoragePage() {
   };
 
   return (
-    <StorageLayout>
+    <>
       <PageHeader
         title="Storage"
         meta={`${tree.topLevel.length} ${tree.topLevel.length === 1 ? "unit" : "units"} · ${boxCount} ${boxCount === 1 ? "box" : "boxes"}`}
@@ -45,7 +49,18 @@ export function StoragePage() {
           description={canAddUnits ? "Add your first freezer with “Add storage”. A ready-made layout takes under a minute." : "Ask an admin to add your lab's freezers."}
         />
       )}
-      <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+      {tree.topLevel.length > 0 && (
+        <div className="mb-3 flex justify-end">
+          <StorageViewSwitch view={view} onChange={setView} />
+        </div>
+      )}
+      {view === "list" && <StorageTable nodes={tree.topLevel} />}
+      {view === "tree" && (
+        <Card className="!p-2">
+          <StorageTree nodes={tree.topLevel} childrenOf={tree.childrenOf} />
+        </Card>
+      )}
+      <ul className={view === "layout" ? "grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" : "hidden"}>
         {tree.topLevel.filter((node) => node.access === "full").map((node) => {
           const tile = units.data?.storage_units.find((unit) => unit.id === node.id);
           return (
@@ -65,6 +80,6 @@ export function StoragePage() {
         })}
       </ul>
       <AddStorageDialog open={isAdding} onOpenChange={closeAddDialog} parentId={null} />
-    </StorageLayout>
+    </>
   );
 }

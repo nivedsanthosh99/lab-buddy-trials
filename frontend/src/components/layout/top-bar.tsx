@@ -1,6 +1,6 @@
-import { Menu as MenuIcon, Search } from "lucide-react";
+import { Menu as MenuIcon, ScanLine, Search } from "lucide-react";
 import { useState, type FormEvent, type RefObject } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { AddMenu } from "./add-menu";
 import { AlertsMenu } from "./alerts-menu";
@@ -45,6 +45,15 @@ export function TopBar({ searchInput, onOpenPalette, onOpenMobileMenu }: TopBarP
         </button>
       </form>
       <div className="ml-auto flex items-center gap-2">
+        {/* On phones and tablets the sidebar is hidden, so scanning stays one tap away here. */}
+        <Link
+          to="/scan"
+          aria-label="Scan a code"
+          title="Scan a code"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border bg-card text-primary hover:bg-muted lg:hidden"
+        >
+          <ScanLine aria-hidden className="h-5 w-5" />
+        </Link>
         <AddMenu />
         <AlertsMenu />
         <UserMenu />
