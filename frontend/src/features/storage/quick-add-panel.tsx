@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
+import { QueueNewItemsCheckbox } from "@/features/labels/queue/add-to-queue";
+import { useQueueNewItems } from "@/features/labels/queue/use-label-queue";
 import { useItemTypes } from "@/features/items/use-item-types";
 import { slotName } from "@/lib/slots";
 
@@ -29,6 +31,7 @@ export function QuickAddPanel({ box, slot, onSaved }: QuickAddPanelProps) {
   const [concentration, setConcentration] = useState("");
   const [itemTypeId, setItemTypeId] = useState<string>(box.usual_item_type ? String(box.usual_item_type) : "");
   const [lastSavedName, setLastSavedName] = useState<string | null>(null);
+  const labelQueue = useQueueNewItems({ quiet: true });
 
   useEffect(() => nameInput.current?.focus(), [slot]);
 
@@ -40,6 +43,7 @@ export function QuickAddPanel({ box, slot, onSaved }: QuickAddPanelProps) {
       }),
     onSuccess: (savedItem) => {
       setLastSavedName(savedItem.name);
+      labelQueue.queueNewItems([savedItem.id]);
       setName("");
       onSaved(slot);
     },
@@ -64,7 +68,8 @@ export function QuickAddPanel({ box, slot, onSaved }: QuickAddPanelProps) {
           </Select>
         </Field>
         <ErrorMessage error={save.error} />
-        {lastSavedName && !save.error && <Alert tone="success">Saved “{lastSavedName}”.</Alert>}
+        <QueueNewItemsCheckbox isOn={labelQueue.isOn} setIsOn={labelQueue.setIsOn} />
+        {lastSavedName && !save.error && <Alert tone="success">Saved “{lastSavedName}”{labelQueue.isOn ? ", label queued" : ""}.</Alert>}
         <Button variant="primary" type="submit" size="large" disabled={save.isPending || !name.trim()}>Save & next slot</Button>
       </form>
     </Card>

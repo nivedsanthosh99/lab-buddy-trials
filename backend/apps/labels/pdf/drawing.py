@@ -11,6 +11,7 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from apps.labels.codes import code128_barcode, datamatrix_modules, qr_modules
 
 POINTS_PER_PIXEL = 0.75
+POINTS_PER_MM = 72 / 25.4
 FONTS = {
     (False, False): "Helvetica",
     (True, False): "Helvetica-Bold",
@@ -34,7 +35,11 @@ def draw_elements(canvas, elements, content, label_left, label_bottom, label_hei
             )
         else:
             draw_code(
-                canvas, box, element, content.code_values.get(element.get("code_value", "short_id"), "")
+                canvas,
+                box,
+                element,
+                content.code_values.get(element.get("code_value", "short_id"), ""),
+                short_id=content.code_values.get("short_id", ""),
             )
 
 
@@ -82,14 +87,16 @@ def draw_code(canvas, box, element, value, short_id=""):
     if element["kind"] == "barcode":
         draw_barcode(canvas, box, value, code_height, text_space)
     else:
-        modules = qr_modules(value) if element["kind"] == "qr" else datamatrix_modules(value)
+        side_mm = min(box.width, code_height) / POINTS_PER_MM
+        modules = qr_modules(value, side_mm) if element["kind"] == "qr" else datamatrix_modules(value)
         draw_modules(canvas, modules, box, code_height, text_space)
     if text_space:
+        # Under the code, the short ID: people read that, not a long link.
         draw_text(
             canvas,
             ElementBox.strip_below(box, text_space),
             {"mono": True, "align": "center"},
-            value,
+            short_id or value,
             font_size=text_size,
         )
 
@@ -102,17 +109,30 @@ def draw_modules(canvas, modules, box, code_height, text_space):
     canvas.setFillColor(white)
     canvas.rect(left, top - side, side, side, stroke=0, fill=1)
     canvas.setFillColor(black)
+    # Each run of dark squares in a row is one rectangle, so no hairline gaps
+    # appear between neighbouring squares when a tiny code is printed.
     for row_number, row in enumerate(modules):
-        for column_number, is_dark in enumerate(row):
-            if is_dark:
-                canvas.rect(
-                    left + column_number * module_size,
-                    top - (row_number + 1) * module_size,
-                    module_size,
-                    module_size,
-                    stroke=0,
-                    fill=1,
-                )
+        for run_start, run_length in dark_runs(row):
+            canvas.rect(
+                left + run_start * module_size,
+                top - (row_number + 1) * module_size,
+                run_length * module_size,
+                module_size,
+                stroke=0,
+                fill=1,
+            )
+
+
+def dark_runs(row):
+    """(start, length) of each unbroken stretch of dark squares in a row."""
+    runs, run_start = [], None
+    for column_number, is_dark in enumerate([*row, False]):
+        if is_dark and run_start is None:
+            run_start = column_number
+        elif not is_dark and run_start is not None:
+            runs.append((run_start, column_number - run_start))
+            run_start = None
+    return runs
 
 
 def draw_barcode(canvas, box, value, code_height, text_space):

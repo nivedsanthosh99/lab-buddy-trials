@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
 
+import { CodeSizeAdvice } from "./code-size-advice";
 import { elementWarnings, formatMm, type LabelSize } from "./geometry";
 
 type InspectorProps = {
@@ -14,6 +15,8 @@ type InspectorProps = {
   size: LabelSize;
   fields: Record<string, string>;
   codeValues: Record<string, string>;
+  /** The code values of the item shown in the preview, for the size advice. */
+  sampleCodeValues?: Record<string, string>;
   readOnly: boolean;
   onChange: (changes: Partial<LabelElement>) => void;
   onDuplicate: () => void;
@@ -25,7 +28,7 @@ type InspectorProps = {
 const KIND_NAMES = { field: "Data field", text: "Text", qr: "QR code", datamatrix: "Data Matrix", barcode: "Barcode", divider: "Divider" };
 
 /** Settings for the selected element. Geometry can be typed for exact positions. */
-export function Inspector({ element, size, fields, codeValues, readOnly, onChange, onDuplicate, onDelete, onBringForward, onSendBack }: InspectorProps) {
+export function Inspector({ element, size, fields, codeValues, sampleCodeValues, readOnly, onChange, onDuplicate, onDelete, onBringForward, onSendBack }: InspectorProps) {
   if (!element) return <p className="text-small text-muted-foreground">Click an element on the label to edit it.</p>;
   const hasText = element.kind === "field" || element.kind === "text";
   const isCode = element.kind === "qr" || element.kind === "datamatrix" || element.kind === "barcode";
@@ -53,8 +56,8 @@ export function Inspector({ element, size, fields, codeValues, readOnly, onChang
           <label className="grid gap-1">Code type
             <Select value={element.kind} onChange={(event) => onChange(switchCodeKind(element, event.target.value as CodeKind))}>
               <option value="qr">QR code (any phone camera reads it)</option>
-              <option value="datamatrix">Data Matrix (smallest, for caps)</option>
-              <option value="barcode">Barcode, Code 128 (for line scanners)</option>
+              <option value="datamatrix">Data Matrix (needs a 2D reader or LabFetch's scanner)</option>
+              <option value="barcode">Barcode, Code 128 (needs a barcode reader)</option>
             </Select>
           </label>
           <label className="grid gap-1">Encodes
@@ -66,6 +69,7 @@ export function Inspector({ element, size, fields, codeValues, readOnly, onChang
             <input type="checkbox" className="h-4 w-4 accent-[var(--lf-primary)]" checked={!!element.show_code_text} onChange={(event) => onChange({ show_code_text: event.target.checked })} />
             Print the ID under the code
           </label>
+          <CodeSizeAdvice element={element} value={sampleCodeValues?.[element.code_value ?? (element.kind === "qr" ? "link" : "short_id")] ?? ""} />
         </>
       )}
 

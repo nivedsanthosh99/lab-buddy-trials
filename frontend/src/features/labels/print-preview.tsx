@@ -12,9 +12,11 @@ const THUMBNAILS_SHOWN = 24;
 
 /** One thumbnail per label, drawn from the same layout the PDF uses: what you see is what prints. */
 export function PrintPreview({ template, itemIds, boxId, copies }: { template: LabelTemplate; itemIds: number[]; boxId: number | null; copies: number }) {
+  // Only the labels shown are fetched; the count below is for all of them.
+  const shownItemIds = itemIds.slice(0, THUMBNAILS_SHOWN);
   const rows = useQuery({
-    queryKey: ["label-sample-rows", itemIds.join(","), boxId],
-    queryFn: () => labelsApi.sampleRows(boxId ? { box: boxId } : { item_ids: itemIds.join(",") }),
+    queryKey: ["label-sample-rows", shownItemIds.join(","), boxId],
+    queryFn: () => labelsApi.sampleRows(boxId ? { box: boxId } : { item_ids: shownItemIds.join(",") }),
     enabled: itemIds.length > 0 || boxId !== null,
   });
   if (rows.isPending) return <Loading what="Preparing preview" />;
@@ -37,7 +39,7 @@ export function PrintPreview({ template, itemIds, boxId, copies }: { template: L
         })}
       </ul>
       <p className="lf-mono text-caption text-muted-foreground">
-        {labels.length} labels{labels.length > THUMBNAILS_SHOWN ? ` · first ${THUMBNAILS_SHOWN} shown` : ""} · {template.name} · {tidyMm(template.label_width_mm)} × {tidyMm(template.label_height_mm)} mm · v{template.version}
+        {boxId ? labels.length : itemIds.length * copies} item labels{labels.length > THUMBNAILS_SHOWN || itemIds.length > THUMBNAILS_SHOWN ? ` · first ${THUMBNAILS_SHOWN} shown` : ""} · {template.name} · {tidyMm(template.label_width_mm)} × {tidyMm(template.label_height_mm)} mm · v{template.version}
       </p>
     </div>
   );

@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from apps.access.policies import visible_items
 from apps.items.models import Item
-from apps.labels.codes import MAXIMUM_CODE_TEXT, code_svg
+from apps.labels.codes import MAXIMUM_CODE_TEXT, code_module_count, code_svg
 from apps.labels.elements import CODE_VALUES, LABEL_FIELDS
 from apps.labels.pdf.label_content import item_label
 from apps.labels.qr_links import qr_link
@@ -24,17 +24,43 @@ class LabelStockView(APIView):
 
 
 class CodePictureView(APIView):
-    """GET /api/labels/code.svg?kind=qr&value=… — the picture the designer shows for a code element."""
+    """GET /api/labels/code.svg?kind=qr&value=…&side_mm=8 — the picture the designer shows.
+
+    side_mm is the printed size, so the designer shows the same code the PDF prints.
+    """
 
     def get(self, request):
-        kind = request.query_params.get("kind", "qr")
-        if kind not in {"qr", "datamatrix", "barcode"}:
-            kind = "qr"
-        value = (request.query_params.get("value") or "LABFETCH")[:MAXIMUM_CODE_TEXT]
-        response = HttpResponse(code_svg(kind, value), content_type="image/svg+xml")
+        kind, value, side_mm = read_code_query(request)
+        response = HttpResponse(code_svg(kind, value, side_mm), content_type="image/svg+xml")
         response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
         response["Cache-Control"] = "private, max-age=300"
         return response
+
+
+def read_code_query(request):
+    kind = request.query_params.get("kind", "qr")
+    if kind not in {"qr", "datamatrix", "barcode"}:
+        kind = "qr"
+    value = (request.query_params.get("value") or "LABFETCH")[:MAXIMUM_CODE_TEXT]
+    try:
+        side_mm = min(max(float(request.query_params.get("side_mm", "")), 1), 500)
+    except ValueError:
+        side_mm = None
+    return kind, value, side_mm
+
+
+class CodeSizeView(APIView):
+    """GET /api/labels/code-size/?kind=qr&value=…&side_mm=8 — how many squares across, for the size advice."""
+
+    def get(self, request):
+        kind, value, side_mm = read_code_query(request)
+        modules = code_module_count(kind, value, side_mm)
+        return Response(
+            {
+                "modules": modules,
+                "module_mm": round(side_mm / modules, 3) if modules and side_mm else None,
+            }
+        )
 
 
 class SampleRowsView(APIView):

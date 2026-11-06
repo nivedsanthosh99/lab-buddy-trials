@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { labelsApi } from "@/api/labels";
 import type { LabelElement, LabelSampleRow } from "@/api/types";
 
-import { POINTS_TO_PIXELS } from "./geometry";
+import { PIXELS_PER_MM, POINTS_TO_PIXELS } from "./geometry";
 
 // The PDF prints in Helvetica and Courier, so the designer shows those too.
 const SANS = "Helvetica, Arial, sans-serif";
@@ -49,7 +49,7 @@ export function ElementVisual({ element, row, scale }: { element: LabelElement; 
   return (
     <div style={{ ...box, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <img
-        src={labelsApi.codePictureUrl(element.kind, value)}
+        src={labelsApi.codePictureUrl(element.kind, value, printedCodeSideMm(element))}
         alt=""
         draggable={false}
         style={{ width: "100%", height: `calc(100% - ${captionSpace}px)`, objectFit: element.kind === "barcode" ? "fill" : "contain" }}
@@ -57,4 +57,11 @@ export function ElementVisual({ element, row, scale }: { element: LabelElement; 
       {element.show_code_text && <span style={{ fontFamily: MONO, fontSize: captionSize, lineHeight: 1.3, color: "#000" }}>{row.code_values.short_id}</span>}
     </div>
   );
+}
+
+/** The printed size of a 2D code, in mm, matching the PDF (the caption under it takes some height). */
+export function printedCodeSideMm(element: LabelElement): number {
+  const captionPoints = element.show_code_text ? (element.font_size ?? 7) * 0.6 * 1.3 : 0;
+  const sidePx = Math.min(element.width, element.height - captionPoints * POINTS_TO_PIXELS);
+  return Math.round((sidePx / PIXELS_PER_MM) * 2) / 2;
 }

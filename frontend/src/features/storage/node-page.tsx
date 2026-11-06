@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardPaste, FileText, Lock, Plus, Printer } from "lucide-react";
+import { ClipboardPaste, FileText, Lock, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 
@@ -23,6 +23,7 @@ import { AddBoxesDialog } from "./add-boxes-dialog";
 import { AddStorageDialog } from "./add-storage-dialog";
 import { BoxGrid, BoxLegend } from "./box-grid";
 import { InsideSection } from "./inside-section";
+import { QueueStorageLabelsMenu } from "@/features/labels/queue/add-to-queue";
 import { PasteColumnDialog } from "./paste-column-dialog";
 import { QuickAddPanel } from "./quick-add-panel";
 import { kindLabel } from "./storage-labels";
@@ -107,7 +108,7 @@ export function NodePage() {
             <Button variant="secondary" onClick={async () => openPdf(await apiDownload(storageApi.boxMapUrl(node.id)))}>
               <FileText aria-hidden className="h-4 w-4" /> Box map
             </Button>
-            <Link to={`/labels?box=${node.id}`}><Button variant="secondary"><Printer aria-hidden className="h-4 w-4" /> Labels</Button></Link>
+            <QueueStorageLabelsMenu node={node} itemCount={items.length} />
             {canEditStorage && <Button variant="ghost" onClick={() => setOpenDialog("visibility")}><Lock aria-hidden className="h-4 w-4" /> Privacy</Button>}
           </>
         }

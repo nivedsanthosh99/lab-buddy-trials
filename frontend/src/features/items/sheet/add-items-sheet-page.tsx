@@ -8,6 +8,9 @@ import { Alert, ErrorMessage } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page";
 
+import { QueueNewItemsCheckbox } from "@/features/labels/queue/add-to-queue";
+import { useQueueNewItems } from "@/features/labels/queue/use-label-queue";
+
 import { formulaProblems, rowValues, useItemSheetColumns } from "./item-sheet-columns";
 import { useSheetSaving, type OutgoingRow } from "./use-sheet-saving";
 
@@ -20,9 +23,15 @@ export function AddItemsSheetPage() {
   const [cells, setCells] = useState<Cells>(() => emptyRows(STARTING_ROWS, columns.length));
   const computed = useMemo(() => computeSheet(cells), [cells]);
 
+  const labelQueue = useQueueNewItems({ quiet: true });
   const saving = useSheetSaving({
     onSaved: (result) => {
-      showToast({ title: `Added ${result.item_ids.length} ${result.item_ids.length === 1 ? "item" : "items"}`, tone: "success" });
+      labelQueue.queueNewItems(result.item_ids);
+      showToast({
+        title: `Added ${result.item_ids.length} ${result.item_ids.length === 1 ? "item" : "items"}`,
+        message: labelQueue.isOn ? "Their labels are in the label queue." : undefined,
+        tone: "success",
+      });
       setCells(emptyRows(STARTING_ROWS, columns.length));
     },
   });
@@ -57,6 +66,7 @@ export function AddItemsSheetPage() {
         }
       />
       <div className="flex flex-col gap-3">
+        <QueueNewItemsCheckbox isOn={labelQueue.isOn} setIsOn={labelQueue.setIsOn} />
         <ErrorMessage error={saving.check.error ?? saving.save.error} />
         {problemCount > 0 && (
           <Alert tone="error">

@@ -11,7 +11,8 @@ from apps.access.policies import can_open_storage_node, get_access_profile
 from apps.items.models import Item
 from apps.storage.models import StorageNode
 
-QR_LINK_PATTERN = re.compile(r"/q/([A-Za-z0-9]{4,12})/?$")
+# Labels write the link in capitals (/Q/…), so both cases are accepted.
+QR_LINK_PATTERN = re.compile(r"/q/([A-Za-z0-9]{4,12})/?$", re.IGNORECASE)
 
 
 @dataclass

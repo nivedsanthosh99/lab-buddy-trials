@@ -130,6 +130,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
             size={size}
             fields={fields}
             codeValues={codeValues}
+            sampleCodeValues={row?.code_values}
             readOnly={readOnly}
             onChange={updateSelected}
             onDuplicate={() => { if (selected) { const copy = clampToLabel({ ...selected, id: newElementId(), x: selected.x + 6, y: selected.y + 6 }, size); history.change([...elements, copy]); setSelectedId(copy.id); } }}

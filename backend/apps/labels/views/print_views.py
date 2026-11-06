@@ -14,6 +14,7 @@ from apps.items.models import Item
 from apps.labels.pdf.label_content import item_label, storage_label
 from apps.labels.pdf.render import render_labels_pdf
 from apps.labels.qr_links import qr_link
+from apps.labels.queue import queued_records
 from apps.labels.serializers import MAXIMUM_LABELS_PER_PRINT, PrintRequestSerializer
 from apps.labels.views.template_views import templates_in_lab
 
@@ -28,9 +29,12 @@ class PrintLabelsView(APIView):
         submitted = form.validated_data
         template = get_object_or_404(templates_in_lab(request), pk=submitted["template"])
 
-        chosen_items = self.chosen_items(request, submitted)
-        label_contents = [item_label(item, qr_link(request, item.short_id)) for item in chosen_items]
-        label_contents += self.storage_labels(request, submitted)
+        if submitted["from_queue"]:
+            chosen_items, label_contents = self.queue_labels(request)
+        else:
+            chosen_items = self.chosen_items(request, submitted)
+            label_contents = [item_label(item, qr_link(request, item.short_id)) for item in chosen_items]
+            label_contents += self.storage_labels(request, submitted)
         label_contents = [content for content in label_contents for _ in range(submitted["copies"])]
         if not label_contents:
             raise ValidationError("Choose at least one item or box to print.")
@@ -55,6 +59,17 @@ class PrintLabelsView(APIView):
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = 'inline; filename="labels.pdf"'
         return response
+
+    def queue_labels(self, request):
+        """The queue in the order things were added: items and locations mixed."""
+        items, contents = [], []
+        for _, item, node in queued_records(request):
+            if item:
+                items.append(item)
+                contents.append(item_label(item, qr_link(request, item.short_id)))
+            else:
+                contents.append(storage_label(node, qr_link(request, node.short_id)))
+        return items, contents
 
     def chosen_items(self, request, submitted):
         items = visible_items(request).select_related("owner", "item_type", "lot", "storage_node")

@@ -13,8 +13,8 @@ type ElementPaletteProps = {
 
 const CODES: { kind: LabelElementKind; label: string; icon: typeof QrCode }[] = [
   { kind: "qr", label: "QR code", icon: QrCode },
-  { kind: "datamatrix", label: "Data Matrix", icon: ScanLine },
-  { kind: "barcode", label: "Barcode", icon: Barcode },
+  { kind: "datamatrix", label: "Data Matrix (2D reader)", icon: ScanLine },
+  { kind: "barcode", label: "Barcode (reader)", icon: Barcode },
 ];
 
 /** "Place on label": data fields, codes and plain text. Fields already used are dimmed with a count. */

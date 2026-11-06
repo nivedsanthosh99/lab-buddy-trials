@@ -87,5 +87,6 @@ class PrintRequestSerializer(serializers.Serializer):
     )
     whole_box = serializers.IntegerField(required=False, help_text="Print every item in this box.")
     storage_node_ids = serializers.ListField(child=serializers.IntegerField(), required=False, max_length=500)
+    from_queue = serializers.BooleanField(default=False, help_text="Print everything in the person's label queue.")
     copies = serializers.IntegerField(default=1, min_value=1, max_value=20)
     skip_first = serializers.IntegerField(default=0, min_value=0, max_value=1000)

@@ -8,6 +8,8 @@ import { Alert, ErrorMessage } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formulaProblems, rowValues, useItemSheetColumns } from "@/features/items/sheet/item-sheet-columns";
 import { useSheetSaving, type OutgoingRow } from "@/features/items/sheet/use-sheet-saving";
+import { QueueNewItemsCheckbox } from "@/features/labels/queue/add-to-queue";
+import { useQueueNewItems } from "@/features/labels/queue/use-label-queue";
 
 /**
  * Pending scans as a sheet: one row per scanned tube. Rows with a name are
@@ -21,8 +23,12 @@ export function PendingScansTable({ scans }: { scans: PendingScan[] }) {
   const [cells, setCells] = useState<Cells>(() => startingCells(scans, columns));
   const computed = useMemo(() => computeSheet(cells), [cells]);
 
+  const labelQueue = useQueueNewItems({ quiet: true });
   const saving = useSheetSaving({
-    onSaved: (result) => showToast({ title: `Described ${result.item_ids.length} scanned ${result.item_ids.length === 1 ? "tube" : "tubes"}`, tone: "success" }),
+    onSaved: (result) => {
+      labelQueue.queueNewItems(result.item_ids);
+      showToast({ title: `Described ${result.item_ids.length} scanned ${result.item_ids.length === 1 ? "tube" : "tubes"}`, tone: "success" });
+    },
   });
 
   const itemColumnsOnly = columns.slice(1);
@@ -49,6 +55,7 @@ export function PendingScansTable({ scans }: { scans: PendingScan[] }) {
           Save {outgoing.length || ""} {outgoing.length === 1 ? "item" : "items"}
         </Button>
       </div>
+      <QueueNewItemsCheckbox isOn={labelQueue.isOn} setIsOn={labelQueue.setIsOn} />
       <ErrorMessage error={saving.save.error} />
       {problemCount > 0 && (
         <Alert tone="error">

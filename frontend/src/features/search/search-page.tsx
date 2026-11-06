@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download, Printer, Search, X } from "lucide-react";
+import { Download, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 
 import { itemsApi } from "@/api/items";
 import { transferApi } from "@/api/transfer";
 import { ErrorMessage } from "@/components/ui/alert";
+import { AddToQueueButton } from "@/features/labels/queue/add-to-queue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, Loading, PageHeader } from "@/components/ui/page";
@@ -75,11 +76,7 @@ export function SearchPage() {
         meta={results.data ? `${results.data.count} records` : "— records"}
         actions={
           <>
-            {selectedIds.size > 0 && permissions.hasAnywhere("labels.print") && (
-              <Link to={`/labels?items=${[...selectedIds].join(",")}`}>
-                <Button variant="primary"><Printer aria-hidden className="h-4 w-4" /> Print {selectedIds.size} labels</Button>
-              </Link>
-            )}
+            {selectedIds.size > 0 && <AddToQueueButton itemIds={[...selectedIds]} variant="primary" />}
             {permissions.hasLabWide("data.export") && <Button onClick={exportResults}><Download aria-hidden className="h-4 w-4" /> Export to CSV</Button>}
           </>
         }

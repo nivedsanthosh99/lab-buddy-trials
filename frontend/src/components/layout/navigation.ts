@@ -10,8 +10,8 @@ export type NavigationLink = {
   /** Shown only if the person has this permission somewhere (the server checks again). */
   needs?: string;
   needsLabWide?: string;
-  /** Shows the number of scans waiting for details, amber when above zero. */
-  showsPendingCount?: boolean;
+  /** Shows a count beside the link: scans waiting for details, or labels waiting to print. */
+  countBadge?: "pendingScans" | "labelQueue";
 };
 
 export type NavigationGroup = { title: string; links: NavigationLink[] };
@@ -32,13 +32,13 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
     title: "Make",
     links: [
       { to: "/labels/designer", label: "Label maker", icon: Tags, needs: "labels.print" },
-      { to: "/labels", label: "Print labels", icon: Printer, needs: "labels.print" },
+      { to: "/labels", label: "Label queue", icon: Printer, needs: "labels.print", countBadge: "labelQueue" },
     ],
   },
   {
     title: "Flow",
     links: [
-      { to: "/pending", label: "Pending", icon: Inbox, needs: "items.add", showsPendingCount: true },
+      { to: "/pending", label: "Pending", icon: Inbox, needs: "items.add", countBadge: "pendingScans" },
       { to: "/import", label: "Import & export", icon: FileUp, needsLabWide: "data.export" },
       { to: "/trash", label: "Trash", icon: Trash2, needs: "items.restore" },
     ],

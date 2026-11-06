@@ -1,5 +1,10 @@
 """Label templates every lab starts with. Each is a real, filled-in layout.
 
+They all use QR codes, because a phone reads them: no barcode reader needed.
+Tiny labels encode just the short ID (the smallest QR code there is, 21×21
+squares), which LabFetch's own scanner understands; bigger ones hold the
+full link, so any phone camera app opens the item.
+
 Positions are written in millimetres here for readability and stored in
 pixels at 96 dpi, the unit the designer and the PDF both use.
 """
@@ -32,11 +37,11 @@ def field(element_id, field_key, x_mm, y_mm, width_mm, height_mm, **settings):
 
 BUILT_IN_LABEL_TEMPLATES = {
     "cryo_vial_2d": {
-        "name": "Cryo vial 2D",
+        "name": "Cryo vial (QR)",
         "stock_key": "cryovial_wrap",
         "elements": [
             field("name", "name", 1, 1, 17, 3.2, font_size=6.5, bold=True),
-            element("code", "datamatrix", 1, 4.4, 7.4, 7.4, code_value="short_id"),
+            element("code", "qr", 1, 4.4, 7.4, 7.4, code_value="short_id"),
             field("lot", "lot", 9.2, 4.6, 8.8, 2.4, font_size=4.5, mono=True),
             field("date", "date", 9.2, 7.1, 8.8, 2.4, font_size=4.5, mono=True),
             field("id", "short_id", 9.2, 9.5, 8.8, 2.4, font_size=4.5, mono=True),
@@ -45,18 +50,19 @@ BUILT_IN_LABEL_TEMPLATES = {
     "cryo_cap": {
         "name": "Cryo cap",
         "stock_key": "cryovial_cap",
-        "elements": [element("code", "datamatrix", 1.65, 1.65, 6.2, 6.2, code_value="short_id")],
+        "elements": [element("code", "qr", 1.45, 1.45, 6.6, 6.6, code_value="short_id")],
     },
     "box_bottle": {
         "name": "Box / bottle",
         "stock_key": "bottle",
         "elements": [
             field("name", "name", 2, 1.6, 47, 4.6, font_size=9, bold=True),
-            field("id", "short_id", 2, 6.6, 20, 3.4, font_size=6.5, mono=True),
-            field("slot", "slot", 23, 6.6, 10, 3.4, font_size=6.5, mono=True, bold=True),
-            field("box", "box", 33, 6.6, 16, 3.4, font_size=6.5, align="right"),
-            field("owner", "owner", 2, 10.4, 47, 3.2, font_size=6),
-            element("code", "barcode", 2, 14.2, 47, 8.6, code_value="short_id"),
+            field("id", "short_id", 2, 7, 18, 3.4, font_size=6.5, mono=True),
+            field("slot", "slot", 21, 7, 10, 3.4, font_size=6.5, mono=True, bold=True),
+            field("box", "box", 2, 11, 29, 3.4, font_size=6.5),
+            field("owner", "owner", 2, 15, 29, 3.2, font_size=6),
+            field("date", "date", 2, 19, 29, 3.2, font_size=6, mono=True),
+            element("code", "qr", 33.5, 6.6, 16, 16, code_value="link"),
         ],
     },
     "sheet_detail": {
@@ -127,7 +133,7 @@ def stock_settings(stock_key):
 
 def create_built_in_label_templates(lab):
     for template_key, template in BUILT_IN_LABEL_TEMPLATES.items():
-        LabelTemplate.objects.get_or_create(
+        saved, was_created = LabelTemplate.objects.get_or_create(
             lab=lab,
             built_in_key=template_key,
             defaults={
@@ -136,3 +142,10 @@ def create_built_in_label_templates(lab):
                 **stock_settings(template["stock_key"]),
             },
         )
+        # A built-in nobody has edited (still version 1) follows the current
+        # design. One someone saved is theirs and is never touched.
+        if not was_created and saved.version == 1 and saved.elements != template["elements"]:
+            saved.name = template["name"]
+            saved.elements = template["elements"]
+            saved.version = 2
+            saved.save(update_fields=["name", "elements", "version"])

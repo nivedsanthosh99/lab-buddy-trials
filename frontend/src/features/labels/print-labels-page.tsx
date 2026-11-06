@@ -1,84 +1,124 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { labelsApi } from "@/api/labels";
-import { ErrorMessage } from "@/components/ui/alert";
+import { Alert, ErrorMessage } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
-import { Loading, PageHeader } from "@/components/ui/page";
+import { Input } from "@/components/ui/input";
+import { EmptyState, Loading, PageHeader } from "@/components/ui/page";
 import { openPdf } from "@/lib/download";
 
 import { PrintPreview } from "./print-preview";
+import { QueueList } from "./queue/queue-list";
+import { LABEL_QUEUE_KEY, useLabelQueue } from "./queue/use-label-queue";
 import { StartPositionPicker } from "./start-position-picker";
+import { TemplatePicker } from "./template-picker";
 
-/** Print labels for chosen items (?items=1,2,3) or a whole box (?box=7). Always a PDF. */
+/**
+ * The label queue: everything waiting to print, printed together as one PDF.
+ * Labels are added from item pages, search, box pages and while adding items.
+ */
 export function PrintLabelsPage() {
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
-  const itemIds = (searchParams.get("items") ?? "").split(",").filter(Boolean).map(Number);
-  const boxId = searchParams.get("box") ? Number(searchParams.get("box")) : null;
+  const queue = useLabelQueue();
   const templates = useQuery({ queryKey: ["label-templates"], queryFn: labelsApi.templates });
   const [templateId, setTemplateId] = useState<number | null>(searchParams.get("template") ? Number(searchParams.get("template")) : null);
   const [copies, setCopies] = useState(1);
   const [skipFirst, setSkipFirst] = useState(0);
-  const [whatToPrint, setWhatToPrint] = useState<"contents" | "box">("contents");
+  // The queue entries in the last PDF, so they can be taken off once printed.
+  const [printedEntryIds, setPrintedEntryIds] = useState<number[]>([]);
 
+  const entries = queue.data?.entries ?? [];
+  const itemIds = entries.filter((entry) => entry.kind === "item").map((entry) => entry.item_id!);
+  const sampleRows = useQuery({
+    queryKey: ["label-sample-rows", itemIds[0] ?? "newest"],
+    queryFn: () => labelsApi.sampleRows(itemIds[0] ? { item_ids: String(itemIds[0]) } : {}),
+  });
   const template = templates.data?.find((candidate) => candidate.id === templateId) ?? templates.data?.[0];
+
   const print = useMutation({
-    mutationFn: () =>
-      labelsApi.print({
-        template: template!.id, copies, skip_first: skipFirst,
-        ...(boxId && whatToPrint === "box" ? { storage_node_ids: [boxId] } : boxId ? { whole_box: boxId } : { item_ids: itemIds }),
-      }),
-    onSuccess: openPdf,
+    mutationFn: () => labelsApi.print({ template: template!.id, from_queue: true, copies, skip_first: skipFirst }),
+    onSuccess: (pdf) => {
+      setPrintedEntryIds(entries.map((entry) => entry.id));
+      openPdf(pdf);
+    },
+  });
+  const removePrinted = useMutation({
+    mutationFn: () => labelsApi.removeFromQueue(printedEntryIds),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(LABEL_QUEUE_KEY, updated);
+      setPrintedEntryIds([]);
+      setSkipFirst(0);
+    },
   });
 
-  if (templates.isPending) return <Loading />;
-  const nothingChosen = !boxId && itemIds.length === 0;
+  if (queue.isPending || templates.isPending) return <Loading />;
+  const labelCount = entries.length * copies;
 
   return (
     <>
       <PageHeader
-        title="Print labels"
-        subtitle="Prints to PDF, which works with any printer and label sheet."
+        title="Label queue"
+        meta={`${entries.length} waiting · ${labelCount} ${labelCount === 1 ? "label" : "labels"} to print`}
+        subtitle="Add labels from any item, a search or a box, then print them all at once."
         actions={<Link to={template ? `/labels/designer/${template.id}` : "/labels/designer"}><Button>Open the label maker</Button></Link>}
       />
-      {nothingChosen ? (
-        <Card draft><p>Choose what to print from an item page (“Print label”) or a box page (“Labels”). You can also select several items on the <Link className="underline" to="/search">Search</Link> page.</p></Card>
+      <ErrorMessage error={queue.error ?? templates.error} />
+
+      {printedEntryIds.length > 0 && (
+        <div className="mb-5">
+          <Alert tone="success">
+            <p className="font-bold">The PDF with {printedEntryIds.length * copies} labels is open. Did they print all right?</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button variant="secondary" disabled={removePrinted.isPending} onClick={() => removePrinted.mutate()}>Yes, take them off the queue</Button>
+              <Button variant="ghost" onClick={() => setPrintedEntryIds([])}>No, keep them to print again</Button>
+            </div>
+          </Alert>
+        </div>
+      )}
+
+      {entries.length === 0 ? (
+        <EmptyState
+          title="The label queue is empty"
+          description="Use “Add to label queue” on an item, select items on Search, or use “Labels” on a box. New items can go straight into the queue as you add them."
+        />
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
-        <Card className="flex flex-col gap-4">
-          <p className="font-semibold">{boxId ? "This box" : `${itemIds.length} ${itemIds.length === 1 ? "item" : "items"}`}</p>
-          {boxId && (
-            <Field label="What to print">
-              <Select value={whatToPrint} onChange={(event) => setWhatToPrint(event.target.value as typeof whatToPrint)}>
-                <option value="contents">A label for every tube in the box</option>
-                <option value="box">One label for the box itself</option>
-              </Select>
-            </Field>
-          )}
-          <Field label="Label template">
-            <Select value={template?.id ?? ""} onChange={(event) => { setTemplateId(Number(event.target.value)); setSkipFirst(0); }}>
-              {templates.data?.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-            </Select>
-          </Field>
-          <Field label="Copies of each"><Input type="number" min={1} max={20} value={copies} onChange={(event) => setCopies(Number(event.target.value))} /></Field>
-          {template && <StartPositionPicker template={template} skipFirst={skipFirst} onChange={setSkipFirst} />}
-          <ErrorMessage error={print.error} />
-          <Button variant="primary" size="large" disabled={!template || print.isPending} onClick={() => print.mutate()}>{print.isPending ? "Making PDF…" : "Make PDF"}</Button>
-        </Card>
-        {template && (
-          <Card>
-            <h2 className="lf-card__title">Preview</h2>
-            {boxId && whatToPrint === "box" ? (
-              <p className="text-small text-muted-foreground">One label for the box itself, using its name, ID and QR code.</p>
-            ) : (
-              <PrintPreview template={template} itemIds={itemIds} boxId={boxId} copies={copies} />
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <Card>
+              <CardTitle>1 · Choose a template</CardTitle>
+              <TemplatePicker templates={templates.data ?? []} chosenId={template?.id ?? null} sampleRow={sampleRows.data?.[0]} onChoose={(chosenId) => { setTemplateId(chosenId); setSkipFirst(0); }} />
+            </Card>
+            {template && (
+              <Card>
+                <CardTitle>2 · Check the labels</CardTitle>
+                <PrintPreview template={template} itemIds={itemIds} boxId={null} copies={copies} />
+                {entries.length > itemIds.length && (
+                  <p className="mt-2 text-caption text-muted-foreground">
+                    Plus {entries.length - itemIds.length} {entries.length - itemIds.length === 1 ? "label" : "labels"} for boxes or shelves, with their name, ID and QR code.
+                  </p>
+                )}
+              </Card>
             )}
-          </Card>
-        )}
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <Card className="flex flex-col gap-4">
+              <CardTitle>3 · Print</CardTitle>
+              <Field label="Copies of each"><Input type="number" min={1} max={20} value={copies} onChange={(event) => setCopies(Math.max(1, Number(event.target.value)))} /></Field>
+              {template && <StartPositionPicker template={template} skipFirst={skipFirst} onChange={setSkipFirst} />}
+              <ErrorMessage error={print.error} />
+              <Button variant="primary" size="large" disabled={!template || print.isPending} onClick={() => print.mutate()}>
+                {print.isPending ? "Making PDF…" : `Print ${labelCount} ${labelCount === 1 ? "label" : "labels"}`}
+              </Button>
+              <p className="text-caption text-muted-foreground">Makes one PDF for any printer. Labels stay in the queue until you say they printed.</p>
+            </Card>
+            <QueueList entries={entries} />
+          </div>
         </div>
       )}
     </>

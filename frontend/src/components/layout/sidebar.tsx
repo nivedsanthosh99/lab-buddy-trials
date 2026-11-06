@@ -5,6 +5,7 @@ import { NavLink } from "react-router";
 
 import { scanningApi } from "@/api/scanning";
 import { usePermissions, useSession } from "@/features/auth/session";
+import { useLabelQueue } from "@/features/labels/queue/use-label-queue";
 import { cn } from "@/lib/cn";
 
 import { FOOTER_LINKS, NAVIGATION_GROUPS, useLinkFilter, type NavigationLink } from "./navigation";
@@ -22,7 +23,8 @@ export function Sidebar({ isCollapsed, onToggleCollapsed, onNavigate }: SidebarP
     enabled: permissions.hasAnywhere("items.add"),
     refetchInterval: 60_000,
   });
-  const pendingCount = pendingScans.data?.count ?? 0;
+  const labelQueue = useLabelQueue();
+  const counts = { pendingScans: pendingScans.data?.count ?? 0, labelQueue: labelQueue.data?.count ?? 0 };
 
   return (
     <nav aria-label="Main" className="flex h-full flex-col px-3 py-4">
@@ -48,7 +50,7 @@ export function Sidebar({ isCollapsed, onToggleCollapsed, onNavigate }: SidebarP
                 <p className="mb-1.5 mt-4 px-2.5 text-caption font-bold uppercase tracking-[.06em] text-muted-foreground">{group.title}</p>
               )}
               {links.map((link) => (
-                <SidebarLink key={link.to} link={link} isCollapsed={isCollapsed} badge={link.showsPendingCount ? pendingCount : undefined} onNavigate={onNavigate} />
+                <SidebarLink key={link.to} link={link} isCollapsed={isCollapsed} badge={link.countBadge ? counts[link.countBadge] : undefined} onNavigate={onNavigate} />
               ))}
             </div>
           );

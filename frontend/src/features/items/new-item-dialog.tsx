@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
+import { QueueNewItemsCheckbox } from "@/features/labels/queue/add-to-queue";
+import { useQueueNewItems } from "@/features/labels/queue/use-label-queue";
 import { ContainerPicker, resolveChosenSlot, type ChosenPlace } from "@/features/storage/container-picker";
 
 import { useItemTypes } from "./use-item-types";
@@ -29,6 +31,7 @@ export function NewItemDialog({ open, onOpenChange, initialBarcode = "", initial
   const [itemTypeId, setItemTypeId] = useState("");
   const [barcode, setBarcode] = useState(initialBarcode);
   const [place, setPlace] = useState<ChosenPlace>(initialPlace ?? { storageNodeId: null, slotText: "" });
+  const labelQueue = useQueueNewItems();
 
   const create = useMutation({
     mutationFn: async () => {
@@ -41,7 +44,11 @@ export function NewItemDialog({ open, onOpenChange, initialBarcode = "", initial
         storage_node: place.storageNodeId, slot_row: slot?.slot_row ?? null, slot_column: slot?.slot_column ?? null,
       });
     },
-    onSuccess: (item) => { onCreated(item); onOpenChange(false); },
+    onSuccess: (item) => {
+      labelQueue.queueNewItems([item.id]);
+      onCreated(item);
+      onOpenChange(false);
+    },
   });
   const submit = (event: FormEvent) => { event.preventDefault(); create.mutate(); };
 
@@ -57,6 +64,7 @@ export function NewItemDialog({ open, onOpenChange, initialBarcode = "", initial
         </Field>
         <Field label="Barcode on the tube" optional><Input value={barcode} onChange={(event) => setBarcode(event.target.value)} /></Field>
         <ContainerPicker value={place} onChange={setPlace} label="Where" allowNone />
+        <QueueNewItemsCheckbox isOn={labelQueue.isOn} setIsOn={labelQueue.setIsOn} />
         <ErrorMessage error={create.error} />
         <Button variant="primary" type="submit" disabled={create.isPending}>Add</Button>
       </form>

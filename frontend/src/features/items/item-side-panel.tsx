@@ -5,6 +5,7 @@ import { TypePill } from "@/components/data/type-pill";
 import { ErrorMessage } from "@/components/ui/alert";
 import { Loading } from "@/components/ui/page";
 import { SidePanel } from "@/components/ui/side-panel";
+import { AddToQueueButton } from "@/features/labels/queue/add-to-queue";
 import { usePermissions, useSession } from "@/features/auth/session";
 import { formatDate, formatQuantity } from "@/lib/format";
 
@@ -34,6 +35,7 @@ export function ItemSidePanel({ itemId, onClose }: { itemId: number; onClose: ()
             <TypePill presetKey={details.item_type_preset} name={details.item_type_name} />
             <h2 className="text-h3">{details.name}</h2>
             <div className="flex flex-wrap items-center gap-2"><StatusBadge status={details.status} /><SampleId value={details.short_id} /></div>
+            {!details.deleted_at && <AddToQueueButton itemIds={[details.id]} size="small" />}
             {details.location && <LocationPath segments={details.location.slot_name ? [...details.location.breadcrumb, details.location.slot_name] : details.location.breadcrumb} />}
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-y border-border py-3 text-small">

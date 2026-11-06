@@ -56,3 +56,30 @@ class LabelTemplate(LabScopedModel):
     @property
     def labels_per_page(self):
         return 1 if self.layout == self.LAYOUT_ROLL else self.columns * self.rows
+
+
+class LabelQueueEntry(LabScopedModel):
+    """Something waiting to have its label printed: an item, or a box or other location.
+
+    Each person has their own queue. Labels are added from anywhere in the
+    app and printed together, as one PDF.
+    """
+
+    user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="+")
+    item = models.ForeignKey("items.Item", on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    storage_node = models.ForeignKey(
+        "storage.StorageNode", on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["added_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "item"], name="one_queue_entry_per_item"),
+            models.UniqueConstraint(fields=["user", "storage_node"], name="one_queue_entry_per_location"),
+            models.CheckConstraint(
+                condition=models.Q(item__isnull=False, storage_node__isnull=True)
+                | models.Q(item__isnull=True, storage_node__isnull=False),
+                name="queue_entry_is_item_or_location",
+            ),
+        ]

@@ -1,11 +1,12 @@
 import { LocationPath, SampleId } from "@labfetch/ui";
-import { Lock, Pencil, Printer } from "lucide-react";
+import { Lock, Pencil } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { TypePill } from "@/components/data/type-pill";
 import { Alert, ErrorMessage } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { AddToQueueButton } from "@/features/labels/queue/add-to-queue";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Loading, PageHeader } from "@/components/ui/page";
@@ -63,7 +64,7 @@ export function ItemPage() {
         }
         actions={
           <>
-            <Link to={`/labels?items=${details.id}`}><Button><Printer aria-hidden className="h-4 w-4" /> Print label</Button></Link>
+            {!details.deleted_at && <AddToQueueButton itemIds={[details.id]} />}
             {canEdit && !details.deleted_at && <Button onClick={() => setIsEditing(true)}><Pencil aria-hidden className="h-4 w-4" /> Edit</Button>}
           </>
         }
