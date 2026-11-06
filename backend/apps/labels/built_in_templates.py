@@ -1,9 +1,10 @@
 """Label templates every lab starts with. Each is a real, filled-in layout.
 
-They all use QR codes, because a phone reads them: no barcode reader needed.
-Tiny labels encode just the short ID (the smallest QR code there is, 21×21
-squares), which LabFetch's own scanner understands; bigger ones hold the
-full link, so any phone camera app opens the item.
+None of them needs a barcode reader. Most use QR codes; bigger ones hold the
+full link, so any phone camera app opens the item, and small ones just the
+short ID, which LabFetch's own scanner understands. The cryo cap uses Data
+Matrix: a square 2D code that LabFetch's phone scanner also reads, with
+14×14 squares instead of a QR code's 23×23, so it prints much bigger.
 
 Positions are written in millimetres here for readability and stored in
 pixels at 96 dpi, the unit the designer and the PDF both use.
@@ -50,7 +51,7 @@ BUILT_IN_LABEL_TEMPLATES = {
     "cryo_cap": {
         "name": "Cryo cap",
         "stock_key": "cryovial_cap",
-        "elements": [element("code", "qr", 1.45, 1.45, 6.6, 6.6, code_value="short_id")],
+        "elements": [element("code", "datamatrix", 1.45, 1.45, 6.6, 6.6, code_value="short_id")],
     },
     "box_bottle": {
         "name": "Box / bottle",
@@ -131,6 +132,13 @@ def stock_settings(stock_key):
     }
 
 
+# Earlier built-in designs. A template still exactly like one of these was
+# never edited, so it moves to the current design.
+EARLIER_DESIGNS = {
+    "cryo_cap": [[element("code", "qr", 1.45, 1.45, 6.6, 6.6, code_value="short_id")]],
+}
+
+
 def create_built_in_label_templates(lab):
     for template_key, template in BUILT_IN_LABEL_TEMPLATES.items():
         saved, was_created = LabelTemplate.objects.get_or_create(
@@ -142,10 +150,12 @@ def create_built_in_label_templates(lab):
                 **stock_settings(template["stock_key"]),
             },
         )
-        # A built-in nobody has edited (still version 1) follows the current
-        # design. One someone saved is theirs and is never touched.
-        if not was_created and saved.version == 1 and saved.elements != template["elements"]:
+        # A built-in nobody has edited (still version 1, or exactly an earlier
+        # built-in design) follows the current design. One someone changed is
+        # theirs and is never touched.
+        is_unedited = saved.version == 1 or saved.elements in EARLIER_DESIGNS.get(template_key, [])
+        if not was_created and is_unedited and saved.elements != template["elements"]:
             saved.name = template["name"]
             saved.elements = template["elements"]
-            saved.version = 2
+            saved.version += 1
             saved.save(update_fields=["name", "elements", "version"])

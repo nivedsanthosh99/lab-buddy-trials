@@ -32,7 +32,7 @@ STOCK_LIBRARY = [
         "width_mm": 9.5,
         "height_mm": 9.5,
         "shape": "circle",
-        "note": "Only a small code fits: a QR code of the short ID (or Data Matrix, if you have a 2D barcode reader).",
+        "note": "Only a tiny code fits. Data Matrix gives the biggest squares; LabFetch's phone scanner reads it.",
     },
     {
         "key": "cryovial_cap_large",

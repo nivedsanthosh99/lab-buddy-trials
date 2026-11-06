@@ -1,5 +1,9 @@
 from apps.items.services.creation import create_item
-from apps.labels.built_in_templates import BUILT_IN_LABEL_TEMPLATES, create_built_in_label_templates
+from apps.labels.built_in_templates import (
+    BUILT_IN_LABEL_TEMPLATES,
+    EARLIER_DESIGNS,
+    create_built_in_label_templates,
+)
 from apps.labels.codes import qr_modules
 from apps.labels.models import LabelQueueEntry, LabelTemplate
 from apps.scanning.resolving import extract_code
@@ -56,20 +60,25 @@ def test_capital_links_from_labels_are_understood():
     assert extract_code("https://lab.example.org/q/k7qm2xrp") == "k7qm2xrp"
 
 
-def test_built_in_templates_use_qr_codes_and_unedited_ones_are_updated(lab):
+def test_built_in_templates_need_no_barcode_reader_and_unedited_ones_are_updated(lab):
     for template in BUILT_IN_LABEL_TEMPLATES.values():
-        assert {element["kind"] for element in template["elements"]} & {"barcode", "datamatrix"} == set()
+        assert "barcode" not in {element["kind"] for element in template["elements"]}
 
     cap = LabelTemplate.objects.get(lab=lab, built_in_key="cryo_cap")
-    cap.elements = [{**cap.elements[0], "kind": "datamatrix"}]
+    assert cap.elements[0]["kind"] == "datamatrix"
+
+    # A cap moved to QR by the earlier upgrade, never edited since: moves on.
+    cap.elements = EARLIER_DESIGNS["cryo_cap"][0]
+    cap.version = 2
+    cap.save()
+    create_built_in_label_templates(lab)
+    cap.refresh_from_db()
+    assert (cap.elements[0]["kind"], cap.version) == ("datamatrix", 3)
+
+    # Someone saved their own design: left alone.
+    cap.elements = [{**cap.elements[0], "kind": "qr", "x": 10}]
+    cap.version = 4
     cap.save()
     create_built_in_label_templates(lab)
     cap.refresh_from_db()
     assert cap.elements[0]["kind"] == "qr"
-
-    cap.version = 3  # Someone saved their own version: left alone.
-    cap.elements = [{**cap.elements[0], "kind": "datamatrix"}]
-    cap.save()
-    create_built_in_label_templates(lab)
-    cap.refresh_from_db()
-    assert cap.elements[0]["kind"] == "datamatrix"
