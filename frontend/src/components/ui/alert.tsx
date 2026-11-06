@@ -7,6 +7,7 @@ const alertStyles = {
   error: { icon: AlertTriangle, style: "bg-danger-bg text-danger-text" },
   success: { icon: CheckCircle2, style: "bg-success-bg text-success-text" },
   info: { icon: Info, style: "bg-info-bg text-info-text" },
+  warning: { icon: AlertTriangle, style: "bg-[var(--lf-warning-bg)] text-[var(--lf-warning-text)]" },
 };
 
 export function Alert({ tone = "info", children }: { tone?: keyof typeof alertStyles; children: ReactNode }) {

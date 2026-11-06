@@ -44,7 +44,9 @@ export const itemsApi = {
   itemTypes: () => api.get<ItemType[]>("item-types/"),
   createItemType: (name: string) => api.post<ItemType>("item-types/", { name }),
   addField: (itemTypeId: number, field: { key: string; label: string; kind: string; choices?: string[] }) => api.post(`item-types/${itemTypeId}/fields/`, field),
-  removeField: (itemTypeId: number, fieldId: number) => api.delete(`item-types/${itemTypeId}/fields/${fieldId}/`),
+  /** `confirmName` is the field's name typed back; needed when items have values in it. */
+  removeField: (itemTypeId: number, fieldId: number, confirmName = "") =>
+    api.delete(`item-types/${itemTypeId}/fields/${fieldId}/?confirm=${encodeURIComponent(confirmName)}`),
   lots: (typedText: string) => api.get<{ id: number; lot_number: string; vendor: string }[]>("lots/", { q: typedText }),
   qrCodeUrl: (itemId: number) => `/api/qr/items/${itemId}.svg`,
   publicLinks: (itemId: number) => api.get<PublicLink[]>(`items/${itemId}/public-links/`),

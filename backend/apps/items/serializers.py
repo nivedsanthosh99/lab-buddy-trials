@@ -9,9 +9,16 @@ from apps.storage.slots import slot_name
 
 
 class FieldDefinitionSerializer(serializers.ModelSerializer):
+    # How many items have a value in this field, so changes can be warned about.
+    items_with_value = serializers.SerializerMethodField()
+
     class Meta:
         model = FieldDefinition
-        fields = ["id", "key", "label", "kind", "choices", "sort_order"]
+        fields = ["id", "key", "label", "kind", "choices", "sort_order", "items_with_value"]
+
+    def get_items_with_value(self, definition):
+        usage = self.context.get("type_usage", {}).get(definition.item_type_id, {})
+        return usage.get("values_by_key", {}).get(definition.key, 0)
 
     def validate_choices(self, choices):
         if not isinstance(choices, list) or len(choices) > 100:
@@ -21,11 +28,15 @@ class FieldDefinitionSerializer(serializers.ModelSerializer):
 
 class ItemTypeSerializer(serializers.ModelSerializer):
     field_definitions = FieldDefinitionSerializer(many=True, read_only=True)
+    item_count = serializers.SerializerMethodField()
 
     class Meta:
         model = ItemType
-        fields = ["id", "name", "preset_key", "description", "field_definitions"]
+        fields = ["id", "name", "preset_key", "description", "field_definitions", "item_count"]
         read_only_fields = ["preset_key"]
+
+    def get_item_count(self, item_type):
+        return self.context.get("type_usage", {}).get(item_type.pk, {}).get("item_count", 0)
 
 
 class LotSerializer(serializers.ModelSerializer):
