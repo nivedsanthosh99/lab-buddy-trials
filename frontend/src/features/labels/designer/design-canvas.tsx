@@ -6,6 +6,7 @@ import { ElementVisual } from "./element-visual";
 import { clampToLabel, elementWarnings, SAFE_MARGIN_PX, usableWidth, type LabelSize } from "./geometry";
 import { LabelFace } from "./label-face";
 import { Rulers } from "./rulers";
+import { blockingElement, moveWithoutOverlap } from "./overlap";
 import { snapToGuides, type Guides } from "./snapping";
 import { usePointerDrag } from "./use-pointer-drag";
 
@@ -18,10 +19,12 @@ type DesignCanvasProps = {
   onSelect: (elementId: string | null) => void;
   onBeginChange: () => void;
   onLiveChange: (elements: LabelElement[]) => void;
+  /** Elements that overlap another (left over from older designs): outlined in red. */
+  overlappingIds?: Set<string>;
 };
 
 /** The label at true scale × zoom. Drag to move, pull the corner to resize, click empty space to deselect. */
-export function DesignCanvas({ size, elements, row, zoom, selectedId, onSelect, onBeginChange, onLiveChange }: DesignCanvasProps) {
+export function DesignCanvas({ size, elements, row, zoom, selectedId, onSelect, onBeginChange, onLiveChange, overlappingIds }: DesignCanvasProps) {
   const startDrag = usePointerDrag(zoom);
   const [guides, setGuides] = useState<Guides>({ vertical: [], horizontal: [] });
 
@@ -31,13 +34,17 @@ export function DesignCanvas({ size, elements, row, zoom, selectedId, onSelect, 
     onSelect(element.id);
     onBeginChange();
     const others = elements.filter((other) => other.id !== element.id);
+    // Where the element last was without overlapping anything: it slides
+    // along whatever is in its way, and never ends up on top of it.
+    let lastFree = element;
     startDrag(
       event,
       (deltaX, deltaY) => {
         const moved = clampToLabel({ ...element, x: element.x + deltaX, y: element.y + deltaY }, size);
         const snapped = snapToGuides(moved, others, size);
+        lastFree = moveWithoutOverlap(lastFree, clampToLabel(snapped.element, size), others);
         setGuides(snapped.guides);
-        onLiveChange(replace(clampToLabel(snapped.element, size)));
+        onLiveChange(replace(lastFree));
       },
       () => setGuides({ vertical: [], horizontal: [] }),
     );
@@ -48,6 +55,8 @@ export function DesignCanvas({ size, elements, row, zoom, selectedId, onSelect, 
     event.stopPropagation();
     onBeginChange();
     const isSquareCode = element.kind === "qr" || element.kind === "datamatrix";
+    const others = elements.filter((other) => other.id !== element.id);
+    let lastFree = element;
     startDrag(
       event,
       (deltaX, deltaY, shiftKey) => {
@@ -57,7 +66,12 @@ export function DesignCanvas({ size, elements, row, zoom, selectedId, onSelect, 
           const ratio = element.height / element.width;
           height = width * ratio;
         }
-        onLiveChange(replace(clampToLabel({ ...element, width, height }, size)));
+        // Growing stops at the neighbouring element (just one side, if only one is blocked).
+        const wanted = clampToLabel({ ...element, width, height }, size);
+        lastFree = isSquareCode || shiftKey
+          ? (blockingElement(wanted, others) ? lastFree : wanted)
+          : moveWithoutOverlap(lastFree, wanted, others);
+        onLiveChange(replace(lastFree));
       },
       () => undefined,
     );
@@ -91,7 +105,7 @@ export function DesignCanvas({ size, elements, row, zoom, selectedId, onSelect, 
                     className="absolute cursor-move rounded-[2px] outline-none"
                     style={{
                       left: element.x * zoom, top: element.y * zoom, width: element.width * zoom, height: Math.max(element.height * zoom, 6),
-                      boxShadow: isSelected ? "0 0 0 2px var(--lf-primary)" : warnings.length ? "0 0 0 1.5px var(--lf-warning)" : "0 0 0 1px rgb(114 99 184 / .25)",
+                      boxShadow: overlappingIds?.has(element.id) ? "0 0 0 2px var(--lf-danger)" : isSelected ? "0 0 0 2px var(--lf-primary)" : warnings.length ? "0 0 0 1.5px var(--lf-warning)" : "0 0 0 1px rgb(114 99 184 / .25)",
                     }}
                   >
                     {isSelected && (

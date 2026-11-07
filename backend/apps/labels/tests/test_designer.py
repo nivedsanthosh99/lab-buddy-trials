@@ -109,3 +109,23 @@ def test_sample_rows_for_chosen_items_skip_hidden_ones(lab, owner, freezer_with_
     assert [row["item_id"] for row in rows] == [shared.pk]
     box_rows = researcher.get("/api/labels/sample-rows/", {"box": box.pk}).json()
     assert [row["values"]["slot"] for row in box_rows] == ["A1"]
+
+
+def test_elements_may_not_overlap(lab, owner, client_for):
+    from apps.labels.built_in_templates import BUILT_IN_LABEL_TEMPLATES
+    from apps.labels.elements import overlapping_pairs
+
+    for template in BUILT_IN_LABEL_TEMPLATES.values():
+        assert overlapping_pairs(template["elements"]) == []
+
+    template = LabelTemplate.objects.filter(lab=lab).first()
+    first = {"id": "a", "kind": "text", "text": "One", "x": 4, "y": 4, "width": 40, "height": 12}
+    touching = {**first, "id": "b", "text": "Two", "x": 44}
+    overlapping = {**first, "id": "c", "text": "Three", "x": 30}
+    client = client_for(owner)
+    address = f"/api/labels/templates/{template.pk}/"
+
+    assert client.patch(address, {"elements": [first, touching]}, format="json").status_code == 200
+    refused = client.patch(address, {"elements": [first, overlapping]}, format="json")
+    assert refused.status_code == 400
+    assert "overlap" in str(refused.json())

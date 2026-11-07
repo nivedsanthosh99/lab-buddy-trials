@@ -16,6 +16,7 @@ import { usePermissions } from "@/features/auth/session";
 import { DesignerWorkspace } from "./designer-workspace";
 import { countOf, tidyMm } from "./geometry";
 import { PLACEHOLDER_ROW } from "./element-visual";
+import { overlappingPairs } from "./overlap";
 import { TemplateList } from "./template-list";
 import { useDesignHistory } from "./use-design-history";
 
@@ -38,6 +39,7 @@ export function LabelDesignerPage() {
   const [draft, setDraft] = useState<LabelTemplate | null>(null);
   const history = useDesignHistory([]);
   const isWide = useIsWideScreen();
+  const hasOverlaps = overlappingPairs(history.elements).length > 0;
 
   // Open a template: start a fresh draft and a fresh undo history.
   useEffect(() => {
@@ -146,8 +148,8 @@ export function LabelDesignerPage() {
                   <Button
                     size="small"
                     variant={hasUnsavedChanges ? "primary" : "secondary"}
-                    disabled={!hasUnsavedChanges || save.isPending}
-                    title={hasUnsavedChanges ? undefined : "Nothing has changed since the last save."}
+                    disabled={!hasUnsavedChanges || save.isPending || hasOverlaps}
+                    title={hasOverlaps ? "Some elements overlap: move them apart first." : hasUnsavedChanges ? undefined : "Nothing has changed since the last save."}
                     onClick={() => save.mutate()}
                   >
                     {hasUnsavedChanges ? "Save changes" : <><Check aria-hidden className="h-3.5 w-3.5" /> Saved</>}

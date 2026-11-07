@@ -9,6 +9,7 @@ import { DesignCanvas } from "./design-canvas";
 import { ElementPalette } from "./element-palette";
 import { clampToLabel, labelSizeOf, tidyMm } from "./geometry";
 import { elementName, Inspector } from "./inspector";
+import { blockingElement, overlappingPairs, placeInFreeSpace } from "./overlap";
 import { PrinterPicker } from "./printer-picker";
 import { makeElement, newElementId } from "./new-elements";
 import { StockPicker } from "./stock-picker";
@@ -70,20 +71,36 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
   const selected = elements.find((element) => element.id === selectedId) ?? null;
   const row = sampleRows[rowIndex] ?? sampleRows[0];
 
+  // Why the last change was refused (elements never overlap), shown under the label.
+  const [layoutNote, setLayoutNote] = useState<string | null>(null);
+  const overlapping = overlappingPairs(elements);
+
   const updateSelected = (changes: Partial<LabelElement>) => {
     if (!selected || readOnly) return;
-    history.change(elements.map((element) => (element.id === selected.id ? clampToLabel({ ...element, ...changes }, size) : element)));
+    const updated = clampToLabel({ ...selected, ...changes }, size);
+    const blocker = blockingElement(updated, elements);
+    // Moving out of an existing overlap is always allowed; moving into one isn't.
+    if (blocker && !blockingElement(selected, elements)) {
+      setLayoutNote(`That would overlap the ${elementName(blocker, fields)}. Move or shrink one of them first.`);
+      return;
+    }
+    setLayoutNote(null);
+    history.change(elements.map((element) => (element.id === selected.id ? updated : element)));
   };
-  const add = (kind: LabelElementKind, field?: string) => {
-    const element = clampToLabel(makeElement(kind, size, elements, field), size);
-    history.change([...elements, element]);
-    setSelectedId(element.id);
+  const placeNew = (element: LabelElement) => {
+    const placed = placeInFreeSpace(element, elements, size);
+    if (!placed) {
+      setLayoutNote("There's no free space on the label for that. Make room by shrinking or deleting something.");
+      return;
+    }
+    setLayoutNote(null);
+    history.change([...elements, placed]);
+    setSelectedId(placed.id);
   };
+  const add = (kind: LabelElementKind, field?: string) => placeNew(makeElement(kind, size, elements, field));
   const duplicate = () => {
     if (!selected || readOnly) return;
-    const copy = clampToLabel({ ...selected, id: newElementId(), x: selected.x + 6, y: selected.y + 6 }, size);
-    history.change([...elements, copy]);
-    setSelectedId(copy.id);
+    placeNew({ ...selected, id: newElementId(), x: selected.x, y: selected.y + selected.height });
   };
   const remove = () => { if (selected && !readOnly) { history.change(elements.filter((element) => element.id !== selected.id)); setSelectedId(null); } };
   const restack = (direction: 1 | -1) => {
@@ -144,6 +161,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
             elements={elements}
             row={row!}
             zoom={zoom}
+            overlappingIds={new Set(overlapping.flat().map((element) => element.id))}
             selectedId={selectedId}
             onSelect={setSelectedId}
             onBeginChange={readOnly ? () => undefined : history.beginChange}
@@ -154,6 +172,13 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
           </p>
         </div>
 
+        {overlapping.length > 0 && (
+          <p role="alert" className="rounded-md px-3 py-2 text-small" style={{ background: "var(--lf-danger-bg)", color: "var(--lf-danger-text)" }}>
+            ⚠ {overlapping.map(([first, second]) => `the ${elementName(first, fields)} and the ${elementName(second, fields)}`).join("; ")} overlap
+            (outlined in red). Move one apart: a label with overlapping elements can't be saved.
+          </p>
+        )}
+        {layoutNote && <p role="status" className="rounded-md px-3 py-2 text-small" style={{ background: "var(--lf-warning-bg)", color: "var(--lf-warning-text)" }}>{layoutNote}</p>}
         {selected && !readOnly ? (
           <div className="flex flex-wrap items-center gap-2 rounded-md border border-[var(--lf-primary)] bg-card px-3 py-2 text-small" role="toolbar" aria-label="Selected element">
             <span className="min-w-0 flex-1 truncate"><span className="text-muted-foreground">Selected:</span> <strong>{elementName(selected, fields)}</strong></span>

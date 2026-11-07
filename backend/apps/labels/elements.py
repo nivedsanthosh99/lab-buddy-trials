@@ -75,4 +75,32 @@ def clean_elements(submitted_elements):
         raise serializers.ValidationError(f"A label can have at most {MAXIMUM_ELEMENTS} elements.")
     form = ElementSerializer(data=submitted_elements, many=True)
     form.is_valid(raise_exception=True)
-    return form.validated_data
+    elements = form.validated_data
+    clashes = overlapping_pairs(elements)
+    if clashes:
+        described = "; ".join(f"“{describe(first)}” and “{describe(second)}”" for first, second in clashes[:3])
+        raise serializers.ValidationError(f"Elements on a label can't overlap: {described}. Move them apart.")
+    return elements
+
+
+# Less shared area than this (in px) counts as touching, not overlapping. Same as the designer.
+TOUCHING_TOLERANCE_PX = 0.5
+
+
+def overlapping_pairs(elements):
+    pairs = []
+    for index, first in enumerate(elements):
+        for second in elements[index + 1 :]:
+            shared_width = min(first["x"] + first["width"], second["x"] + second["width"]) - max(first["x"], second["x"])
+            shared_height = min(first["y"] + first["height"], second["y"] + second["height"]) - max(
+                first["y"], second["y"]
+            )
+            if shared_width > TOUCHING_TOLERANCE_PX and shared_height > TOUCHING_TOLERANCE_PX:
+                pairs.append((first, second))
+    return pairs
+
+
+def describe(element):
+    if element["kind"] == "field":
+        return f"{element.get('field', '')} field"
+    return element.get("text") or element["kind"]
