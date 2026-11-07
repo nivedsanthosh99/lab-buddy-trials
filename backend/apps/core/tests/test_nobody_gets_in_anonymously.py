@@ -43,6 +43,7 @@ def test_route_needs_sign_in(route_name, route, lab, owner, freezer_with_box):
         "<int:grant_id>",
         "<int:job_id>",
         "<int:scan_id>",
+        "<int:list_id>",
         "<int:link_id>",
         "<int:template_id>",
         "<int:item_type_id>",
