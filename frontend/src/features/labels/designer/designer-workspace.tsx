@@ -1,5 +1,5 @@
 import { Redo2, Undo2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import type { LabelElement, LabelElementKind, LabelSampleRow, LabelStock, LabelTemplate } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -32,12 +32,16 @@ type DesignerWorkspaceProps = {
   sampleRows: LabelSampleRow[];
   readOnly: boolean;
   onChangeStock: (fields: StockFields) => void;
+  /** The Save button, kept in the toolbar right above the canvas. */
+  saveButton?: ReactNode;
 };
 
 /** The middle and right panels: stock, canvas, palette and inspector for one template. */
-export function DesignerWorkspace({ template, history, stocks, fields, codeValues, sampleRows, readOnly, onChangeStock }: DesignerWorkspaceProps) {
+export function DesignerWorkspace({ template, history, stocks, fields, codeValues, sampleRows, readOnly, onChangeStock, saveButton }: DesignerWorkspaceProps) {
   const size = labelSizeOf(template);
   const [zoom, setZoom] = useState(() => startingZoom(size.widthPx));
+  // A new label size gets a fitting zoom again, so a small label doesn't sit tiny in a big empty area.
+  useEffect(() => setZoom(startingZoom(size.widthPx)), [size.widthPx]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rowIndex, setRowIndex] = useState(0);
   const { elements } = history;
@@ -79,9 +83,12 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
   useDesignerKeys(keys);
 
   return (
-    <div className="grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1fr)_260px]">
-      <Card className="min-w-0 !gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    // Wide screens: canvas on the left, label size and settings beside it.
+    // Narrower: label size first (the first thing to choose), then canvas, then settings.
+    <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_272px] xl:grid-rows-[auto_1fr]">
+      <Card className="min-w-0 !gap-4 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+        {/* Stays in view while scrolling: save, undo and zoom are always at hand. */}
+        <div className="sticky top-[var(--header-height,4rem)] z-10 -mx-2 -mt-2 flex flex-wrap items-center justify-between gap-3 rounded-md bg-card px-2 py-2">
           <div role="radiogroup" aria-label="Zoom" className="flex gap-1">
             {ZOOMS.map((level) => (
               <button key={level} type="button" role="radio" aria-checked={zoom === level} onClick={() => setZoom(level)} className={`lf-mono rounded-sm px-2 py-1 text-caption ${zoom === level ? "bg-muted font-bold text-primary" : "text-muted-foreground hover:bg-muted"}`}>
@@ -98,10 +105,11 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
           <div className="flex gap-1">
             <Button size="small" onClick={history.undo} disabled={!history.canUndo || readOnly}><Undo2 aria-hidden className="h-3.5 w-3.5" /> Undo</Button>
             <Button size="small" onClick={history.redo} disabled={!history.canRedo || readOnly}><Redo2 aria-hidden className="h-3.5 w-3.5" /> Redo</Button>
+            {saveButton}
           </div>
         </div>
 
-        <div className="overflow-auto rounded-md bg-[repeating-linear-gradient(45deg,transparent_0_8px,rgb(0_0_0/.025)_8px_16px)] p-6">
+        <div className="overflow-auto rounded-md bg-muted p-6">
           {elements.length === 0 && <p className="mb-3 text-small text-muted-foreground">Add fields from “Place on label” to begin.</p>}
           <DesignCanvas
             size={size}
@@ -114,7 +122,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
             onLiveChange={readOnly ? () => undefined : history.changeWithoutHistory}
           />
           <p className="lf-mono mt-3 text-caption text-muted-foreground">
-            {tidyMm(template.label_width_mm)} × {tidyMm(template.label_height_mm)} mm{size.printableWidthPx ? ` · printable ${tidyMm(template.printable_width_mm ?? 0)} mm, rest is clear tail` : ""} · dashed line = 1 mm safe margin
+            {tidyMm(template.label_width_mm)} × {tidyMm(template.label_height_mm)} mm{size.printableWidthPx ? ` · printable ${tidyMm(template.printable_width_mm ?? 0)} mm; the hatched part is the clear tail that wraps over the print` : ""} · dashed line = 1 mm safe margin
           </p>
         </div>
 
@@ -122,9 +130,8 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
         <ElementPalette fields={fields} elements={elements} onAdd={add} disabled={readOnly} />
       </Card>
 
-      <div className="flex flex-col gap-5">
-        <Card><StockPicker template={template} elements={elements} stocks={stocks} disabled={readOnly} onChangeStock={(stockFields, keptElements) => { onChangeStock(stockFields); history.change(keptElements); }} /></Card>
-        <Card>
+      <Card className="order-first self-start xl:order-none xl:col-start-2 xl:row-start-1"><StockPicker template={template} elements={elements} stocks={stocks} disabled={readOnly} onChangeStock={(stockFields, keptElements) => { onChangeStock(stockFields); history.change(keptElements); }} /></Card>
+      <Card className="self-start xl:col-start-2 xl:row-start-2">
           <Inspector
             element={selected}
             size={size}
@@ -138,8 +145,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
             onBringForward={() => restack(1)}
             onSendBack={() => restack(-1)}
           />
-        </Card>
-      </div>
+      </Card>
     </div>
   );
 }

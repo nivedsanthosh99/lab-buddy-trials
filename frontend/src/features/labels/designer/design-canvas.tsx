@@ -67,7 +67,7 @@ export function DesignCanvas({ size, elements, row, zoom, selectedId, onSelect, 
     <div className="inline-flex flex-col">
       <Rulers size={size} zoom={zoom}>
         <div onPointerDown={(event) => { if (event.target === event.currentTarget) onSelect(null); }}>
-          <LabelFace size={size} elements={elements} row={row} scale={zoom}>
+          <LabelFace size={size} elements={elements} row={row} scale={zoom} namesClearTail>
             {/* The 1 mm safe margin: anything outside may be cut off. */}
             <div
               aria-hidden

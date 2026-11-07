@@ -37,6 +37,7 @@ export function LabelDesignerPage() {
   const saved = templates.data?.find((template) => template.id === routeTemplateId) ?? templates.data?.[0];
   const [draft, setDraft] = useState<LabelTemplate | null>(null);
   const history = useDesignHistory([]);
+  const isWide = useIsWideScreen();
 
   // Open a template: start a fresh draft and a fresh undo history.
   useEffect(() => {
@@ -99,24 +100,19 @@ export function LabelDesignerPage() {
         actions={
           <>
             <Link to={draft ? `/labels?template=${draft.id}` : "/labels"}><Button><Printer aria-hidden className="h-4 w-4" /> Print with this</Button></Link>
-            {canEdit && (
-              <Button
-                variant={hasUnsavedChanges ? "primary" : "secondary"}
-                disabled={!hasUnsavedChanges || save.isPending}
-                title={hasUnsavedChanges ? undefined : "Nothing has changed since the last save."}
-                onClick={() => save.mutate()}
-              >
-                {hasUnsavedChanges ? "Save changes" : <><Check aria-hidden className="h-4 w-4" /> Saved</>}
-              </Button>
-            )}
           </>
         }
       />
       {!canEdit && <div className="mb-4"><Alert tone="info">You can look at label designs, but changing them needs the “Create and edit label templates” permission.</Alert></div>}
       <ErrorMessage error={save.error ?? remove.error ?? duplicate.error ?? createBlank.error} />
 
-      <div className="grid gap-5 xl:grid-cols-[232px_minmax(0,1fr)]">
-        <Card className="!gap-3 !p-3 xl:max-h-[calc(100vh-9rem)] xl:overflow-y-auto">
+      <div className="grid gap-5 xl:grid-cols-[200px_minmax(0,1fr)]">
+        {/* Beside the editor on wide screens; folded away above it on smaller ones, so editing comes first. */}
+        <details open={isWide || undefined} className="group xl:contents">
+          <summary className="mb-2 cursor-pointer rounded-md border border-border bg-card px-3 py-2 text-small font-bold xl:hidden">
+            Templates ({templates.data.length}) · New, duplicate, delete
+          </summary>
+        <Card className="!gap-3 !p-3 xl:sticky xl:top-[calc(var(--header-height,4rem)+1rem)] xl:max-h-[calc(100vh-9rem)] xl:self-start xl:overflow-y-auto">
           <TemplateList
             templates={templates.data}
             openId={draft?.id ?? null}
@@ -128,6 +124,7 @@ export function LabelDesignerPage() {
             onDelete={(templateId) => window.confirm("Delete this template? Labels already printed are not affected.") && remove.mutate(templateId)}
           />
         </Card>
+        </details>
         {draft && (
           <div className="flex min-w-0 flex-col gap-3">
             <label className="flex max-w-md items-center gap-2 text-small">
@@ -144,10 +141,36 @@ export function LabelDesignerPage() {
               sampleRows={rows}
               readOnly={!canEdit}
               onChangeStock={(stockFields) => setDraft({ ...draft, ...stockFields })}
+              saveButton={
+                canEdit && (
+                  <Button
+                    size="small"
+                    variant={hasUnsavedChanges ? "primary" : "secondary"}
+                    disabled={!hasUnsavedChanges || save.isPending}
+                    title={hasUnsavedChanges ? undefined : "Nothing has changed since the last save."}
+                    onClick={() => save.mutate()}
+                  >
+                    {hasUnsavedChanges ? "Save changes" : <><Check aria-hidden className="h-3.5 w-3.5" /> Saved</>}
+                  </Button>
+                )
+              }
             />
           </div>
         )}
       </div>
     </>
   );
+}
+
+/** True at Tailwind's xl width (1280 px) and up, where the template list sits beside the editor. */
+function useIsWideScreen() {
+  const query = "(min-width: 1280px)";
+  const [isWide, setIsWide] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setIsWide(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return isWide;
 }
