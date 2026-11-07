@@ -30,6 +30,7 @@ def render_labels_pdf(template, label_contents, *, skip_first=0):
             label_left=position.left_mm * mm,
             label_bottom=page_height - position.top_mm * mm - label_height,
             label_height=label_height,
+            printer_dpi=template.printer_dpi,
         )
 
     canvas.showPage()

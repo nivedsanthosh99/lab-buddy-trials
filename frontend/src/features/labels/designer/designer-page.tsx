@@ -48,7 +48,7 @@ export function LabelDesignerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved?.id, saved?.version]);
 
-  const hasUnsavedChanges = !!draft && !!saved && (JSON.stringify(history.elements) !== JSON.stringify(saved.elements) || draft.name !== saved.name || draft.stock_key !== saved.stock_key || draft.label_width_mm !== saved.label_width_mm || draft.label_height_mm !== saved.label_height_mm || draft.shape !== saved.shape);
+  const hasUnsavedChanges = !!draft && !!saved && (JSON.stringify(history.elements) !== JSON.stringify(saved.elements) || draft.name !== saved.name || draft.stock_key !== saved.stock_key || draft.label_width_mm !== saved.label_width_mm || draft.label_height_mm !== saved.label_height_mm || draft.shape !== saved.shape || draft.printer_dpi !== saved.printer_dpi);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: TEMPLATES_KEY });
   const save = useMutation({
@@ -140,7 +140,7 @@ export function LabelDesignerPage() {
               codeValues={library.code_values}
               sampleRows={rows}
               readOnly={!canEdit}
-              onChangeStock={(stockFields) => setDraft({ ...draft, ...stockFields })}
+              onChangeSettings={(changes) => setDraft({ ...draft, ...changes })}
               saveButton={
                 canEdit && (
                   <Button

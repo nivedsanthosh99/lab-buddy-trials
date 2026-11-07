@@ -40,8 +40,33 @@ def code_module_count(kind, text, side_mm=None):
 
 
 def datamatrix_modules(text):
-    """Data Matrix: the standard for cryovial caps, and the only code that fits on one."""
-    return [[bool(module) for module in row] for row in DataMatrix(text[:MAXIMUM_CODE_TEXT]).matrix]
+    """Data Matrix with its one-square quiet zone: the smallest code for a short ID.
+
+    An 8-character ID is 14×14 squares (16×16 with the quiet zone), against
+    a QR code's 21×21 (23×23), so on a tiny label each square prints bigger.
+    """
+    symbol = [[bool(module) for module in row] for row in DataMatrix(text[:MAXIMUM_CODE_TEXT]).matrix]
+    width = len(symbol[0]) + 2
+    blank_row = [False] * width
+    return [blank_row, *[[False, *row, False] for row in symbol], blank_row]
+
+
+def printer_dot_mm(printer_dpi):
+    return 25.4 / printer_dpi
+
+
+def snapped_square_mm(side_mm, square_count, printer_dpi):
+    """The size of one square when every square is a whole number of printer dots.
+
+    Squares of 3.4 dots print as a mix of 3 and 4 dots, which is what makes
+    small codes unreadable; 3 dots each prints evenly. Returns (square_mm, dots
+    per square); dots is 0 when a square would be smaller than one dot.
+    """
+    dot_mm = printer_dot_mm(printer_dpi)
+    dots_per_square = int(side_mm / square_count / dot_mm + 1e-9)
+    if dots_per_square < 1:
+        return side_mm / square_count, 0
+    return dots_per_square * dot_mm, dots_per_square
 
 
 def modules_to_svg(modules):

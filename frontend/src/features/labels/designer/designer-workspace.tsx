@@ -9,6 +9,7 @@ import { DesignCanvas } from "./design-canvas";
 import { ElementPalette } from "./element-palette";
 import { clampToLabel, labelSizeOf, tidyMm } from "./geometry";
 import { elementName, Inspector } from "./inspector";
+import { PrinterPicker } from "./printer-picker";
 import { makeElement, newElementId } from "./new-elements";
 import { StockPicker } from "./stock-picker";
 import type { StockFields } from "./stock-settings";
@@ -49,13 +50,14 @@ type DesignerWorkspaceProps = {
   codeValues: Record<string, string>;
   sampleRows: LabelSampleRow[];
   readOnly: boolean;
-  onChangeStock: (fields: StockFields) => void;
+  /** Size, shape, page layout and printer: everything about the template but its elements. */
+  onChangeSettings: (changes: Partial<LabelTemplate>) => void;
   /** The Save button, kept in the toolbar right above the canvas. */
   saveButton?: ReactNode;
 };
 
 /** The middle and right panels: stock, canvas, palette and inspector for one template. */
-export function DesignerWorkspace({ template, history, stocks, fields, codeValues, sampleRows, readOnly, onChangeStock, saveButton }: DesignerWorkspaceProps) {
+export function DesignerWorkspace({ template, history, stocks, fields, codeValues, sampleRows, readOnly, onChangeSettings, saveButton }: DesignerWorkspaceProps) {
   const size = labelSizeOf(template);
   const { desk, width: deskWidth } = useDeskWidth();
   const [zoom, setZoom] = useState(() => fittingZoom(size.widthPx, DEFAULT_CANVAS_WIDTH));
@@ -165,7 +167,10 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
         <ElementPalette fields={fields} elements={elements} onAdd={add} disabled={readOnly} />
       </Card>
 
-      <Card className="order-first self-start xl:order-none xl:col-start-2 xl:row-start-1"><StockPicker template={template} elements={elements} stocks={stocks} disabled={readOnly} onChangeStock={(stockFields, keptElements) => { onChangeStock(stockFields); history.change(keptElements); }} /></Card>
+      <Card className="order-first self-start xl:order-none xl:col-start-2 xl:row-start-1">
+        <StockPicker template={template} elements={elements} stocks={stocks} disabled={readOnly} onChangeStock={(stockFields: StockFields, keptElements) => { onChangeSettings(stockFields); history.change(keptElements); }} />
+        <PrinterPicker printerDpi={template.printer_dpi} disabled={readOnly} onChange={(printerDpi) => onChangeSettings({ printer_dpi: printerDpi })} />
+      </Card>
       <Card className="self-start xl:col-start-2 xl:row-start-2">
           <Inspector
             element={selected}
@@ -173,6 +178,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
             fields={fields}
             codeValues={codeValues}
             sampleCodeValues={row?.code_values}
+            printerDpi={template.printer_dpi}
             readOnly={readOnly}
             onChange={updateSelected}
             onDuplicate={duplicate}

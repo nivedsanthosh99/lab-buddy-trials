@@ -8,7 +8,7 @@ Labels always print black on white.
 from reportlab.lib.colors import black, white
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-from apps.labels.codes import code128_barcode, datamatrix_modules, qr_modules
+from apps.labels.codes import code128_barcode, datamatrix_modules, qr_modules, snapped_square_mm
 
 POINTS_PER_PIXEL = 0.75
 POINTS_PER_MM = 72 / 25.4
@@ -20,7 +20,7 @@ FONTS = {
 }
 
 
-def draw_elements(canvas, elements, content, label_left, label_bottom, label_height):
+def draw_elements(canvas, elements, content, label_left, label_bottom, label_height, printer_dpi=300):
     for element in elements:
         box = ElementBox(element, label_left, label_bottom, label_height)
         kind = element["kind"]
@@ -40,6 +40,7 @@ def draw_elements(canvas, elements, content, label_left, label_bottom, label_hei
                 element,
                 content.code_values.get(element.get("code_value", "short_id"), ""),
                 short_id=content.code_values.get("short_id", ""),
+                printer_dpi=printer_dpi,
             )
 
 
@@ -80,7 +81,7 @@ def draw_text(canvas, box, element, text, font_size=None):
         canvas.drawString(box.left, baseline, text)
 
 
-def draw_code(canvas, box, element, value, short_id=""):
+def draw_code(canvas, box, element, value, short_id="", printer_dpi=300):
     text_size = element.get("font_size", 7) * 0.6
     text_space = text_size * 1.3 if element.get("show_code_text") else 0
     code_height = box.height - text_space
@@ -89,7 +90,7 @@ def draw_code(canvas, box, element, value, short_id=""):
     else:
         side_mm = min(box.width, code_height) / POINTS_PER_MM
         modules = qr_modules(value, side_mm) if element["kind"] == "qr" else datamatrix_modules(value)
-        draw_modules(canvas, modules, box, code_height, text_space)
+        draw_modules(canvas, modules, box, code_height, text_space, printer_dpi)
     if text_space:
         # Under the code, the short ID: people read that, not a long link.
         draw_text(
@@ -101,11 +102,16 @@ def draw_code(canvas, box, element, value, short_id=""):
         )
 
 
-def draw_modules(canvas, modules, box, code_height, text_space):
-    side = min(box.width, code_height)
-    module_size = side / len(modules)
-    left = box.left + (box.width - side) / 2
-    top = box.bottom + text_space + code_height - (code_height - side) / 2
+def draw_modules(canvas, modules, box, code_height, text_space, printer_dpi=300):
+    """A 2D code, centred in its box, with every square a whole number of printer dots."""
+    available = min(box.width, code_height)
+    square_mm, _ = snapped_square_mm(available / POINTS_PER_MM, len(modules), printer_dpi)
+    module_size = square_mm * POINTS_PER_MM
+    side = module_size * len(modules)
+    # Start on the printer's dot grid, so squares don't straddle two dots.
+    dot = 72 / printer_dpi
+    left = round((box.left + (box.width - side) / 2) / dot) * dot
+    top = round((box.bottom + text_space + code_height - (code_height - side) / 2) / dot) * dot
     canvas.setFillColor(white)
     canvas.rect(left, top - side, side, side, stroke=0, fill=1)
     canvas.setFillColor(black)

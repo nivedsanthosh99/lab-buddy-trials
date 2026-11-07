@@ -177,6 +177,8 @@ export type LabelTemplate = {
   stock_key: string;
   shape: LabelShape;
   printable_width_mm: string | null;
+  /** The printer's resolution; codes are fitted to whole printer dots. */
+  printer_dpi: number;
   elements: LabelElement[];
   version: number;
   layout: "sheet" | "roll";

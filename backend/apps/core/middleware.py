@@ -3,7 +3,8 @@
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
-        "script-src 'self'",
+        # WebAssembly (the camera's code reader) may run; JavaScript eval still may not.
+        "script-src 'self' 'wasm-unsafe-eval'",
         # Inline styles are allowed because the dialog library adds a small
         # <style> tag to lock page scrolling. Scripts stay strictly 'self'.
         "style-src 'self' 'unsafe-inline'",

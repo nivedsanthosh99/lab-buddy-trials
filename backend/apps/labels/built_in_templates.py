@@ -1,10 +1,10 @@
 """Label templates every lab starts with. Each is a real, filled-in layout.
 
-None of them needs a barcode reader. Most use QR codes; bigger ones hold the
-full link, so any phone camera app opens the item, and small ones just the
-short ID, which LabFetch's own scanner understands. The cryo cap uses Data
-Matrix: a square 2D code that LabFetch's phone scanner also reads, with
-14×14 squares instead of a QR code's 23×23, so it prints much bigger.
+None of them needs a barcode reader. Labels with room hold a QR code of the
+full link, so any phone camera app opens the item. The small cryo vial and
+cap labels hold just the short ID as Data Matrix: a square 2D code that
+LabFetch's phone scanner reads, with 16×16 squares (quiet zone included)
+instead of a QR code's 23×23, so each square prints far bigger.
 
 Positions are written in millimetres here for readability and stored in
 pixels at 96 dpi, the unit the designer and the PDF both use.
@@ -38,11 +38,11 @@ def field(element_id, field_key, x_mm, y_mm, width_mm, height_mm, **settings):
 
 BUILT_IN_LABEL_TEMPLATES = {
     "cryo_vial_2d": {
-        "name": "Cryo vial (QR)",
+        "name": "Cryo vial",
         "stock_key": "cryovial_wrap",
         "elements": [
             field("name", "name", 1, 1, 17, 3.2, font_size=6.5, bold=True),
-            element("code", "qr", 1, 4.4, 7.4, 7.4, code_value="short_id"),
+            element("code", "datamatrix", 1, 4.4, 7.4, 7.4, code_value="short_id"),
             field("lot", "lot", 9.2, 4.6, 8.8, 2.4, font_size=4.5, mono=True),
             field("date", "date", 9.2, 7.1, 8.8, 2.4, font_size=4.5, mono=True),
             field("id", "short_id", 9.2, 9.5, 8.8, 2.4, font_size=4.5, mono=True),
@@ -136,6 +136,15 @@ def stock_settings(stock_key):
 # never edited, so it moves to the current design.
 EARLIER_DESIGNS = {
     "cryo_cap": [[element("code", "qr", 1.45, 1.45, 6.6, 6.6, code_value="short_id")]],
+    "cryo_vial_2d": [
+        [
+            field("name", "name", 1, 1, 17, 3.2, font_size=6.5, bold=True),
+            element("code", "qr", 1, 4.4, 7.4, 7.4, code_value="short_id"),
+            field("lot", "lot", 9.2, 4.6, 8.8, 2.4, font_size=4.5, mono=True),
+            field("date", "date", 9.2, 7.1, 8.8, 2.4, font_size=4.5, mono=True),
+            field("id", "short_id", 9.2, 9.5, 8.8, 2.4, font_size=4.5, mono=True),
+        ]
+    ],
 }
 
 

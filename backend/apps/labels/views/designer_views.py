@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from apps.access.policies import visible_items
 from apps.items.models import Item
-from apps.labels.codes import MAXIMUM_CODE_TEXT, code_module_count, code_svg
+from apps.labels.codes import MAXIMUM_CODE_TEXT, code_module_count, code_svg, snapped_square_mm
 from apps.labels.elements import CODE_VALUES, LABEL_FIELDS
 from apps.labels.pdf.label_content import item_label
 from apps.labels.qr_links import qr_link
@@ -50,15 +50,22 @@ def read_code_query(request):
 
 
 class CodeSizeView(APIView):
-    """GET /api/labels/code-size/?kind=qr&value=…&side_mm=8 — how many squares across, for the size advice."""
+    """GET /api/labels/code-size/?kind=qr&value=…&side_mm=8&dpi=300 — squares and printer dots, for the size advice."""
 
     def get(self, request):
         kind, value, side_mm = read_code_query(request)
+        printer_dpi = request.query_params.get("dpi", "300")
+        printer_dpi = int(printer_dpi) if printer_dpi in {"203", "300", "600"} else 300
         modules = code_module_count(kind, value, side_mm)
+        if not modules or not side_mm:
+            return Response({"modules": modules, "module_mm": None, "dots_per_module": None})
+        square_mm, dots = snapped_square_mm(side_mm, modules, printer_dpi)
         return Response(
             {
                 "modules": modules,
-                "module_mm": round(side_mm / modules, 3) if modules and side_mm else None,
+                "module_mm": round(square_mm, 3),
+                "dots_per_module": dots,
+                "printed_side_mm": round(square_mm * modules, 2),
             }
         )
 

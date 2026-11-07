@@ -26,8 +26,10 @@ export const labelsApi = {
   /** sideMm is the printed size: small QR codes are drawn with fewer, bigger squares. */
   codePictureUrl: (kind: string, value: string, sideMm?: number) =>
     `/api/labels/code.svg?kind=${encodeURIComponent(kind)}&value=${encodeURIComponent(value)}${sideMm ? `&side_mm=${sideMm.toFixed(1)}` : ""}`,
-  codeSize: (kind: string, value: string, sideMm: number) =>
-    api.get<{ modules: number | null; module_mm: number | null }>("labels/code-size/", { kind, value, side_mm: sideMm.toFixed(1) }),
+  codeSize: (kind: string, value: string, sideMm: number, printerDpi: number) =>
+    api.get<{ modules: number | null; module_mm: number | null; dots_per_module: number | null; printed_side_mm?: number }>("labels/code-size/", {
+      kind, value, side_mm: sideMm.toFixed(1), dpi: String(printerDpi),
+    }),
   queue: () => api.get<LabelQueue>("labels/queue/"),
   addToQueue: (addition: QueueAddition) => api.post<LabelQueue>("labels/queue/", addition),
   removeFromQueue: (entryIds: number[]) => api.post<LabelQueue>("labels/queue/remove/", { entry_ids: entryIds }),

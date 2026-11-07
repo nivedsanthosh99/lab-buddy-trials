@@ -23,6 +23,7 @@ class LabelTemplateSerializer(serializers.ModelSerializer):
             "shape",
             "printable_width_mm",
             "elements",
+            "printer_dpi",
             "version",
             "layout",
             "label_width_mm",

@@ -1,29 +1,34 @@
-import { BrowserMultiFormatReader, type IScannerControls } from "@zxing/browser";
 import { Camera } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
+import { Select } from "@/components/ui/input";
 
 import { CameraControls, focusAtPoint, type CameraTrack } from "./camera-controls";
+import { createCodeReader, type CodeReader } from "./code-reader";
+import { GUIDE_BOX_SHARE, grabFrame } from "./frame-grabber";
+import { readCodeFromPhoto } from "./read-photo";
 
-// The back camera on phones, at a resolution high enough for small cap codes.
-// "zoom: true" asks for zoom control too: Chrome only offers zoom when asked for it.
-const BACK_CAMERA: MediaStreamConstraints = {
-  audio: false,
-  video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, zoom: true } as MediaTrackConstraints,
-};
+// Time between decoding attempts. Only the JavaScript reader is slow enough to need more.
+const FAST_INTERVAL_MS = 60;
+const SLOW_INTERVAL_MS = 100;
+// One attempt in this many looks at the whole picture, not just the guide box.
+const WHOLE_PICTURE_EVERY = 4;
+const CAMERA_CHOICE_KEY = "labfetch.scanner-camera";
 
 /**
  * Uses the phone or laptop camera to read QR codes, Data Matrix and barcodes.
- * If the live camera can't start, "Take a photo" opens the phone's own camera
- * app and reads the code from the picture instead.
+ * Hold the code inside the guide box. If the live camera can't start, "Take a
+ * photo" opens the phone's own camera app and reads the code from the picture.
  */
 export function CameraScanner({ onScan }: { onScan: (scannedText: string) => void }) {
   const videoElement = useRef<HTMLVideoElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
-  // The running camera, for zoom, focus and light.
   const [track, setTrack] = useState<CameraTrack | null>(null);
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [cameraId, setCameraId] = useState<string | null>(() => readSavedCamera());
+  const [readerName, setReaderName] = useState("");
   const latestOnScan = useRef(onScan);
   latestOnScan.current = onScan;
 
@@ -35,74 +40,156 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
       return;
     }
 
-    const reader = new BrowserMultiFormatReader();
-    let controls: IScannerControls | undefined;
     let isClosed = false;
-    let lastText = "";
+    let stream: MediaStream | null = null;
+    let timer: number | undefined;
 
-    reader
-      .decodeFromConstraints(BACK_CAMERA, video, (result) => {
-        const text = result?.getText();
-        // The same code is seen many times a second; react to it once.
-        if (text && text !== lastText) {
-          lastText = text;
-          latestOnScan.current(text);
-        }
-      })
-      .then((startedControls) => {
-        controls = startedControls;
-        // Closed before the camera finished starting: release it straight away,
-        // or the phone keeps it busy and the next attempt fails.
-        if (isClosed) {
-          startedControls.stop();
+    const start = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(cameraConstraints(cameraId));
+      } catch (error) {
+        // A remembered camera that is gone: fall back to any back camera.
+        if (cameraId) {
+          rememberCamera(null);
+          setCameraId(null);
           return;
         }
-        const stream = video.srcObject instanceof MediaStream ? video.srcObject : null;
-        setTrack(stream?.getVideoTracks()[0] ?? null);
-      })
-      .catch((error: unknown) => { if (!isClosed) setProblem(describeCameraError(error)); });
+        if (!isClosed) setProblem(describeCameraError(error));
+        return;
+      }
+      if (isClosed) {
+        stream.getTracks().forEach((cameraTrack) => cameraTrack.stop());
+        return;
+      }
+      video.srcObject = stream;
+      await video.play().catch(() => undefined);
+      setProblem(null);
+      setTrack(stream.getVideoTracks()[0] ?? null);
+      // Camera names are only shown once permission is given.
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      if (!isClosed) setCameras(devices.filter((device) => device.kind === "videoinput"));
 
+      const reader = await createCodeReader();
+      if (isClosed) return;
+      setReaderName(reader.name);
+      scanLoop(reader);
+    };
+
+    const scanLoop = (reader: CodeReader) => {
+      const picture = document.createElement("canvas");
+      const interval = reader.name.startsWith("ZXing (JavaScript)") ? SLOW_INTERVAL_MS : FAST_INTERVAL_MS;
+      let attempt = 0;
+      let lastText = "";
+      const tryOnce = async () => {
+        if (isClosed) return;
+        // Nothing to read while the page is hidden; save the battery.
+        if (!document.hidden && grabFrame(video, picture, attempt % WHOLE_PICTURE_EVERY === WHOLE_PICTURE_EVERY - 1)) {
+          const text = await reader.read(picture);
+          // The same code is seen many times a second; react to it once.
+          if (text && text !== lastText && !isClosed) {
+            lastText = text;
+            latestOnScan.current(text);
+          }
+        }
+        attempt += 1;
+        timer = window.setTimeout(() => void tryOnce(), interval);
+      };
+      void tryOnce();
+    };
+
+    void start();
     return () => {
       isClosed = true;
-      controls?.stop();
+      window.clearTimeout(timer);
+      stream?.getTracks().forEach((cameraTrack) => cameraTrack.stop());
+      setTrack(null);
     };
-  }, []);
+  }, [cameraId]);
+
+  const chooseCamera = (deviceId: string) => {
+    rememberCamera(deviceId || null);
+    setCameraId(deviceId || null);
+  };
 
   const readPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const photo = event.target.files?.[0];
     event.target.value = "";
     if (!photo) return;
     setPhotoProblem(null);
-    const photoUrl = URL.createObjectURL(photo);
-    try {
-      const result = await new BrowserMultiFormatReader().decodeFromImageUrl(photoUrl);
-      latestOnScan.current(result.getText());
-    } catch {
-      setPhotoProblem("No code found in that photo. Hold the phone closer, keep the code flat and well lit, and try again.");
-    } finally {
-      URL.revokeObjectURL(photoUrl);
-    }
+    const text = await readCodeFromPhoto(photo);
+    if (text) latestOnScan.current(text);
+    else setPhotoProblem("No code found in that photo. Keep the code flat, well lit and sharp (tap to focus before taking it), and try again.");
   };
 
   return (
     <div className="flex flex-col gap-2">
-      <video
-        ref={videoElement}
-        className="aspect-square w-full max-w-sm rounded-lg border border-border bg-black object-cover"
-        muted
-        playsInline
-        autoPlay
-        onClick={(event) => { if (track && videoElement.current) focusAtPoint(track, videoElement.current, event.clientX, event.clientY); }}
-      />
+      <div className="relative w-full max-w-sm overflow-hidden rounded-lg">
+        <video
+          ref={videoElement}
+          className="aspect-square w-full rounded-lg border border-border bg-black object-cover"
+          muted
+          playsInline
+          autoPlay
+          onClick={(event) => { if (track && videoElement.current) focusAtPoint(track, videoElement.current, event.clientX, event.clientY); }}
+        />
+        {/* The guide box: the part of the picture that is read most often. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-white/90 shadow-[0_0_0_9999px_rgb(0_0_0/.25)]"
+          style={{ width: `${GUIDE_BOX_SHARE * 100}%`, height: `${GUIDE_BOX_SHARE * 100}%` }}
+        />
+      </div>
+      {track && (
+        <p className="text-caption text-muted-foreground">
+          Hold the code in the box, about 10–15 cm away, and zoom in rather than moving closer: phone cameras can't focus nearer. Tap the picture to focus.
+        </p>
+      )}
       {problem && <Alert tone="error">{problem}</Alert>}
-      {track && <CameraControls track={track} />}
+      {cameras.length > 1 && (
+        <label className="flex max-w-sm items-center gap-2 text-small">
+          <span className="shrink-0">Camera</span>
+          <Select value={cameraId ?? ""} onChange={(event) => chooseCamera(event.target.value)}>
+            <option value="">Back camera (automatic)</option>
+            {cameras.map((camera, index) => <option key={camera.deviceId} value={camera.deviceId}>{camera.label || `Camera ${index + 1}`}</option>)}
+          </Select>
+        </label>
+      )}
+      {track && <CameraControls key={track.id} track={track} />}
       <label className="lf-button lf-button--secondary w-fit focus-within:outline focus-within:outline-[3px] focus-within:outline-[var(--lf-primary)]">
         <Camera aria-hidden className="h-4 w-4 shrink-0" /> Take a photo instead
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(event) => void readPhoto(event)} />
       </label>
       {photoProblem && <Alert tone="info">{photoProblem}</Alert>}
+      {readerName && <p className="text-caption text-muted-foreground">Reading with {readerName}.</p>}
     </div>
   );
+}
+
+// The back camera on phones, sharp enough for small vial codes. "zoom: true"
+// asks for zoom control too: Chrome only offers zoom when asked for it.
+function cameraConstraints(deviceId: string | null): MediaStreamConstraints {
+  const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  const which = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } };
+  // "zoom" isn't in TypeScript's camera types yet.
+  const video: MediaTrackConstraints & { zoom?: boolean } = { ...which, ...size, zoom: true };
+  return { audio: false, video };
+}
+
+function readSavedCamera(): string | null {
+  try {
+    return window.localStorage.getItem(CAMERA_CHOICE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberCamera(deviceId: string | null) {
+  try {
+    if (deviceId) window.localStorage.setItem(CAMERA_CHOICE_KEY, deviceId);
+    else window.localStorage.removeItem(CAMERA_CHOICE_KEY);
+  } catch {
+    // Not remembered; the choice lasts until reload.
+  }
 }
 
 /** Turns the browser's camera error into something a person can act on. */

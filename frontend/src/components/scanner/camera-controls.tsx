@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 
 type Range = { min: number; max: number; step?: number };
 
+const STARTING_ZOOM = 2;
+
 /** The parts of a camera's abilities used here; not all are in TypeScript's own types yet. */
 type CameraAbilities = {
   zoom?: Range;
@@ -59,6 +61,16 @@ export function CameraControls({ track }: { track: CameraTrack }) {
     if (canAutoFocus) void applyCameraSetting(track, { focusMode: "continuous" });
   }, [track, canAutoFocus]);
 
+  // Start at 2× where the camera offers it: phones can't focus closer than
+  // about 10 cm, so zooming from a little further away is what gets small
+  // vial codes sharp. On phones with a telephoto lens it switches to that lens.
+  useEffect(() => {
+    if (!abilities.zoom || abilities.zoom.max < STARTING_ZOOM || (settings.zoom ?? 1) >= STARTING_ZOOM) return;
+    setZoom(STARTING_ZOOM);
+    void applyCameraSetting(track, { zoom: STARTING_ZOOM });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [track]);
+
   const changeZoom = (next: number) => {
     if (!abilities.zoom) return;
     const clamped = Math.min(abilities.zoom.max, Math.max(abilities.zoom.min, next));
@@ -73,7 +85,7 @@ export function CameraControls({ track }: { track: CameraTrack }) {
   };
 
   if (!canZoom && !canAutoFocus && !canFocusManually && !canFocusOnce && !abilities.torch) {
-    return <p className="text-caption text-muted-foreground">This camera doesn't offer zoom or focus controls. Move the phone closer, or use “Take a photo”.</p>;
+    return <p className="text-caption text-muted-foreground">This camera doesn't let the browser control zoom or focus. If the picture stays blurry, use “Take a photo”: the phone's own camera app focuses closer.</p>;
   }
 
   return (

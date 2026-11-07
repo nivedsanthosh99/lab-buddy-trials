@@ -43,6 +43,11 @@ class LabelTemplate(LabScopedModel):
         help_text="Wrap labels only: the part before the clear tail.",
     )
     elements = models.JSONField(default=list)
+    # The printer's resolution. Codes are drawn so each square is a whole
+    # number of printer dots wide: uneven squares are what make small codes unreadable.
+    printer_dpi = models.PositiveSmallIntegerField(
+        default=300, choices=[(203, "203 dpi"), (300, "300 dpi"), (600, "600 dpi")]
+    )
     # Goes up by one with every save, and is written into each print's history.
     version = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)

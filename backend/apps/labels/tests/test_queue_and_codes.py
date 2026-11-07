@@ -82,3 +82,15 @@ def test_built_in_templates_need_no_barcode_reader_and_unedited_ones_are_updated
     create_built_in_label_templates(lab)
     cap.refresh_from_db()
     assert cap.elements[0]["kind"] == "qr"
+
+
+def test_code_squares_are_whole_printer_dots():
+    from apps.labels.codes import datamatrix_modules, snapped_square_mm
+
+    squares = len(datamatrix_modules("K7QM2XRP"))
+    assert squares == 16  # 14×14 symbol plus its one-square quiet zone.
+    square_mm, dots = snapped_square_mm(7.4, squares, 300)
+    assert dots == 5
+    assert abs(square_mm - 5 * 25.4 / 300) < 1e-9
+    assert snapped_square_mm(7.4, squares, 203)[1] == 3
+    assert snapped_square_mm(1, 40, 203)[1] == 0  # Smaller than a dot: can't print.
