@@ -37,7 +37,14 @@ export function Inspector({ element, size, fields, codeValues, sampleCodeValues,
 
   return (
     <fieldset disabled={readOnly} className="flex flex-col gap-4 text-small">
-      <legend className="mb-2 font-bold">{KIND_NAMES[element.kind]}</legend>
+      <legend className="mb-2 font-bold">{elementName(element, fields)}</legend>
+      {/* First in the panel, so they're never below the fold. */}
+      <div className="flex flex-wrap gap-1.5">
+        <Button size="small" onClick={onDuplicate}><Copy aria-hidden className="h-3.5 w-3.5" /> Duplicate</Button>
+        <Button size="small" onClick={onBringForward} aria-label="Bring forward" title="Bring forward"><ArrowUpToLine aria-hidden className="h-3.5 w-3.5" /></Button>
+        <Button size="small" onClick={onSendBack} aria-label="Send back" title="Send back"><ArrowDownToLine aria-hidden className="h-3.5 w-3.5" /></Button>
+        <Button size="small" variant="danger" onClick={onDelete} title="Delete (Delete key)"><Trash2 aria-hidden className="h-3.5 w-3.5" /> Delete</Button>
+      </div>
 
       {element.kind === "field" && (
         <label className="grid gap-1">Shows
@@ -109,14 +116,15 @@ export function Inspector({ element, size, fields, codeValues, sampleCodeValues,
         <p key={warning} className="rounded-sm px-2 py-1.5 text-caption" style={{ background: "var(--lf-warning-bg)", color: "var(--lf-warning-text)" }}>⚠ {warning}</p>
       ))}
 
-      <div className="flex flex-wrap gap-1.5">
-        <Button size="small" onClick={onDuplicate}><Copy aria-hidden className="h-3.5 w-3.5" /> Duplicate</Button>
-        <Button size="small" onClick={onBringForward} aria-label="Bring forward"><ArrowUpToLine aria-hidden className="h-3.5 w-3.5" /></Button>
-        <Button size="small" onClick={onSendBack} aria-label="Send back"><ArrowDownToLine aria-hidden className="h-3.5 w-3.5" /></Button>
-        <Button size="small" variant="danger" onClick={onDelete}><Trash2 aria-hidden className="h-3.5 w-3.5" /> Delete</Button>
-      </div>
     </fieldset>
   );
+}
+
+/** "Name field", "QR code", "Text “Keep frozen”": what people call the element. */
+export function elementName(element: LabelElement, fields: Record<string, string>): string {
+  if (element.kind === "field") return `${fields[element.field ?? ""] ?? element.field} field`;
+  if (element.kind === "text") return element.text ? `Text “${element.text.slice(0, 24)}”` : "Text";
+  return KIND_NAMES[element.kind];
 }
 
 type CodeKind = "qr" | "datamatrix" | "barcode";

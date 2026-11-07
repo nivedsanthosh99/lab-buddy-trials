@@ -1,5 +1,5 @@
-import { Redo2, Undo2 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { Copy, Redo2, Trash2, Undo2 } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import type { LabelElement, LabelElementKind, LabelSampleRow, LabelStock, LabelTemplate } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { DesignCanvas } from "./design-canvas";
 import { ElementPalette } from "./element-palette";
 import { clampToLabel, labelSizeOf, tidyMm } from "./geometry";
-import { Inspector } from "./inspector";
+import { elementName, Inspector } from "./inspector";
 import { makeElement, newElementId } from "./new-elements";
 import { StockPicker } from "./stock-picker";
 import type { StockFields } from "./stock-settings";
@@ -16,11 +16,29 @@ import { useDesignerKeys } from "./use-designer-keys";
 import type { useDesignHistory } from "./use-design-history";
 
 const ZOOMS = [1.2, 1.6, 2.2, 3, 4, 6];
-const COMFORTABLE_CANVAS_WIDTH = 720;
+const DEFAULT_CANVAS_WIDTH = 560;
+// The desk's padding and the ruler down the side take this much of its width.
+const DESK_PADDING_AND_RULER_PX = 80;
 
-/** The largest zoom that still fits the label on screen, so small caps don't open tiny. */
-function startingZoom(labelWidthPx: number) {
-  return [...ZOOMS].reverse().find((level) => labelWidthPx * level <= COMFORTABLE_CANVAS_WIDTH) ?? ZOOMS[0]!;
+/** The largest zoom that still fits the label in the space there is, so small caps don't open tiny. */
+function fittingZoom(labelWidthPx: number, availableWidthPx: number) {
+  return [...ZOOMS].reverse().find((level) => labelWidthPx * level <= availableWidthPx) ?? ZOOMS[0]!;
+}
+
+/** The width of the desk the label sits on, kept up to date as the window changes. */
+function useDeskWidth() {
+  const desk = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(DEFAULT_CANVAS_WIDTH);
+  useEffect(() => {
+    const element = desk.current;
+    if (!element) return;
+    const update = () => setWidth(Math.max(200, element.clientWidth - DESK_PADDING_AND_RULER_PX));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return { desk, width };
 }
 
 type DesignerWorkspaceProps = {
@@ -39,9 +57,11 @@ type DesignerWorkspaceProps = {
 /** The middle and right panels: stock, canvas, palette and inspector for one template. */
 export function DesignerWorkspace({ template, history, stocks, fields, codeValues, sampleRows, readOnly, onChangeStock, saveButton }: DesignerWorkspaceProps) {
   const size = labelSizeOf(template);
-  const [zoom, setZoom] = useState(() => startingZoom(size.widthPx));
-  // A new label size gets a fitting zoom again, so a small label doesn't sit tiny in a big empty area.
-  useEffect(() => setZoom(startingZoom(size.widthPx)), [size.widthPx]);
+  const { desk, width: deskWidth } = useDeskWidth();
+  const [zoom, setZoom] = useState(() => fittingZoom(size.widthPx, DEFAULT_CANVAS_WIDTH));
+  // A new label size, or a resized window, gets a fitting zoom again: a small label
+  // doesn't sit tiny in a big empty area, and a big one isn't cut off.
+  useEffect(() => setZoom(fittingZoom(size.widthPx, deskWidth)), [size.widthPx, deskWidth]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rowIndex, setRowIndex] = useState(0);
   const { elements } = history;
@@ -56,6 +76,12 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
     const element = clampToLabel(makeElement(kind, size, elements, field), size);
     history.change([...elements, element]);
     setSelectedId(element.id);
+  };
+  const duplicate = () => {
+    if (!selected || readOnly) return;
+    const copy = clampToLabel({ ...selected, id: newElementId(), x: selected.x + 6, y: selected.y + 6 }, size);
+    history.change([...elements, copy]);
+    setSelectedId(copy.id);
   };
   const remove = () => { if (selected && !readOnly) { history.change(elements.filter((element) => element.id !== selected.id)); setSelectedId(null); } };
   const restack = (direction: 1 | -1) => {
@@ -109,7 +135,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
           </div>
         </div>
 
-        <div className="overflow-auto rounded-md bg-muted p-6">
+        <div ref={desk} className="overflow-auto rounded-md bg-muted p-6">
           {elements.length === 0 && <p className="mb-3 text-small text-muted-foreground">Add fields from “Place on label” to begin.</p>}
           <DesignCanvas
             size={size}
@@ -126,7 +152,16 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
           </p>
         </div>
 
-        <MergeFieldStrip elements={elements} row={row!} fields={fields} />
+        {selected && !readOnly ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-[var(--lf-primary)] bg-card px-3 py-2 text-small" role="toolbar" aria-label="Selected element">
+            <span className="min-w-0 flex-1 truncate"><span className="text-muted-foreground">Selected:</span> <strong>{elementName(selected, fields)}</strong></span>
+            <Button size="small" onClick={duplicate}><Copy aria-hidden className="h-3.5 w-3.5" /> Duplicate</Button>
+            <Button size="small" variant="danger" onClick={remove}><Trash2 aria-hidden className="h-3.5 w-3.5" /> Delete</Button>
+            <span className="lf-mono text-caption text-muted-foreground">or press Delete</span>
+          </div>
+        ) : (
+          <MergeFieldStrip elements={elements} row={row!} fields={fields} />
+        )}
         <ElementPalette fields={fields} elements={elements} onAdd={add} disabled={readOnly} />
       </Card>
 
@@ -140,7 +175,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
             sampleCodeValues={row?.code_values}
             readOnly={readOnly}
             onChange={updateSelected}
-            onDuplicate={() => { if (selected) { const copy = clampToLabel({ ...selected, id: newElementId(), x: selected.x + 6, y: selected.y + 6 }, size); history.change([...elements, copy]); setSelectedId(copy.id); } }}
+            onDuplicate={duplicate}
             onDelete={remove}
             onBringForward={() => restack(1)}
             onSendBack={() => restack(-1)}
