@@ -1,5 +1,5 @@
 import {
-  Boxes, ClipboardList, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shapes, Shield, Tags, Trash2, Users, UsersRound, Zap,
+  Boxes, ClipboardList, MonitorSmartphone, FileUp, Home, Inbox, Printer, ScanLine, Search, Settings, Shapes, Shield, Tags, Trash2, Users, UsersRound, Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -38,6 +38,7 @@ export const NAVIGATION_GROUPS: NavigationGroup[] = [
   {
     title: "Flow",
     links: [
+      { to: "/scan/live", label: "Live scan list", icon: MonitorSmartphone },
       { to: "/pending", label: "Pending", icon: Inbox, needs: "items.add", countBadge: "pendingScans" },
       { to: "/import", label: "Import & export", icon: FileUp, needsLabWide: "data.export" },
       { to: "/trash", label: "Trash", icon: Trash2, needs: "items.restore" },

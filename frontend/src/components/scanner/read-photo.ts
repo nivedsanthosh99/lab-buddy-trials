@@ -4,7 +4,7 @@ import { createCodeReader } from "./code-reader";
 // Phone photos are 12+ megapixels; this is plenty for a code and far faster.
 const LARGEST_PHOTO_SIDE = 1600;
 
-export async function readCodeFromPhoto(photo: File): Promise<string | null> {
+export async function readCodeFromPhoto(photo: Blob): Promise<string | null> {
   const image = await loadImage(photo);
   if (!image) return null;
   const reader = await createCodeReader();
@@ -19,7 +19,7 @@ export async function readCodeFromPhoto(photo: File): Promise<string | null> {
   return null;
 }
 
-async function loadImage(photo: File): Promise<ImageBitmap | null> {
+async function loadImage(photo: Blob): Promise<ImageBitmap | null> {
   try {
     return await createImageBitmap(photo);
   } catch {

@@ -79,7 +79,7 @@ function SidebarLink({ link, isCollapsed, badge, onNavigate }: { link: Navigatio
   return (
     <NavLink
       to={link.to}
-      end={link.to === "/" || link.to === "/labels"}
+      end={link.to === "/" || link.to === "/labels" || link.to === "/scan"}
       onClick={onNavigate}
       title={isCollapsed ? link.label : undefined}
       aria-label={isCollapsed ? link.label : undefined}

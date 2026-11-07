@@ -14,6 +14,9 @@ const FAST_INTERVAL_MS = 60;
 const SLOW_INTERVAL_MS = 100;
 // One attempt in this many looks at the whole picture, not just the guide box.
 const WHOLE_PICTURE_EVERY = 4;
+// How much of the picture each reader gets: the fast readers can use more detail.
+const FAST_DECODE_SIDE = 1280;
+const SLOW_DECODE_SIDE = 720;
 const CAMERA_CHOICE_KEY = "labfetch.scanner-camera";
 
 /**
@@ -29,6 +32,8 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [cameraId, setCameraId] = useState<string | null>(() => readSavedCamera());
   const [readerName, setReaderName] = useState("");
+  const [streamSize, setStreamSize] = useState("");
+  const [isTakingSharpPhoto, setIsTakingSharpPhoto] = useState(false);
   const latestOnScan = useRef(onScan);
   latestOnScan.current = onScan;
 
@@ -65,6 +70,7 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
       await video.play().catch(() => undefined);
       setProblem(null);
       setTrack(stream.getVideoTracks()[0] ?? null);
+      setStreamSize(`${video.videoWidth}×${video.videoHeight}`);
       // Camera names are only shown once permission is given.
       const devices = await navigator.mediaDevices.enumerateDevices();
       if (!isClosed) setCameras(devices.filter((device) => device.kind === "videoinput"));
@@ -77,13 +83,15 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
 
     const scanLoop = (reader: CodeReader) => {
       const picture = document.createElement("canvas");
-      const interval = reader.name.startsWith("ZXing (JavaScript)") ? SLOW_INTERVAL_MS : FAST_INTERVAL_MS;
+      const isSlowReader = reader.name.startsWith("ZXing (JavaScript)");
+      const interval = isSlowReader ? SLOW_INTERVAL_MS : FAST_INTERVAL_MS;
+      const largestSide = isSlowReader ? SLOW_DECODE_SIDE : FAST_DECODE_SIDE;
       let attempt = 0;
       let lastText = "";
       const tryOnce = async () => {
         if (isClosed) return;
         // Nothing to read while the page is hidden; save the battery.
-        if (!document.hidden && grabFrame(video, picture, attempt % WHOLE_PICTURE_EVERY === WHOLE_PICTURE_EVERY - 1)) {
+        if (!document.hidden && grabFrame(video, picture, attempt % WHOLE_PICTURE_EVERY === WHOLE_PICTURE_EVERY - 1, largestSide)) {
           const text = await reader.read(picture);
           // The same code is seen many times a second; react to it once.
           if (text && text !== lastText && !isClosed) {
@@ -114,7 +122,20 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
   const readPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const photo = event.target.files?.[0];
     event.target.value = "";
-    if (!photo) return;
+    if (photo) await readPicture(photo);
+  };
+
+  // A full-resolution still from the live camera, focused like a real photo (Chrome on Android).
+  const takeSharpPhoto = async () => {
+    if (!track) return;
+    setIsTakingSharpPhoto(true);
+    const photo = await takeStillPhoto(track);
+    setIsTakingSharpPhoto(false);
+    if (photo) await readPicture(photo);
+    else setPhotoProblem("This phone couldn't take a still photo here. Use “Take a photo instead”.");
+  };
+
+  const readPicture = async (photo: Blob) => {
     setPhotoProblem(null);
     const text = await readCodeFromPhoto(photo);
     if (text) latestOnScan.current(text);
@@ -155,12 +176,17 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
         </label>
       )}
       {track && <CameraControls key={track.id} track={track} />}
+      {track && canTakeStillPhotos() && (
+        <button type="button" className="lf-button lf-button--secondary w-fit" disabled={isTakingSharpPhoto} onClick={() => void takeSharpPhoto()}>
+          <Camera aria-hidden className="h-4 w-4 shrink-0" /> {isTakingSharpPhoto ? "Taking photo…" : "Take a sharp photo"}
+        </button>
+      )}
       <label className="lf-button lf-button--secondary w-fit focus-within:outline focus-within:outline-[3px] focus-within:outline-[var(--lf-primary)]">
         <Camera aria-hidden className="h-4 w-4 shrink-0" /> Take a photo instead
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(event) => void readPhoto(event)} />
       </label>
       {photoProblem && <Alert tone="info">{photoProblem}</Alert>}
-      {readerName && <p className="text-caption text-muted-foreground">Reading with {readerName}.</p>}
+      {readerName && <p className="text-caption text-muted-foreground">Reading with {readerName}{streamSize ? ` · camera picture ${streamSize}` : ""}.</p>}
     </div>
   );
 }
@@ -168,7 +194,8 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
 // The back camera on phones, sharp enough for small vial codes. "zoom: true"
 // asks for zoom control too: Chrome only offers zoom when asked for it.
 function cameraConstraints(deviceId: string | null): MediaStreamConstraints {
-  const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  // As sharp as the phone will stream (often 4K); it picks the nearest it supports.
+  const size = { width: { ideal: 3840 }, height: { ideal: 2160 } };
   const which = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } };
   // "zoom" isn't in TypeScript's camera types yet.
   const video: MediaTrackConstraints & { zoom?: boolean } = { ...which, ...size, zoom: true };
@@ -203,4 +230,26 @@ function describeCameraError(error: unknown): string {
     return "The camera is busy. Close other apps or tabs that use it, then try again. Or use “Take a photo”.";
   }
   return `The camera couldn't be opened${error instanceof Error && error.message ? ` (${error.message})` : ""}. Use “Take a photo” or a USB scanner.`;
+}
+
+/** ImageCapture: full-resolution stills from the live camera. Chrome on Android has it; Safari doesn't. */
+type StillCamera = { takePhoto: () => Promise<Blob> };
+type StillCameraClass = new (track: MediaStreamTrack) => StillCamera;
+
+function stillCameraClass(): StillCameraClass | undefined {
+  return (window as unknown as { ImageCapture?: StillCameraClass }).ImageCapture;
+}
+
+function canTakeStillPhotos() {
+  return !!stillCameraClass();
+}
+
+async function takeStillPhoto(track: MediaStreamTrack): Promise<Blob | null> {
+  const StillCamera = stillCameraClass();
+  if (!StillCamera) return null;
+  try {
+    return await new StillCamera(track).takePhoto();
+  } catch {
+    return null;
+  }
 }

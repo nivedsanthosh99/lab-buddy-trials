@@ -1,6 +1,29 @@
 import { api } from "./http";
 import type { Page, PendingScan, ScanResult } from "./types";
 
+export type LiveScanList = { id: number; started_at: string; is_open: boolean; scan_count: number };
+export type LiveScan = {
+  id: number;
+  scanned_text: string;
+  scanned_at: string;
+  kind: "item" | "storage_node" | "no_access" | "unknown";
+  item?: { id: number; name: string; short_id: string; status: string; type_name: string; place: string };
+  storage_node?: { id: number; name: string; short_id: string };
+  owning_group_name?: string;
+};
+
+export const liveScansApi = {
+  /** The person's open list, if they have one (the phone sends scans there). */
+  current: () => api.get<{ list: LiveScanList | null }>("live-scans/"),
+  start: () => api.post<{ list: LiveScanList }>("live-scans/"),
+  /** Scans after `after` (a scan id), so the computer only fetches what's new. */
+  read: (listId: number, after: number) => api.get<{ list: LiveScanList; scans: LiveScan[] }>(`live-scans/${listId}/`, { after: String(after) }),
+  add: (listId: number, code: string) => api.post<{ scan: LiveScan }>(`live-scans/${listId}/scans/`, { code }),
+  remove: (listId: number, scanId: number) => api.post<void>(`live-scans/${listId}/scans/${scanId}/remove/`),
+  end: (listId: number) => api.post<{ list: LiveScanList }>(`live-scans/${listId}/end/`),
+  phoneLinkQrUrl: "/api/live-scans/phone-link.svg",
+};
+
 export const scanningApi = {
   resolve: (code: string) => api.get<ScanResult>("scan/resolve/", { code }),
   pendingScans: () => api.get<Page<PendingScan>>("pending-scans/"),

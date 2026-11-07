@@ -18,6 +18,7 @@ import { LabelDesignerPage } from "@/features/labels/designer/designer-page";
 import { PrintLabelsPage } from "@/features/labels/print-labels-page";
 import { PublicItemPage } from "@/features/public/public-item-page";
 import { PendingScansPage } from "@/features/scan/pending-scans-page";
+import { LiveScanPage } from "@/features/scan/live/live-scan-page";
 import { AddItemsSheetPage } from "@/features/items/sheet/add-items-sheet-page";
 import { ItemTypesPage } from "@/features/items/item-types-page";
 import { QrLinkPage } from "@/features/scan/qr-link-page";
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
           { path: "/items/:itemId", element: <ItemPage /> },
           { path: "/q/:code", element: <QrLinkPage /> },
           { path: "/scan", element: <ScanPage /> },
+          { path: "/scan/live", element: <LiveScanPage /> },
           { path: "/pending", element: <PendingScansPage /> },
           { path: "/labels", element: <PrintLabelsPage /> },
           { path: "/labels/designer", element: <LabelDesignerPage /> },
