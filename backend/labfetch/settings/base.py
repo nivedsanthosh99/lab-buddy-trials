@@ -1,6 +1,6 @@
 """Apps, middleware, templates and static files."""
 
-from .environment import read_list, read_text
+from .environment import read_bool, read_list, read_text
 from .paths import BACKEND_DIR, FRONTEND_BUILD_DIR
 
 INSTALLED_APPS = [
@@ -26,6 +26,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
+    # Before anything that checks the Host header (see HealthCheckMiddleware).
+    "apps.core.middleware.HealthCheckMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -75,5 +77,8 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
 
-APP_URL = read_text("APP_URL", "")
+# Render sets RENDER=true and RENDER_EXTERNAL_URL (https://name.onrender.com)
+# on every service, so a Render install knows its own address without setup.
+RUNNING_ON_RENDER = read_bool("RENDER", default=False)
+APP_URL = read_text("APP_URL", "") or (read_text("RENDER_EXTERNAL_URL", "") if RUNNING_ON_RENDER else "")
 EXTRA_ALLOWED_HOSTS = read_list("ALLOWED_HOSTS")

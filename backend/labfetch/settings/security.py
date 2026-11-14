@@ -2,7 +2,7 @@
 
 from urllib.parse import urlparse
 
-from .base import APP_URL, EXTRA_ALLOWED_HOSTS
+from .base import APP_URL, EXTRA_ALLOWED_HOSTS, RUNNING_ON_RENDER
 from .environment import read_bool, read_text
 from .paths import SECRETS_DIR
 from .secret_files import read_or_create_secret
@@ -33,7 +33,8 @@ CSRF_TRUSTED_ORIGINS = [APP_URL.rstrip("/")] if APP_URL else []
 # --- HTTPS --------------------------------------------------------------
 SERVED_OVER_HTTPS = read_bool("LABFETCH_HTTPS", default=APP_URL.startswith("https://"))
 
-if read_bool("LABFETCH_BEHIND_PROXY", default=False):
+# Render's proxy always sets X-Forwarded-Proto, so it's trusted there by default.
+if read_bool("LABFETCH_BEHIND_PROXY", default=RUNNING_ON_RENDER):
     # Only trust this header when a proxy you control always sets it.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 

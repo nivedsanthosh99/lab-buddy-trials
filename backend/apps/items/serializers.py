@@ -17,7 +17,9 @@ class FieldDefinitionSerializer(serializers.ModelSerializer):
         fields = ["id", "key", "label", "kind", "choices", "sort_order", "items_with_value"]
 
     def get_items_with_value(self, definition):
-        usage = self.context.get("type_usage", {}).get(definition.item_type_id, {})
+        if "type_usage" not in self.context:
+            return None  # Only shown to people who manage item types.
+        usage = self.context["type_usage"].get(definition.item_type_id, {})
         return usage.get("values_by_key", {}).get(definition.key, 0)
 
     def validate_choices(self, choices):
@@ -36,7 +38,9 @@ class ItemTypeSerializer(serializers.ModelSerializer):
         read_only_fields = ["preset_key"]
 
     def get_item_count(self, item_type):
-        return self.context.get("type_usage", {}).get(item_type.pk, {}).get("item_count", 0)
+        if "type_usage" not in self.context:
+            return None  # Only shown to people who manage item types.
+        return self.context["type_usage"].get(item_type.pk, {}).get("item_count", 0)
 
 
 class LotSerializer(serializers.ModelSerializer):

@@ -143,5 +143,15 @@ function ScanWhat({ scan }: { scan: LiveScan }) {
 function describeAsLine(scan: LiveScan): string {
   const name = scan.item?.name ?? scan.storage_node?.name ?? (scan.kind === "no_access" ? "No access" : "Not in LabFetch");
   const shortId = scan.item?.short_id ?? scan.storage_node?.short_id ?? "";
-  return [new Date(scan.scanned_at).toLocaleTimeString(), scan.scanned_text, name, shortId, scan.item?.place ?? ""].join("\t");
+  return [new Date(scan.scanned_at).toLocaleTimeString(), scan.scanned_text, name, shortId, scan.item?.place ?? ""].map(safeForSpreadsheet).join("\t");
+}
+
+/**
+ * A scanned code can say anything. Pasted into Excel, text starting with
+ * = + - or @ would run as a formula, so it gets a leading apostrophe
+ * (Excel shows the text as typed). Tabs and line breaks would split cells.
+ */
+function safeForSpreadsheet(text: string): string {
+  const oneLine = text.replace(/[\t\r\n]+/g, " ");
+  return /^[=+\-@]/.test(oneLine) ? `'${oneLine}` : oneLine;
 }

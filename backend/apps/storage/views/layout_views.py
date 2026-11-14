@@ -4,12 +4,16 @@ from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.access.policies import get_visible_storage_node, visible_storage_nodes
+from apps.access.policies import get_visible_storage_node, require_storage_permission, visible_storage_nodes
 from apps.storage.copying import add_copy_beside, locations_inside
 from apps.storage.layout import SIDES, arrange_in_a_line, move_to_cells, siblings_of
 from apps.storage.models import ChildLayout
 from apps.storage.serializers import StorageNodeSerializer
-from apps.storage.views.change_views import read_form, require_permission_to_add_under
+from apps.storage.views.change_views import (
+    edit_permission_for_kind,
+    read_form,
+    require_permission_to_add_under,
+)
 
 
 class ArrangeSerializer(serializers.Serializer):
@@ -31,8 +35,15 @@ class CopyBesideSerializer(serializers.Serializer):
 
 
 def require_permission_to_arrange(request, parent):
-    """Arranging needs the right to change each kind of location inside (boxes or units)."""
-    for kind in {child.kind for child in siblings_of(parent, parent.lab)}:
+    """Arranging needs the right to change each kind of location inside (boxes or units).
+
+    An empty location has nothing inside to check, so then the right to change
+    the location itself is needed.
+    """
+    kinds_inside = {child.kind for child in siblings_of(parent, parent.lab)}
+    if not kinds_inside:
+        require_storage_permission(request, edit_permission_for_kind(parent.kind), parent)
+    for kind in kinds_inside:
         require_permission_to_add_under(request, parent, kind)
 
 

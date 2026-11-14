@@ -90,3 +90,12 @@ def test_copy_names_count_on_from_the_neighbours():
     assert next_copy_name("Shelf 2", {"Shelf 1", "Shelf 2", "Shelf 3"}) == "Shelf 4"
     assert next_copy_name("Box 07", {"Box 07", "Box 08"}) == "Box 09"
     assert next_copy_name("Top", {"Top", "Top 2"}) == "Top 3"
+
+
+def test_arranging_an_empty_location_needs_permission(lab, owner, make_person, client_for):
+    empty_freezer = create_storage_node(lab=lab, actor=owner, name="Empty", kind="freezer")
+    viewer_client = client_for(make_person("Vic Viewer", "viewer"))
+    response = viewer_client.post(f"/api/storage/nodes/{empty_freezer.pk}/arrange/", {"direction": "horizontal"}, format="json")
+    assert response.status_code == 403
+    empty_freezer.refresh_from_db()
+    assert empty_freezer.child_layout == ""

@@ -15,11 +15,9 @@ import secrets
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.core.demo.build import build_demo_lab
+from apps.core.demo.credentials import DEMO_LOGIN, DEMO_PASSWORD
 from apps.core.models import Lab
 from apps.items.models import Item
-
-DEMO_LOGIN = "admin"
-DEMO_PASSWORD = "admin"  # noqa: S105  Deliberately simple: demo mode only, and the app warns on every page.
 
 
 class Command(BaseCommand):

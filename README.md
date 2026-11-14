@@ -57,12 +57,12 @@ Everything works without configuration. For a real install, set:
 
 | Variable | What it does |
 | --- | --- |
-| `APP_URL` | The address people use, e.g. `https://lab.example.org`. Locks the allowed host, turns on secure cookies, HTTPS redirect and HSTS when it starts with `https://`. |
-| `LABFETCH_BEHIND_PROXY` | `true` if a proxy you control (Caddy, a hosting platform) handles HTTPS and sets `X-Forwarded-Proto`. |
+| `APP_URL` | The address people use, e.g. `https://lab.example.org`. Locks the allowed host, turns on secure cookies, HTTPS redirect and HSTS when it starts with `https://`, and is the address printed in label QR codes. **On Render it's set automatically** from Render's own `RENDER_EXTERNAL_URL`; set it yourself everywhere else. Without it, any hostname is accepted. |
+| `LABFETCH_BEHIND_PROXY` | `true` if a proxy you control (Caddy, a hosting platform) handles HTTPS and sets `X-Forwarded-Proto`. On by default on Render. |
 | `DATABASE_URL` | Use Postgres instead of the built-in SQLite. |
 | `SECRET_KEY`, `FIELD_ENCRYPTION_KEY` | Optional. Created automatically in `/data/secrets` if not set. |
 | `LABFETCH_TIME_ZONE` | The lab's time zone, e.g. `Asia/Kolkata`. Used for dates printed on labels and for "expiring soon". Default `UTC`. |
-| `LABFETCH_DEMO_MODE` | **On by default for now.** Fills an empty install with a demo lab and an `admin` / `admin` login. Set to `false` for real use. |
+| `LABFETCH_DEMO_MODE` | **On by default for now.** Fills an empty install with a demo lab and an `admin` / `admin` login (no authenticator app). Set to `false` for real use: the `admin` / `admin` login is then refused. To keep a lab that started as a demo, run `python manage.py claim_demo_lab --email you@your-lab.org` first; it sets a real login and requires the authenticator app again. |
 | `LABFETCH_SETUP_TOKEN` | Optional. If the install is reachable from the internet before you open it, set this to a secret phrase; the setup screen then asks for it, so nobody else can claim the new lab first. |
 | `LABFETCH_REQUIRE_TWO_FACTOR` | Default for a new lab (`true`). Admins can change it in Lab settings. |
 

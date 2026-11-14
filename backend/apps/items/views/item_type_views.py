@@ -11,7 +11,7 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.access.policies import require_lab_permission
+from apps.access.policies import get_access_profile, require_lab_permission
 from apps.core.errors import LabFetchError
 from apps.history.recording import record_event
 from apps.items.models import FieldDefinition, ItemType
@@ -24,6 +24,9 @@ def item_types_in_lab(request):
 
 
 def usage_context(request):
+    """Usage counts include private items, so only people who manage item types see them."""
+    if not get_access_profile(request).has_lab_permission("items.manage_types"):
+        return {}
     return {"type_usage": item_type_usage(request.user.lab)}
 
 

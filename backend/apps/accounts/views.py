@@ -31,6 +31,7 @@ from apps.accounts.serializers import (
     NewPasswordSerializer,
     SignInSerializer,
 )
+from apps.core.demo.credentials import is_demo_login
 from apps.core.errors import LabFetchError
 from apps.core.models import Lab
 from apps.core.throttles import LoginAttemptsPerIpThrottle, TwoFactorAttemptsThrottle
@@ -115,6 +116,17 @@ class SignInView(APIView):
         if user is None:
             login_failures.record_failure(email)
             raise LabFetchError(WRONG_DETAILS_MESSAGE, code="wrong_details", status_code=401)
+
+        # admin / admin works only while demo mode is on. Otherwise a demo lab
+        # kept after switching demo mode off would have a well-known login.
+        if not settings.DEMO_MODE and is_demo_login(email, form.validated_data["password"]):
+            raise LabFetchError(
+                "The demo login (admin / admin) only works in demo mode. To keep this lab, run "
+                "“python manage.py claim_demo_lab --email you@your-lab.org” on the server to give it "
+                "a real owner, or turn demo mode back on.",
+                code="demo_login_off",
+                status_code=403,
+            )
 
         begin_pending_login(request, user)
         return Response(describe_next_login_step(request, user))

@@ -129,3 +129,10 @@ def test_elements_may_not_overlap(lab, owner, client_for):
     refused = client.patch(address, {"elements": [first, overlapping]}, format="json")
     assert refused.status_code == 400
     assert "overlap" in str(refused.json())
+
+
+def test_code_size_ignores_sizes_that_are_not_numbers(owner, client_for):
+    client = client_for(owner)
+    for odd_size in ["nan", "inf", "-inf", "banana"]:
+        response = client.get("/api/labels/code-size/", {"kind": "qr", "value": "ABC", "side_mm": odd_size})
+        assert response.status_code == 200

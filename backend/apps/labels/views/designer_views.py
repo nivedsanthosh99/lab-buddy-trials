@@ -1,5 +1,7 @@
 """Helpers for the visual label designer: stock sizes, code pictures and sample data."""
 
+import math
+
 from django.http import HttpResponse
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -43,9 +45,11 @@ def read_code_query(request):
         kind = "qr"
     value = (request.query_params.get("value") or "LABFETCH")[:MAXIMUM_CODE_TEXT]
     try:
-        side_mm = min(max(float(request.query_params.get("side_mm", "")), 1), 500)
+        side_mm = float(request.query_params.get("side_mm", ""))
     except ValueError:
         side_mm = None
+    # "nan" and "inf" parse as numbers but aren't sizes.
+    side_mm = min(max(side_mm, 1), 500) if side_mm is not None and math.isfinite(side_mm) else None
     return kind, value, side_mm
 
 

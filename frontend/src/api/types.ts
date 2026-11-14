@@ -89,7 +89,7 @@ export type HistoryEvent = {
 
 export type FieldDefinition = { id: number; key: string; label: string; kind: "text" | "long_text" | "number" | "date" | "choice" | "link"; choices: string[];
   /** How many items have a value in this field. */
-  items_with_value?: number;
+  items_with_value?: number | null;
 };
 export type ItemType = {
   id: number;
@@ -97,8 +97,8 @@ export type ItemType = {
   preset_key: string;
   description: string;
   field_definitions: FieldDefinition[];
-  /** How many items (trash included) are of this type. */
-  item_count?: number;
+  /** How many items (trash included) are of this type. Only for people who manage item types. */
+  item_count?: number | null;
 };
 
 export type ChildLayout = "vertical" | "horizontal";

@@ -63,3 +63,11 @@ def test_a_used_field_keeps_its_kind_and_its_used_choices(lab, owner, client_for
     assert client.patch(address, {"kind": "number"}, format="json").json()["error"]["code"] == "field_kind_in_use"
     assert client.patch(address, {"choices": ["P1"]}, format="json").json()["error"]["code"] == "choice_in_use"
     assert client.patch(address, {"choices": ["P2", "P3"]}, format="json").status_code == 200
+
+
+def test_usage_counts_are_only_for_people_who_manage_item_types(lab, owner, make_person, client_for):
+    make_cell_line_with_passage(lab, owner)
+    researcher_view = client_for(make_person("Rae Researcher", "researcher")).get("/api/item-types/").json()
+    cell_line = next(entry for entry in researcher_view if entry["name"] == "Test cell line")
+    assert cell_line["item_count"] is None
+    assert cell_line["field_definitions"][0]["items_with_value"] is None
