@@ -34,7 +34,7 @@ export function ListControls({ list, onStartNew }: { list: LiveScanList; onStart
 
   return (
     <div className="flex flex-col gap-3">
-      <form onSubmit={submit} className="flex flex-col gap-2">
+      <form onSubmit={submit} className="flex flex-col gap-2" data-tour="live-save">
         <Field label="Save this list as">
           <Input value={name} placeholder="e.g. Freezer A audit, 14 Nov" maxLength={120} onChange={(event) => setName(event.target.value)} />
         </Field>

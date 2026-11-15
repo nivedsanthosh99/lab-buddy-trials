@@ -16,7 +16,7 @@ export function AddMenu() {
   if (!permissions.hasAnywhere("items.add")) return null;
 
   return (
-    <div className="flex">
+    <div className="flex" data-tour="add">
       <button
         type="button"
         onClick={() => setIsAddingItem(true)}

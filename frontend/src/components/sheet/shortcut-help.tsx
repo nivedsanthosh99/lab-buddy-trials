@@ -32,7 +32,7 @@ export function ShortcutHelp({ canChangeRows }: { canChangeRows: boolean }) {
   const shortcuts = canChangeRows ? [...SHORTCUTS, ...ROW_SHORTCUTS] : SHORTCUTS;
   return (
     <Popover.Root>
-      <Popover.Trigger className="lf-button lf-button--secondary !min-h-8 !px-2 text-small" aria-label="Keyboard shortcuts and formulas">
+      <Popover.Trigger data-tour="sheet-shortcuts" className="lf-button lf-button--secondary !min-h-8 !px-2 text-small" aria-label="Keyboard shortcuts and formulas">
         <Keyboard aria-hidden className="h-4 w-4 shrink-0" /> Shortcuts
       </Popover.Trigger>
       <Popover.Portal>

@@ -84,7 +84,7 @@ export function SearchPage() {
       <label className="relative mb-3 block">
         <span className="sr-only">Search</span>
         <Search aria-hidden className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input autoFocus type="search" className="pl-9 pr-9" placeholder="Search names, IDs, notes, lot numbers, other names…" value={typedText} onChange={(event) => setTypedText(event.target.value)} />
+        <Input autoFocus type="search" data-tour="search-input" className="pl-9 pr-9" placeholder="Search names, IDs, notes, lot numbers, other names…" value={typedText} onChange={(event) => setTypedText(event.target.value)} />
         {typedText && (
           <button type="button" aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" onClick={() => setTypedText("")}>
             <X aria-hidden className="h-4 w-4" />
@@ -130,7 +130,7 @@ export function SearchPage() {
           )}
           {results.data && results.data.results.length > 0 && (
             <>
-              <ResultsTable items={results.data.results} sort={filters.sort} onSort={sortBy} selectedIds={selectedIds} onToggleSelected={toggleSelected} />
+              <div data-tour="search-results"><ResultsTable items={results.data.results} sort={filters.sort} onSort={sortBy} selectedIds={selectedIds} onToggleSelected={toggleSelected} /></div>
               <div className="mt-3 flex items-center gap-3">
                 <span className="lf-mono text-small text-muted-foreground">Showing {results.data.results.length} of {results.data.count}</span>
                 {results.data.previous && <Button size="small" onClick={() => updateParams({ page: String(filters.page - 1) })}>Previous</Button>}

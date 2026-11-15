@@ -32,7 +32,7 @@ export function LiveScanPage() {
         title="Live scan list"
         subtitle="Scan with your phone; each code appears here within a second or two."
         above={chosenListId && chosenListId !== openListId ? <Link to="/scan/live" className="hover:underline">‹ Back to the live list</Link> : undefined}
-        actions={!openListId && <Button variant="primary" disabled={start.isPending} onClick={() => start.mutate()}><MonitorSmartphone aria-hidden className="h-4 w-4" /> Start a live list</Button>}
+        actions={!openListId && <Button variant="primary" data-tour="live-start" disabled={start.isPending} onClick={() => start.mutate()}><MonitorSmartphone aria-hidden className="h-4 w-4" /> Start a live list</Button>}
       />
       <ErrorMessage error={current.error ?? start.error} />
       {shownListId ? <ListView key={shownListId} listId={shownListId} onStartNew={() => start.mutate()} /> : <HowItWorks />}
@@ -69,7 +69,7 @@ function ListView({ listId, onStartNew }: { listId: number; onStartNew: () => vo
           <ScanListActions scans={scans} />
         </div>
         <ErrorMessage error={error} />
-        <ScanTable scans={scans} onRemove={isOpen ? removeScan : undefined} emptyText={isOpen ? "Waiting for your phone… Scan something and it appears here." : "This list has no scans."} />
+        <div data-tour="live-table"><ScanTable scans={scans} onRemove={isOpen ? removeScan : undefined} emptyText={isOpen ? "Waiting for your phone… Scan something and it appears here." : "This list has no scans."} /></div>
       </Card>
 
       {isOpen && list && (

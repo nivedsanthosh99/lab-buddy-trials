@@ -154,7 +154,7 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
           </div>
         </div>
 
-        <div ref={desk} className="overflow-auto rounded-md bg-muted p-6">
+        <div ref={desk} data-tour="designer-canvas" className="overflow-auto rounded-md bg-muted p-6">
           {elements.length === 0 && <p className="mb-3 text-small text-muted-foreground">Add fields from “Place on label” to begin.</p>}
           <DesignCanvas
             size={size}
@@ -189,14 +189,14 @@ export function DesignerWorkspace({ template, history, stocks, fields, codeValue
         ) : (
           <MergeFieldStrip elements={elements} row={row!} fields={fields} />
         )}
-        <ElementPalette fields={fields} elements={elements} onAdd={add} disabled={readOnly} />
+        <div data-tour="designer-palette"><ElementPalette fields={fields} elements={elements} onAdd={add} disabled={readOnly} /></div>
       </Card>
 
-      <Card className="order-first self-start xl:order-none xl:col-start-2 xl:row-start-1">
+      <Card className="order-first self-start xl:order-none xl:col-start-2 xl:row-start-1" data-tour="designer-size">
         <StockPicker template={template} elements={elements} stocks={stocks} disabled={readOnly} onChangeStock={(stockFields: StockFields, keptElements) => { onChangeSettings(stockFields); history.change(keptElements); }} />
         <PrinterPicker printerDpi={template.printer_dpi} disabled={readOnly} onChange={(printerDpi) => onChangeSettings({ printer_dpi: printerDpi })} />
       </Card>
-      <Card className="self-start xl:col-start-2 xl:row-start-2">
+      <Card className="self-start xl:col-start-2 xl:row-start-2" data-tour="designer-inspector">
           <Inspector
             element={selected}
             size={size}

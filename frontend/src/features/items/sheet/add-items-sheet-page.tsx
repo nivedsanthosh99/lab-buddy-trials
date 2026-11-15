@@ -59,7 +59,7 @@ export function AddItemsSheetPage() {
         actions={
           <>
             <Button disabled={isBusy || outgoing.length === 0} onClick={() => saving.check.mutate(outgoing)}>Check</Button>
-            <Button variant="primary" disabled={isBusy || outgoing.length === 0} onClick={() => saving.save.mutate(outgoing)}>
+            <Button variant="primary" data-tour="sheet-save" disabled={isBusy || outgoing.length === 0} onClick={() => saving.save.mutate(outgoing)}>
               Save {outgoing.length || ""} {outgoing.length === 1 ? "item" : "items"}
             </Button>
           </>

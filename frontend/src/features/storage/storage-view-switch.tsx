@@ -36,7 +36,7 @@ export function useStorageView() {
 
 export function StorageViewSwitch({ view, onChange }: { view: StorageView; onChange: (view: StorageView) => void }) {
   return (
-    <div role="group" aria-label="Show as" className="flex">
+    <div role="group" aria-label="Show as" data-tour="storage-views" className="flex">
       {VIEWS.map((option) => (
         <Button key={option.value} size="small" variant={view === option.value ? "secondary" : "ghost"} aria-pressed={view === option.value} onClick={() => onChange(option.value)}>
           {option.label}

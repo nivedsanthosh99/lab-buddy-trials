@@ -45,7 +45,7 @@ export function QueueStorageLabelsMenu({ node, itemCount }: { node: StorageNode;
   if (!canPrint) return null;
   const isBox = node.kind === "box" || node.kind === "pouch";
   return (
-    <Menu trigger={<Button variant="secondary"><Tag aria-hidden className="h-4 w-4" /> Labels <ChevronDown aria-hidden className="h-4 w-4" /></Button>}>
+    <Menu trigger={<Button variant="secondary" data-tour="labels-menu"><Tag aria-hidden className="h-4 w-4" /> Labels <ChevronDown aria-hidden className="h-4 w-4" /></Button>}>
       {isBox && itemCount > 0 && (
         <MenuItem onSelect={() => add.mutate({ whole_box: node.id })}>Add labels for all {itemCount} items to the queue</MenuItem>
       )}

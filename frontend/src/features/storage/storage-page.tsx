@@ -39,7 +39,7 @@ export function StoragePage() {
       <PageHeader
         title="Storage"
         meta={`${tree.topLevel.length} ${tree.topLevel.length === 1 ? "unit" : "units"} · ${boxCount} ${boxCount === 1 ? "box" : "boxes"}`}
-        actions={canAddUnits && <Button variant="primary" onClick={() => setIsAdding(true)}><Plus aria-hidden className="h-4 w-4" /> Add storage</Button>}
+        actions={canAddUnits && <Button variant="primary" data-tour="storage-add" onClick={() => setIsAdding(true)}><Plus aria-hidden className="h-4 w-4" /> Add storage</Button>}
       />
       {tree.isPending && <Loading />}
       <ErrorMessage error={tree.error} />
@@ -60,7 +60,7 @@ export function StoragePage() {
           <StorageTree nodes={tree.topLevel} childrenOf={tree.childrenOf} />
         </Card>
       )}
-      <ul className={view === "layout" ? "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2" : "hidden"}>
+      <ul data-tour="storage-units" className={view === "layout" ? "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2" : "hidden"}>
         {tree.topLevel.filter((node) => node.access === "full").map((node) => {
           const tile = units.data?.storage_units.find((unit) => unit.id === node.id);
           return (

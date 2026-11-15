@@ -27,7 +27,7 @@ export function Sidebar({ isCollapsed, onToggleCollapsed, onNavigate }: SidebarP
   const counts = { pendingScans: pendingScans.data?.count ?? 0, labelQueue: labelQueue.data?.count ?? 0 };
 
   return (
-    <nav aria-label="Main" className="flex h-full flex-col px-3 py-4">
+    <nav aria-label="Main" data-tour="nav" className="flex h-full flex-col px-3 py-4">
       <NavLink to="/" onClick={onNavigate} className={cn("mb-2 flex items-center gap-3 rounded-md px-2 py-1", isCollapsed && "justify-center px-0")} aria-label="LabFetch dashboard">
         <Logo variant="icon" size={32} />
         {!isCollapsed && (

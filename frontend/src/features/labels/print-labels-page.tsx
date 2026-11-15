@@ -91,12 +91,12 @@ export function PrintLabelsPage() {
           <div className="flex min-w-0 flex-col gap-5">
             <Card>
               <CardTitle>1 · Choose a template</CardTitle>
-              <TemplatePicker templates={templates.data ?? []} chosenId={template?.id ?? null} sampleRow={sampleRows.data?.[0]} onChoose={(chosenId) => { setTemplateId(chosenId); setSkipFirst(0); }} />
+              <div data-tour="label-templates"><TemplatePicker templates={templates.data ?? []} chosenId={template?.id ?? null} sampleRow={sampleRows.data?.[0]} onChoose={(chosenId) => { setTemplateId(chosenId); setSkipFirst(0); }} /></div>
             </Card>
             {template && (
               <Card>
                 <CardTitle>2 · Check the labels</CardTitle>
-                <PrintPreview template={template} itemIds={itemIds} boxId={null} copies={copies} />
+                <div data-tour="label-preview"><PrintPreview template={template} itemIds={itemIds} boxId={null} copies={copies} /></div>
                 {entries.length > itemIds.length && (
                   <p className="mt-2 text-caption text-muted-foreground">
                     Plus {entries.length - itemIds.length} {entries.length - itemIds.length === 1 ? "label" : "labels"} for boxes or shelves, with their name, ID and QR code.
@@ -112,7 +112,7 @@ export function PrintLabelsPage() {
               <Field label="Copies of each"><Input type="number" min={1} max={20} value={copies} onChange={(event) => setCopies(Math.max(1, Number(event.target.value)))} /></Field>
               {template && <StartPositionPicker template={template} skipFirst={skipFirst} onChange={setSkipFirst} />}
               <ErrorMessage error={print.error} />
-              <Button variant="primary" size="large" disabled={!template || print.isPending} onClick={() => print.mutate()}>
+              <Button variant="primary" size="large" data-tour="label-print" disabled={!template || print.isPending} onClick={() => print.mutate()}>
                 {print.isPending ? "Making PDF…" : `Print ${labelCount} ${labelCount === 1 ? "label" : "labels"}`}
               </Button>
               <p className="text-caption text-muted-foreground">Makes one PDF for any printer. Labels stay in the queue until you say they printed.</p>

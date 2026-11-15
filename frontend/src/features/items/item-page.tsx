@@ -57,7 +57,7 @@ export function ItemPage() {
       <PageHeader
         above={location && <Link to={`/storage/${location.storage_node_id}?found=${encodeURIComponent(location.slot_name)}`}>‹ Back to {location.breadcrumb.join(" / ")}</Link>}
         title={
-          <span className="flex flex-wrap items-center gap-3">
+          <span className="flex flex-wrap items-center gap-3" data-tour="item-header">
             <TypePill presetKey={details.item_type_preset} name={details.item_type_name} />
             {details.name}
           </span>
@@ -106,7 +106,7 @@ export function ItemPage() {
             <div className="flex flex-col gap-5" role="tabpanel">
               <Card>
                 <CardTitle>Where it is</CardTitle>
-                <LocationTrail item={details} />
+                <div data-tour="item-location"><LocationTrail item={details} /></div>
               </Card>
               <Card>
                 <CardTitle>Details</CardTitle>
@@ -144,7 +144,7 @@ export function ItemPage() {
         </div>
 
         <div className="flex flex-col gap-5">
-          <Card><ItemActions item={details} canEdit={canEdit} /></Card>
+          <Card data-tour="item-actions"><ItemActions item={details} canEdit={canEdit} /></Card>
           {canEdit && !details.deleted_at && <PublicLinksCard itemId={details.id} />}
         </div>
       </div>

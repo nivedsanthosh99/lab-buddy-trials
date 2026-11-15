@@ -21,7 +21,7 @@ export function SavedLists({ openListId }: { openListId: number | null }) {
   if (lists.length === 0) return null;
 
   return (
-    <Card className="mt-5">
+    <Card className="mt-5" data-tour="live-saved">
       <CardTitle>Saved lists</CardTitle>
       <ErrorMessage error={saved.error ?? remove.error} />
       <table className="data-table">

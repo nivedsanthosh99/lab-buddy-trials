@@ -14,7 +14,7 @@ type FacetRailProps = {
 export function FacetRail({ facets, chosenType, chosenStatus, onlyMine, onChange }: FacetRailProps) {
   const anythingChosen = chosenType || chosenStatus !== "in_storage_or_taken_out" || onlyMine;
   return (
-    <aside aria-label="Filters" className="flex w-full shrink-0 flex-col gap-5 lg:w-[232px]">
+    <aside aria-label="Filters" data-tour="search-facets" className="flex w-full shrink-0 flex-col gap-5 lg:w-[232px]">
       <FacetGroup title="Type">
         {facets?.item_type.map((option) => (
           <FacetOption

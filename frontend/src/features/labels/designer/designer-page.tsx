@@ -147,6 +147,7 @@ export function LabelDesignerPage() {
                 canEdit && (
                   <Button
                     size="small"
+                    data-tour="designer-save"
                     variant={hasUnsavedChanges ? "primary" : "secondary"}
                     disabled={!hasUnsavedChanges || save.isPending || hasOverlaps}
                     title={hasOverlaps ? "Some elements overlap: move them apart first." : hasUnsavedChanges ? undefined : "Nothing has changed since the last save."}

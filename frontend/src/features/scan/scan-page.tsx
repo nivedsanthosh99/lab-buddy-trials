@@ -42,13 +42,13 @@ export function ScanPage() {
       <PageHeader
         title="Scan"
         subtitle="Point the camera at a QR code or barcode. USB scanners work on any page."
-        actions={<Link to="/scan/live"><Button variant="ghost"><MonitorSmartphone aria-hidden className="h-4 w-4" /> Live list on a computer</Button></Link>}
+        actions={<Link to="/scan/live" data-tour="scan-live-link"><Button variant="ghost"><MonitorSmartphone aria-hidden className="h-4 w-4" /> Live list on a computer</Button></Link>}
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
-          {cameraIsOn ? <LazyCameraScanner onScan={(text) => void handleScan(text)} /> : <Button variant="primary" size="large" onClick={() => setCameraIsOn(true)}>Use the camera</Button>}
+          {cameraIsOn ? <LazyCameraScanner onScan={(text) => void handleScan(text)} /> : <Button variant="primary" size="large" data-tour="scan-camera" onClick={() => setCameraIsOn(true)}>Use the camera</Button>}
           <SendToComputerPanel sender={sender} />
-          <form onSubmit={submit} className="flex gap-2">
+          <form onSubmit={submit} className="flex gap-2" data-tour="scan-type">
             <Input aria-label="Code" placeholder="Or type a code" value={typedCode} onChange={(event) => setTypedCode(event.target.value)} />
             <Button type="submit" variant="secondary">Look up</Button>
           </form>

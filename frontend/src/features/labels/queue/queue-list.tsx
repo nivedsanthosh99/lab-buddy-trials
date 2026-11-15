@@ -22,7 +22,7 @@ export function QueueList({ entries }: { entries: LabelQueueEntry[] }) {
   });
 
   return (
-    <Card className="flex flex-col gap-2">
+    <Card className="flex flex-col gap-2" data-tour="label-queue-list">
       <div className="flex items-center justify-between gap-2">
         <CardTitle>In the queue ({entries.length})</CardTitle>
         <Button size="small" variant="ghost" disabled={clear.isPending} onClick={() => clear.mutate()}>Clear all</Button>

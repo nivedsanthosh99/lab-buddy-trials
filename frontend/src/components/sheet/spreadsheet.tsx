@@ -207,6 +207,7 @@ export function Spreadsheet({ label, columns, cells, onCellsChange, rowProblems,
       <div
         ref={gridElement}
         role="grid"
+        data-tour="sheet-grid"
         aria-label={label}
         aria-rowcount={cells.length}
         aria-colcount={columnCount}

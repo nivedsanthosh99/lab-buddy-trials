@@ -85,7 +85,7 @@ export function LayoutBuilder({ parent, children, childrenOf, canEdit }: LayoutB
     <div className="flex flex-col gap-3">
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant={isEditing ? "secondary" : "ghost"} aria-pressed={isEditing} onClick={() => setIsEditing(!isEditing)}>
+          <Button variant={isEditing ? "secondary" : "ghost"} data-tour="layout-edit" aria-pressed={isEditing} onClick={() => setIsEditing(!isEditing)}>
             <Pencil aria-hidden className="h-4 w-4" /> {isEditing ? "Done editing" : "Edit layout"}
           </Button>
           {isEditing && (

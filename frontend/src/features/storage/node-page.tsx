@@ -78,6 +78,7 @@ export function NodePage() {
             {/* One clear step up, to the location this one is in. */}
             <Link
               to={parentLink.to}
+              data-tour="storage-back"
               className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-small font-bold text-foreground hover:bg-muted"
             >
               <ChevronLeft aria-hidden className="h-4 w-4" /> Back to {parentLink.name}
@@ -140,6 +141,7 @@ export function NodePage() {
                 </Select>
               </label>
             </div>
+            <div data-tour="box-grid">
             <BoxGrid
               box={node}
               items={items}
@@ -150,12 +152,13 @@ export function NodePage() {
               onMoveItem={(itemId, slot) => moveItem.mutate({ itemId, slot })}
               onOpenItem={(item) => { setSelectedSlot(null); setOpenItemId(item.id); }}
             />
+            </div>
             <BoxLegend items={items} colourBy={colourBy} />
             <ErrorMessage error={moveItem.error} />
           </Card>
           <div className="flex flex-col gap-4">
             {selectedSlot && canAddItems ? (
-              <QuickAddPanel box={node} slot={selectedSlot} onSaved={afterQuickAdd} />
+              <div data-tour="quick-add"><QuickAddPanel box={node} slot={selectedSlot} onSaved={afterQuickAdd} /></div>
             ) : (
               <Card draft>
                 <p className="text-small text-muted-foreground">{nextFreeSlot ? "Choose an empty slot to add a tube." : "This box is full."}</p>
