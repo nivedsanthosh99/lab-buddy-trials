@@ -27,6 +27,7 @@ def test_phone_scans_appear_on_the_computer_in_order(lab, owner, freezer_with_bo
 def test_a_new_list_ends_the_old_one_and_ended_lists_refuse_scans(lab, owner, client_for):
     client = client_for(owner)
     first = client.post("/api/live-scans/", {}, format="json").json()["list"]
+    client.patch(f"/api/live-scans/{first['id']}/", {"name": "Kept"}, format="json")  # Saved, so it isn't cleared.
     second = client.post("/api/live-scans/", {}, format="json").json()["list"]
     assert client.get("/api/live-scans/").json()["list"]["id"] == second["id"]
     refused = client.post(f"/api/live-scans/{first['id']}/scans/", {"code": "ABC"}, format="json")
@@ -39,3 +40,22 @@ def test_lists_are_private_to_their_owner(lab, owner, make_person, client_for):
     assert someone_else.get(f"/api/live-scans/{scan_list['id']}/").status_code == 404
     assert someone_else.post(f"/api/live-scans/{scan_list['id']}/scans/", {"code": "X"}, format="json").status_code == 404
     assert someone_else.get("/api/live-scans/").json()["list"] is None
+
+
+def test_named_lists_are_saved_and_unnamed_ones_are_cleared(lab, owner, client_for):
+    client = client_for(owner)
+    first = client.post("/api/live-scans/", {}, format="json").json()["list"]
+    client.post(f"/api/live-scans/{first['id']}/scans/", {"code": "ABC123"}, format="json")
+    saved = client.patch(f"/api/live-scans/{first['id']}/", {"name": "Freezer A audit"}, format="json").json()["list"]
+    assert saved["name"] == "Freezer A audit"
+
+    unnamed = client.post("/api/live-scans/", {}, format="json").json()["list"]
+    client.post("/api/live-scans/", {}, format="json")  # Ends and clears the unnamed one.
+
+    saved_lists = client.get("/api/live-scans/saved/").json()["lists"]
+    assert [entry["name"] for entry in saved_lists] == ["Freezer A audit"]
+    assert client.get(f"/api/live-scans/{first['id']}/").json()["scans"][0]["scanned_text"] == "ABC123"
+    assert client.get(f"/api/live-scans/{unnamed['id']}/").status_code == 404
+
+    assert client.delete(f"/api/live-scans/{first['id']}/").status_code == 204
+    assert client.get("/api/live-scans/saved/").json()["lists"] == []

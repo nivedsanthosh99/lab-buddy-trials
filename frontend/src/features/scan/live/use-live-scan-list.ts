@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { liveScansApi, type LiveScan } from "@/api/scanning";
 
 export const CURRENT_LIVE_LIST_KEY = ["live-scan-list"];
+export const SAVED_LISTS_KEY = ["live-scan-lists-saved"];
 // How often the computer asks for new scans. Short enough to feel live.
 const COMPUTER_REFRESH_MS = 1500;
 
@@ -29,7 +30,8 @@ export function useLiveScans(listId: number | null) {
     queryKey: ["live-scans", listId],
     queryFn: () => liveScansApi.read(listId!, newestId.current),
     enabled: listId !== null,
-    refetchInterval: COMPUTER_REFRESH_MS,
+    // Only an open list can still change; a saved one that has ended is read once.
+    refetchInterval: (query) => (query.state.data?.list.is_open === false ? false : COMPUTER_REFRESH_MS),
     refetchIntervalInBackground: true,
   });
 

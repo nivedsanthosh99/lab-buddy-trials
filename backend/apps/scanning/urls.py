@@ -6,6 +6,7 @@ urlpatterns = [
     path("scan/resolve/", views.ResolveScanView.as_view(), name="scan-resolve"),
     path("pending-scans/", views.PendingScanListView.as_view(), name="pending-scan-list"),
     path("live-scans/", live_views.LiveScanListsView.as_view(), name="live-scan-lists"),
+    path("live-scans/saved/", live_views.SavedListsView.as_view(), name="live-scan-saved"),
     path("live-scans/phone-link.svg", live_views.PhoneLinkQrView.as_view(), name="live-scan-phone-link"),
     path("live-scans/<int:list_id>/", live_views.LiveScanListView.as_view(), name="live-scan-list"),
     path("live-scans/<int:list_id>/scans/", live_views.LiveScanAddView.as_view(), name="live-scan-add"),

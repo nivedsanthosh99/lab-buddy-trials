@@ -19,9 +19,13 @@ const NATIVE_FORMATS = ["qr_code", "data_matrix", "code_128"];
 const WASM_OPTIONS: ReaderOptions = { formats: ["QRCode", "DataMatrix", "Code128"], maxNumberOfSymbols: 1, tryInvert: false };
 const ZXING_JS_FORMATS = [BarcodeFormat.QR_CODE, BarcodeFormat.DATA_MATRIX, BarcodeFormat.CODE_128];
 
+export type Point = { x: number; y: number };
+/** A code found in a picture: its text and its corners, in the picture's pixels. */
+export type Detection = { text: string; corners: Point[] };
+
 export type CodeReader = {
-  /** The text of a code in the picture, or null when there's none. */
-  read: (picture: HTMLCanvasElement) => Promise<string | null>;
+  /** The code in the picture, or null when there's none. */
+  read: (picture: HTMLCanvasElement) => Promise<Detection | null>;
   name: string;
 };
 
@@ -38,7 +42,7 @@ async function chooseReader(): Promise<CodeReader> {
 }
 
 /** The browser's own detector. Not yet in TypeScript's types. */
-type NativeDetector = { detect: (source: CanvasImageSource) => Promise<{ rawValue: string }[]> };
+type NativeDetector = { detect: (source: CanvasImageSource) => Promise<{ rawValue: string; cornerPoints?: Point[] }[]> };
 type NativeDetectorClass = { new (options: { formats: string[] }): NativeDetector; getSupportedFormats: () => Promise<string[]> };
 
 async function nativeReader(): Promise<CodeReader | null> {
@@ -51,7 +55,10 @@ async function nativeReader(): Promise<CodeReader | null> {
     const detector = new Detector({ formats: NATIVE_FORMATS.filter((format) => supported.includes(format)) });
     return {
       name: "the phone's built-in code reader",
-      read: async (picture) => (await detector.detect(picture).catch(() => []))[0]?.rawValue ?? null,
+      read: async (picture) => {
+        const found = (await detector.detect(picture).catch(() => []))[0];
+        return found ? { text: found.rawValue, corners: found.cornerPoints ?? [] } : null;
+      },
     };
   } catch {
     return null;
@@ -67,8 +74,10 @@ async function wasmReader(): Promise<CodeReader | null> {
       read: async (picture) => {
         const pixels = picture.getContext("2d", { willReadFrequently: true })?.getImageData(0, 0, picture.width, picture.height);
         if (!pixels) return null;
-        const results = await readBarcodes(pixels, WASM_OPTIONS);
-        return results.find((result) => result.isValid)?.text ?? null;
+        const found = (await readBarcodes(pixels, WASM_OPTIONS)).find((result) => result.isValid);
+        if (!found) return null;
+        const { topLeft, topRight, bottomRight, bottomLeft } = found.position;
+        return { text: found.text, corners: [topLeft, topRight, bottomRight, bottomLeft] };
       },
     };
   } catch {
@@ -83,7 +92,9 @@ function javascriptReader(): CodeReader {
     name: "ZXing (JavaScript)",
     read: async (picture) => {
       try {
-        return reader.decodeFromCanvas(picture).getText();
+        const found = reader.decodeFromCanvas(picture);
+        const corners = found.getResultPoints().map((point) => ({ x: point.getX(), y: point.getY() }));
+        return { text: found.getText(), corners };
       } catch {
         return null; // No code in this picture.
       }

@@ -3,10 +3,12 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Select } from "@/components/ui/input";
+import { cn } from "@/lib/cn";
 
 import { CameraControls, focusAtPoint, type CameraTrack } from "./camera-controls";
 import { createCodeReader, type CodeReader } from "./code-reader";
-import { GUIDE_BOX_SHARE, grabFrame } from "./frame-grabber";
+import { cornersOnScreen, GUIDE_BOX_SHARE, grabFrame } from "./frame-grabber";
+import { SeenCodeOutline, useSeenCodeOutline } from "./seen-code-outline";
 import { readCodeFromPhoto } from "./read-photo";
 
 // Time between decoding attempts. Only the JavaScript reader is slow enough to need more.
@@ -34,6 +36,7 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
   const [readerName, setReaderName] = useState("");
   const [streamSize, setStreamSize] = useState("");
   const [isTakingSharpPhoto, setIsTakingSharpPhoto] = useState(false);
+  const { seenCorners, showSeenCode } = useSeenCodeOutline();
   const latestOnScan = useRef(onScan);
   latestOnScan.current = onScan;
 
@@ -91,12 +94,18 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
       const tryOnce = async () => {
         if (isClosed) return;
         // Nothing to read while the page is hidden; save the battery.
-        if (!document.hidden && grabFrame(video, picture, attempt % WHOLE_PICTURE_EVERY === WHOLE_PICTURE_EVERY - 1, largestSide)) {
-          const text = await reader.read(picture);
-          // The same code is seen many times a second; react to it once.
-          if (text && text !== lastText && !isClosed) {
-            lastText = text;
-            latestOnScan.current(text);
+        const source = document.hidden ? null : grabFrame(video, picture, attempt % WHOLE_PICTURE_EVERY === WHOLE_PICTURE_EVERY - 1, largestSide);
+        if (source) {
+          const found = await reader.read(picture);
+          if (found && !isClosed) {
+            // Outline it in green every time it's seen, so you know the camera has it.
+            showSeenCode(cornersOnScreen(found.corners, source, video));
+            // The same code is seen many times a second; react to it once.
+            if (found.text !== lastText) {
+              lastText = found.text;
+              navigator.vibrate?.(40);
+              latestOnScan.current(found.text);
+            }
           }
         }
         attempt += 1;
@@ -153,12 +162,16 @@ export function CameraScanner({ onScan }: { onScan: (scannedText: string) => voi
           autoPlay
           onClick={(event) => { if (track && videoElement.current) focusAtPoint(track, videoElement.current, event.clientX, event.clientY); }}
         />
-        {/* The guide box: the part of the picture that is read most often. */}
+        {/* The guide box: the part of the picture that is read most often. It turns green when a code is seen. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-white/90 shadow-[0_0_0_9999px_rgb(0_0_0/.25)]"
+          className={cn(
+            "pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md border-2 shadow-[0_0_0_9999px_rgb(0_0_0/.25)] transition-colors duration-150",
+            seenCorners ? "border-[#22c55e]" : "border-white/90",
+          )}
           style={{ width: `${GUIDE_BOX_SHARE * 100}%`, height: `${GUIDE_BOX_SHARE * 100}%` }}
         />
+        {seenCorners && <SeenCodeOutline corners={seenCorners} />}
       </div>
       {track && (
         <p className="text-caption text-muted-foreground">

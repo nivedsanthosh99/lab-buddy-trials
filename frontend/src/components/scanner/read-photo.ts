@@ -13,8 +13,8 @@ export async function readCodeFromPhoto(photo: Blob): Promise<string | null> {
   // The whole photo first, then its middle half enlarged, for a small code.
   for (const share of [1, 0.5]) {
     drawPart(image, canvas, share);
-    const text = await reader.read(canvas);
-    if (text) return text;
+    const found = await reader.read(canvas);
+    if (found) return found.text;
   }
   return null;
 }

@@ -66,11 +66,14 @@ class LiveScanList(LabScopedModel):
     Both screens belong to the same person: they start the list on the
     computer and scan with their phone, signed in to the same account.
     A list stops taking scans when it's ended, or after LIVE_LIST_HOURS.
+    Giving it a name saves it: saved lists stay in "Saved lists" to look at
+    again later; unnamed ones are only kept while they're open.
     """
 
     LIVE_LIST_HOURS = 12
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    name = models.CharField(max_length=120, blank=True)
     started_at = models.DateTimeField(auto_now_add=True)
     ended_at = models.DateTimeField(null=True, blank=True)
 

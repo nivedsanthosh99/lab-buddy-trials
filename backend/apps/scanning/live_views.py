@@ -40,6 +40,7 @@ def open_list_or_404(request, list_id):
 def describe_list(scan_list):
     return {
         "id": scan_list.pk,
+        "name": scan_list.name,
         "started_at": scan_list.started_at,
         "is_open": scan_list.is_open,
         "scan_count": scan_list.scans.count(),
@@ -92,13 +93,43 @@ class LiveScanListsView(APIView):
 
     @transaction.atomic
     def post(self, request):
-        """Starts a new list, ending any other open one: scans go to one place only."""
+        """Starts a new list, ending any other open one: scans go to one place only.
+
+        Unsaved lists that have ended are cleared out here, so only saved
+        lists (and the open one) are kept.
+        """
         my_lists(request).filter(ended_at__isnull=True).update(ended_at=timezone.now())
+        my_lists(request).filter(name="").delete()
         scan_list = LiveScanList.objects.create(lab=request.user.lab, owner=request.user)
         return Response({"list": describe_list(scan_list)}, status=status.HTTP_201_CREATED)
 
 
+class SaveListSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120, allow_blank=True, trim_whitespace=True)
+
+
+class SavedListsView(APIView):
+    """GET: the person's saved (named) lists, newest first."""
+
+    def get(self, request):
+        saved = my_lists(request).exclude(name="")[:100]
+        return Response({"lists": [describe_list(scan_list) for scan_list in saved]})
+
+
 class LiveScanListView(APIView):
+    def patch(self, request, list_id):
+        """Saves the list under a name (or, with an empty name, stops keeping it)."""
+        scan_list = get_object_or_404(my_lists(request), pk=list_id)
+        form = SaveListSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        scan_list.name = form.validated_data["name"]
+        scan_list.save(update_fields=["name"])
+        return Response({"list": describe_list(scan_list)})
+
+    def delete(self, request, list_id):
+        get_object_or_404(my_lists(request), pk=list_id).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     def get(self, request, list_id):
         scan_list = get_object_or_404(my_lists(request), pk=list_id)
         try:
