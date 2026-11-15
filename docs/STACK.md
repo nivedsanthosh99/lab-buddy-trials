@@ -30,12 +30,14 @@ That's it. Backing up the app = copying the `/data` folder.
 | App server | Gunicorn | Standard and simple |
 | Search | Plain database queries (v1) | Works the same on SQLite and Postgres; fast enough for tens of thousands of items |
 | Background jobs | **None in v1** | Low-stock and expiry lists are worked out when the dashboard loads. Optional email digest later. |
-| Label PDFs | ReportLab, on the server | Same output on every browser and printer |
+| Label PDFs | ReportLab, on the server, + a pure-Python Data Matrix encoder (`ppf-datamatrix`, to confirm) | Same output on every browser and printer. ReportLab's own Data Matrix only makes one fixed 44×44 size, too big for tubes |
 | File uploads | Saved under `/data/media` | No cloud storage setup needed |
 | Settings | Environment variables, with safe defaults | Works out of the box; only `SECRET_KEY` is auto-generated on first run |
 
 Front-end libraries: TanStack Query, React Router, shadcn/ui, dnd-kit (drag and
-drop), ZXing (camera QR scanning).
+drop), `zxing-wasm` (zxing-cpp in WebAssembly: in-app camera scanner for
+Data Matrix, QR and 1D codes). The scanner needs HTTPS for camera access; see
+[SCANNING.md](SCANNING.md).
 
 ## Why SQLite by default
 

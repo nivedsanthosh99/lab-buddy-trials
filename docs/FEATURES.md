@@ -73,13 +73,19 @@ every derivation by hand. Instead:
 
 ### Labels
 - 3–5 built-in templates for common cryo tube and box labels.
-- Fields: name, date, owner, short ID, QR code.
-- Print to **PDF** (works with any printer and label sheet).
+- Fields: name, date, owner, short ID, Data Matrix code.
+- Sized for tiny tubes: the code is ≈4 mm, so it fits on cap-tops and 0.5 ml tubes.
+- Print to **PDF** (works with any printer and label sheet, 300 dpi or better for tube labels).
 - Print one label, a whole box, or a selection.
 
-### Barcodes / QR
-- Every item gets a short ID and QR code automatically.
-- Scan with a phone camera to open the item. No scanner hardware needed.
+### Codes & scanning
+- Every item, box and storage location gets a short ID (e.g. `7KX9-M2QH`) and a
+  **Data Matrix** code automatically. The code holds only the ID, never a URL.
+- Codes are always read by the **Lab Buddy scanner**: the in-app camera scanner
+  (installable as a phone app) or any 2D USB/Bluetooth scanner. Never by the
+  phone's own camera app. No scanner hardware needed.
+- Pre-barcoded tubes and vendor barcodes are accepted too.
+- Details: [SCANNING.md](SCANNING.md).
 
 ### Import / export
 - CSV/Excel import with a column-matching step and a preview before saving.
@@ -87,7 +93,7 @@ every derivation by hand. Instead:
 - Full backup and restore for admins.
 
 ### Users
-- Groups and subgroups, built-in and custom roles, permissions per freezer/box/item type, private QR codes. See [PERMISSIONS.md](PERMISSIONS.md).
+- Groups and subgroups, built-in and custom roles, permissions per freezer/box/item type, private codes. See [PERMISSIONS.md](PERMISSIONS.md).
 - Automatic history on every item: created, moved, edited, used up (who + when).
 
 ---

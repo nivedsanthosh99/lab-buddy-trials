@@ -77,8 +77,9 @@ timing.
 
 ## 4. Watch-outs
 
-- **Box-lid QR codes:** private by default (only people with access can open them).
+- **Box-lid codes:** private by default (only people with access can open them).
   A login-free public link is opt-in per box, unguessable, and revocable. See [PERMISSIONS.md](PERMISSIONS.md).
+  Codes are Data Matrix with a short ID, read only by the in-app scanner. See [SCANNING.md](SCANNING.md).
 - **Sheet widget:** agree with "stop investing in it". Make scan flows and
   paste-a-column the main path.
 - **Space Grotesk in dense grids:** test legibility at small sizes in the 9×9
@@ -119,15 +120,16 @@ Railway and PikaPods host unmodified open-source apps, so AGPL doesn't block the
 2. **Items:** one Item model + type presets + rich field types; invisible lot records.
 3. **Fast entry:** single check-in with *Save & next slot*; paste-a-column;
    batch sheet; aliquot dialog.
-4. **Scanning:** global USB scanner capture, phone camera scanning, external
-   barcodes, pending queue.
+4. **Scanning:** Data Matrix + short IDs, global USB scanner capture, in-app
+   camera scanner (never the phone's own camera app), external barcodes,
+   pending queue. See [SCANNING.md](SCANNING.md).
 5. **Custody:** create, move, take, used up, dispose, return, transfer owner.
    Undo + 30-day trash.
 6. **Search:** normalised + aliases + "did you mean"; location shown in every result.
 7. **Labels:** templates + designer, PDF output, sheet start-position picker.
 8. **Import/export:** wizard with preview and undo; full CSV export; backup button.
 9. **Bench mode:** scan, take, put, find (online).
-10. **Admin:** groups + subgroups, built-in and custom roles, per-node permissions, private QR codes ([PERMISSIONS.md](PERMISSIONS.md)), audit log, dashboard (expiring, low stock, pending scans, nearly-full units).
+10. **Admin:** groups + subgroups, built-in and custom roles, per-node permissions, private codes ([PERMISSIONS.md](PERMISSIONS.md)), audit log, dashboard (expiring, low stock, pending scans, nearly-full units).
 11. **Ops:** single container, SQLite/Postgres, migrations with auto-backup, `/health`.
 
 **v1.1:** offboarding, comments, dead-stock report, pull lists, rack-scanner CSV, ⌘K.

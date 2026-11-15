@@ -86,17 +86,18 @@ changed.
 - Admins can see everything for emergencies (e.g. freezer failure), and every
   such access is written to the audit log.
 
-### QR codes
-- A QR code holds **only a random ID link** (e.g. `https://lab.example/q/7Kx9…`).
-  It never contains names, owners, or other data.
-- When scanned, the app checks the scanner's access:
+### Codes (Data Matrix)
+- A code holds **only a random short ID** (e.g. `7KX9M2QH`), never a URL,
+  name, owner, or other data. Codes are read only by the Lab Buddy scanner
+  (in-app camera or USB scanner). See [SCANNING.md](SCANNING.md).
+- When scanned, the app checks the signed-in user's access:
   - Signed in with access → opens the item/box.
   - Signed in without access → "You don't have access to this box. Ask
     *Organoid team* for access." (No contents are shown.)
   - Not signed in → login page, unless the item has a **public link**.
 - Public links are off by default, can be limited to chosen fields, can
-  expire, and can be revoked (old QR codes stop working; reprint not needed
-  if re-enabled).
+  expire, and can be revoked. They are separate URLs the owner shares; they
+  are never printed in a code. Labels never need reprinting when access changes.
 
 ---
 
@@ -126,7 +127,7 @@ premium.** Institutions have budgets; single labs often don't.
 | Built-in + custom roles | ✅ | ✅ |
 | Grants on storage nodes and item types | ✅ | ✅ |
 | Visibility: org / lab / group / private / public link | ✅ | ✅ |
-| Private QR codes | ✅ | ✅ |
+| Private codes (ID only, access checked on scan) | ✅ | ✅ |
 | Groups | ✅ up to **2 levels** of subgroups (e.g. Lab → Project → Team) | **Unlimited depth** |
 | Labs per install | **1** | **Many** |
 | Org hierarchy (Institute → Department → Lab) | — | ✅ |
@@ -151,7 +152,7 @@ premium.** Institutions have budgets; single labs often don't.
 ## 5. v1 vs. later
 
 - **v1:** groups with subgroups (2 levels), the 8 built-in roles, custom roles,
-  grants on lab/node/item type, all visibility levels, private QR codes,
+  grants on lab/node/item type, all visibility levels, private codes,
   audit of permission changes.
 - **v1.1:** group admins, "request access" button on the access-denied screen.
 - **Premium track:** multi-lab, unlimited depth, institute hierarchy, SAML/SCIM,
