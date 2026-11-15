@@ -1,0 +1,83 @@
+/* LabFetch design system 21: Nitrile Comfort — tuned for long sessions.
+   Sans: Atkinson Hyperlegible Next · Mono: Atkinson Hyperlegible Mono · radius 12px · target 48px · body 16px */
+:root {
+  --lf-bg: #F4F0E7;
+  --lf-surface: #FBF7F0;
+  --lf-text: #2D2D35;
+  --lf-muted: #63646B;
+  --lf-divider: #E0DCD4;
+  --lf-outline: #928E88;
+  --lf-primary: #7263B8;
+  --lf-on-primary: #FFFFFF;
+  --lf-success: #0B7F66;
+  --lf-success-bg: #D5F1E7;
+  --lf-success-text: #096954;
+  --lf-warning: #C47E0F;
+  --lf-warning-bg: #FAE6CF;
+  --lf-warning-text: #815106;
+  --lf-danger: #B71824;
+  --lf-danger-bg: #FEE2DF;
+  --lf-danger-text: #A53231;
+  --lf-info: #216DB2;
+  --lf-info-bg: #DBECFD;
+  --lf-info-text: #285F95;
+  --lf-box: #1B1530;
+  --lf-box-slot: #4A426A;
+  --lf-box-empty: #302A4A;
+  --lf-found: #B79CFF;
+  --lf-font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --lf-font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --lf-radius: 12px;
+  --lf-target: 48px;
+  --lf-text-base: 16px;
+  --lf-line-height: 1.55;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --lf-bg: #17171C;
+  --lf-surface: #202026;
+  --lf-text: #DEDAD3;
+  --lf-muted: #999791;
+  --lf-divider: #35353B;
+  --lf-outline: #6A6B71;
+  --lf-primary: #9F95DA;
+  --lf-on-primary: #17171C;
+  --lf-success: #5FB49A;
+  --lf-success-bg: #1A372E;
+  --lf-success-text: #77B6A1;
+  --lf-warning: #EEB775;
+  --lf-warning-bg: #3F2C15;
+  --lf-warning-text: #CAA06E;
+  --lf-danger: #CA635D;
+  --lf-danger-bg: #492421;
+  --lf-danger-text: #E48F88;
+  --lf-info: #71A2D4;
+  --lf-info-bg: #213243;
+  --lf-info-text: #85ACD3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --lf-bg: #17171C;
+  --lf-surface: #202026;
+  --lf-text: #DEDAD3;
+  --lf-muted: #999791;
+  --lf-divider: #35353B;
+  --lf-outline: #6A6B71;
+  --lf-primary: #9F95DA;
+  --lf-on-primary: #17171C;
+  --lf-success: #5FB49A;
+  --lf-success-bg: #1A372E;
+  --lf-success-text: #77B6A1;
+  --lf-warning: #EEB775;
+  --lf-warning-bg: #3F2C15;
+  --lf-warning-text: #CAA06E;
+  --lf-danger: #CA635D;
+  --lf-danger-bg: #492421;
+  --lf-danger-text: #E48F88;
+  --lf-info: #71A2D4;
+  --lf-info-bg: #213243;
+  --lf-info-text: #85ACD3;
+  color-scheme: dark;
+}

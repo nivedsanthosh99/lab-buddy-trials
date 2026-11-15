@@ -1,0 +1,192 @@
+/*
+  LabFetch uses the Nitrile Comfort design system (../design-system).
+  Every colour, font, size and radius comes from its --lf-* tokens.
+  The Tailwind bridge maps them to utilities such as bg-card,
+  text-muted-foreground, border-input, bg-primary and text-success-text.
+
+  House rules from the design system:
+  - One primary button per screen.
+  - Colour is never the only signal: status = icon + word + colour.
+  - IDs and locations use the mono font (SampleId, LocationPath).
+  - Dashed border = draft / not saved / empty; solid = saved.
+*/
+@import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
+@import "@fontsource/atkinson-hyperlegible-mono/400.css";
+@import "@fontsource/atkinson-hyperlegible-mono/700.css";
+/* Layers keep the normal order: tokens and base rules, then the LabFetch
+   components, then Tailwind utilities, so a page can still adjust a component. */
+@import "../../../design-system/tokens/labfetch.css" layer(base);
+@import "../../../design-system/tokens/tailwind.css";
+@import "../../../design-system/react/src/components.css" layer(components);
+
+@layer base {
+h1 { font-size: var(--lf-text-h1); line-height: var(--lf-leading-h1); font-weight: 700; }
+h2 { font-size: var(--lf-text-h2); line-height: var(--lf-leading-h2); font-weight: 700; }
+h3 { font-size: var(--lf-text-h3); line-height: var(--lf-leading-h3); font-weight: 700; }
+
+/* A pointing hand on everything that can be clicked (Tailwind resets buttons to the arrow). */
+a[href], button, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [role="treeitem"] > div > a,
+select, summary, label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
+input[type="checkbox"], input[type="radio"], input[type="file"], input[type="color"] { cursor: pointer; }
+:disabled, [aria-disabled="true"], fieldset:disabled * { cursor: not-allowed; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
+
+/*
+  Compact desk sizing (from the Stagewise layout): on desktop screens, 14 px
+  text and 38 px controls so tables and grids fit more. Phones, high-contrast
+  mode and bench mode keep the design system's 48–56 px glove-sized targets.
+*/
+@media (min-width: 1024px) {
+  :root:not([data-contrast="high"]):not([data-bench]) {
+    --lf-text-body: 0.875rem;
+    --lf-size-target: 38px;
+    --lf-size-input-height: 36px;
+    --lf-size-target-compact: 30px;
+    --lf-space-6: 1.25rem;
+  }
+}
+
+/*
+  Category colours (from Stagewise): an item type shows as a soft pill with its
+  two-letter code, so colour is never the only signal. They only ever appear as
+  tints, so they never compete with the purple primary.
+*/
+:root {
+  --cat-plasmid-ink: oklch(48% .12 240);   --cat-plasmid-tint: oklch(95% .035 240);
+  --cat-cell_line-ink: oklch(45% .10 190); --cat-cell_line-tint: oklch(94% .035 190);
+  --cat-antibody-ink: oklch(48% .13 340);  --cat-antibody-tint: oklch(95% .035 340);
+  --cat-oligo-ink: oklch(47% .11 310);     --cat-oligo-tint: oklch(95% .030 310);
+  --cat-chemical-ink: oklch(47% .11 60);   --cat-chemical-tint: oklch(94% .045 60);
+  --cat-consumable-ink: oklch(50% .03 70); --cat-consumable-tint: oklch(94% .012 70);
+  --cat-sample-ink: oklch(48% .11 25);     --cat-sample-tint: oklch(95% .035 25);
+  --cat-other-ink: oklch(48% .04 90);      --cat-other-tint: oklch(94% .015 90);
+}
+:root[data-theme="dark"] {
+  --cat-plasmid-ink: oklch(78% .10 240);   --cat-plasmid-tint: oklch(28% .04 240);
+  --cat-cell_line-ink: oklch(78% .10 190); --cat-cell_line-tint: oklch(28% .04 190);
+  --cat-antibody-ink: oklch(78% .10 340);  --cat-antibody-tint: oklch(28% .04 340);
+  --cat-oligo-ink: oklch(78% .10 310);     --cat-oligo-tint: oklch(28% .04 310);
+  --cat-chemical-ink: oklch(78% .10 60);   --cat-chemical-tint: oklch(28% .04 60);
+  --cat-consumable-ink: oklch(78% .03 70); --cat-consumable-tint: oklch(28% .012 70);
+  --cat-sample-ink: oklch(78% .10 25);     --cat-sample-tint: oklch(28% .04 25);
+  --cat-other-ink: oklch(78% .04 90);      --cat-other-tint: oklch(28% .015 90);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cat-plasmid-ink: oklch(78% .10 240);   --cat-plasmid-tint: oklch(28% .04 240);
+    --cat-cell_line-ink: oklch(78% .10 190); --cat-cell_line-tint: oklch(28% .04 190);
+    --cat-antibody-ink: oklch(78% .10 340);  --cat-antibody-tint: oklch(28% .04 340);
+    --cat-oligo-ink: oklch(78% .10 310);     --cat-oligo-tint: oklch(28% .04 310);
+    --cat-chemical-ink: oklch(78% .10 60);   --cat-chemical-tint: oklch(28% .04 60);
+    --cat-consumable-ink: oklch(78% .03 70); --cat-consumable-tint: oklch(28% .012 70);
+    --cat-sample-ink: oklch(78% .10 25);     --cat-sample-tint: oklch(28% .04 25);
+    --cat-other-ink: oklch(78% .04 90);      --cat-other-tint: oklch(28% .015 90);
+  }
+}
+
+/* Data tables (Stagewise): small uppercase headers, 44 px rows, hover and selected states. */
+@layer components {
+  .data-table { width: 100%; border-collapse: collapse; font-size: var(--lf-text-small); }
+  .data-table th {
+    position: sticky; top: 0; z-index: 1; text-align: left; white-space: nowrap;
+    font-size: var(--lf-text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--lf-muted); background: var(--lf-surface); border-bottom: 1px solid var(--lf-divider); padding: 0 var(--lf-space-3); height: 36px;
+  }
+  .data-table td { border-bottom: 1px solid var(--lf-divider); padding: 0 var(--lf-space-3); height: 44px; }
+  .data-table tbody tr:hover { background: var(--lf-subtle); }
+  .data-table tr[aria-selected="true"] { background: color-mix(in oklch, var(--lf-primary) 10%, transparent); box-shadow: inset 2px 0 0 var(--lf-primary); }
+  .data-table .numeric { text-align: right; font-family: var(--lf-font-mono); font-variant-numeric: tabular-nums; }
+  kbd { font-family: var(--lf-font-mono); font-size: var(--lf-text-caption); background: var(--lf-subtle); border: 1px solid var(--lf-divider); border-radius: var(--lf-radius-sm); padding: 1px 5px; }
+}
+
+@keyframes toast-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes panel-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/*
+  Walkthroughs ("Show me how"): the page dims around a spotlight that glides
+  from part to part, a ring pulses around it, and a hand acts out the gesture.
+*/
+.lf-tour-spotlight {
+  position: fixed;
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.5);
+  transition: top 350ms ease, left 350ms ease, width 350ms ease, height 350ms ease;
+  pointer-events: none;
+}
+.lf-tour-ring {
+  position: absolute;
+  inset: -4px;
+  border: 3px solid var(--lf-primary);
+  border-radius: 12px;
+  animation: lf-tour-pulse 1.6s ease-out infinite;
+}
+@keyframes lf-tour-pulse {
+  0% { opacity: 1; transform: scale(1); }
+  70% { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+.lf-tour-card {
+  z-index: 61;
+  border-radius: 12px;
+  border: 1px solid var(--lf-outline);
+  background: var(--lf-surface);
+  padding: 16px;
+  box-shadow: var(--lf-shadow-lg);
+  animation: lf-tour-card-in 220ms ease-out;
+}
+@keyframes lf-tour-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.lf-tour-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Tap: the hand comes in, presses twice, and rests. */
+.lf-tour-hand--tap { animation: lf-tour-tap 1.8s ease-in-out infinite; }
+@keyframes lf-tour-tap {
+  0% { transform: translate(40px, 40px); opacity: 0; }
+  25% { transform: translate(0, 0); opacity: 1; }
+  35% { transform: translate(0, 0) scale(0.82); }
+  45% { transform: translate(0, 0) scale(1); }
+  55% { transform: translate(0, 0) scale(0.82); }
+  65%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+/* Drag: press, move across, let go. */
+.lf-tour-hand--drag { left: 20%; animation: lf-tour-drag 2.2s ease-in-out infinite; }
+@keyframes lf-tour-drag {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { transform: translate(0, 0) scale(1); opacity: 1; }
+  25% { transform: translate(0, 0) scale(0.85); }
+  70% { transform: translate(min(60vw, 160px), 0) scale(0.85); }
+  80%, 100% { transform: translate(min(60vw, 160px), 0) scale(1); opacity: 1; }
+}
+/* Type: tap the box, then letters appear one by one. */
+.lf-tour-hand--type { left: 12%; animation: lf-tour-tap 2.4s ease-in-out infinite; }
+.lf-tour-typing {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--lf-primary);
+  background: var(--lf-surface);
+  color: var(--lf-text);
+  padding: 0 4px;
+  font: 600 14px var(--lf-font-mono, monospace);
+  animation: lf-tour-type 2.4s steps(3) infinite;
+}
+@keyframes lf-tour-type {
+  0%, 30% { width: 0; }
+  70%, 100% { width: 3.6ch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-tour-spotlight { transition: none; }
+  .lf-tour-ring, .lf-tour-card, .lf-tour-hand, .lf-tour-typing { animation: none; }
+}

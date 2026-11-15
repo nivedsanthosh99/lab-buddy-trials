@@ -1,0 +1,77 @@
+/*
+ * LabFetch → Tailwind v4 + shadcn/ui bridge.
+ * In your main CSS:  @import "tailwindcss";  @import "./labfetch.css";  @import "./tailwind.css";
+ * shadcn components read the standard variables below; LabFetch-only colours get their own utilities
+ * (bg-found, bg-box, text-success, bg-warning-bg ...).
+ */
+:root {
+  --background: var(--lf-bg);
+  --foreground: var(--lf-text);
+  --card: var(--lf-surface);
+  --card-foreground: var(--lf-text);
+  --popover: var(--lf-surface-raised);
+  --popover-foreground: var(--lf-text);
+  --primary: var(--lf-primary);
+  --primary-foreground: var(--lf-on-primary);
+  --secondary: var(--lf-subtle);
+  --secondary-foreground: var(--lf-text);
+  --muted: var(--lf-subtle);
+  --muted-foreground: var(--lf-muted);
+  --accent: var(--lf-subtle);
+  --accent-foreground: var(--lf-text);
+  --destructive: var(--lf-danger);
+  --border: var(--lf-divider);
+  --input: var(--lf-outline);
+  --ring: var(--lf-primary);
+  --radius: var(--lf-radius-md);
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--lf-success);
+  --color-success-bg: var(--lf-success-bg);
+  --color-success-text: var(--lf-success-text);
+  --color-warning: var(--lf-warning);
+  --color-warning-bg: var(--lf-warning-bg);
+  --color-warning-text: var(--lf-warning-text);
+  --color-danger: var(--lf-danger);
+  --color-danger-bg: var(--lf-danger-bg);
+  --color-danger-text: var(--lf-danger-text);
+  --color-info: var(--lf-info);
+  --color-info-bg: var(--lf-info-bg);
+  --color-info-text: var(--lf-info-text);
+  --color-box: var(--lf-box);
+  --color-box-slot: var(--lf-box-slot);
+  --color-box-empty: var(--lf-box-empty);
+  --color-found: var(--lf-found);
+  --font-sans: var(--lf-font-sans);
+  --font-mono: var(--lf-font-mono);
+  --radius-sm: var(--lf-radius-sm);
+  --radius-md: var(--lf-radius-md);
+  --radius-lg: var(--lf-radius-lg);
+  --text-caption: var(--lf-text-caption);
+  --text-small: var(--lf-text-small);
+  --text-body: var(--lf-text-body);
+  --text-lead: var(--lf-text-lead);
+  --text-h3: var(--lf-text-h3);
+  --text-h2: var(--lf-text-h2);
+  --text-h1: var(--lf-text-h1);
+  --text-display: var(--lf-text-display);
+  --spacing-target: var(--lf-size-target);
+}

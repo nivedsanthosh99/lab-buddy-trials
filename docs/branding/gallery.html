@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabFetch Brand Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&family=Archivo+Black&family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@400;700&family=Barlow:wght@400;700&family=Bitter:wght@400;700&family=Chivo:wght@400;700&family=Chivo+Mono:wght@400;700&family=DM+Sans:wght@400;700&family=Familjen+Grotesk:wght@400;700&family=Figtree:wght@400;700&family=Fredoka:wght@400;700&family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Josefin+Sans:wght@400;700&family=Karla:wght@400;700&family=Lexend:wght@400;700&family=Libre+Franklin:wght@400;700&family=Manrope:wght@400;700&family=Mulish:wght@400;700&family=Nunito:wght@400;700&family=Nunito+Sans:wght@400;700&family=Oswald:wght@400;700&family=Outfit:wght@400;700&family=Permanent+Marker&family=Public+Sans:wght@400;700&family=Quicksand:wght@400;700&family=Rubik:wght@400;700&family=Schibsted+Grotesk:wght@400;700&family=Silkscreen&family=Sora:wght@400;700&family=Source+Sans+3:wght@400;700&family=Work+Sans:wght@400;700&display=swap">
+<style>
+:root {
+  /* Layout: a lab notebook spread. Short research brief and score table up top, then a two-column specimen grid of 20 cards. */
+  --paper: #F4F6F8;
+  --surface: #FFFFFF;
+  --ink: #16202B;
+  --muted: #5B6875;
+  --line: #D8DEE5;
+  --accent: #6C4AB6;
+  --amber: #FFB020;
+  --display: "Lexend", system-ui, sans-serif;
+  --body: "Source Sans 3", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F151C; --surface: #18212B; --ink: #E7ECF1; --muted: #9AA8B6; --line: #2A3643; --accent: #A98BEA;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F151C; --surface: #18212B; --ink: #E7ECF1; --muted: #9AA8B6; --line: #2A3643; --accent: #A98BEA;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 40px 20px 80px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.01em; }
+h2 { font-size: 22px; margin-bottom: 14px; }
+.lede { max-width: 68ch; color: var(--muted); font-size: 18px; margin: 12px 0 0; }
+.top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; margin: 36px 0 44px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; }
+.panel ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.panel li { max-width: 70ch; }
+.panel strong { color: var(--ink); }
+.rec { border-left: 4px solid var(--accent); }
+.rec ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+td.n, th.n { text-align: right; }
+td.tot { font-weight: 700; }
+tr:nth-child(-n+3) td.tot { color: var(--accent); }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tablebox { overflow-x: auto; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.tile { position: relative; display: flex; align-items: center; gap: 20px; padding: 26px 24px; min-height: 180px; }
+.mark svg { width: 120px; height: 120px; display: block; }
+.word { font-size: 36px; font-weight: 700; line-height: 1; }
+.tag { font-size: 15px; margin-top: 8px; opacity: .85; }
+.fav { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 6px; align-items: flex-end; }
+.fav span { display: grid; place-items: center; padding: 3px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.body { padding: 18px 22px 22px; display: grid; gap: 10px; align-content: start; }
+.body header { display: flex; align-items: baseline; gap: 10px; }
+.num { font-family: "IBM Plex Mono", monospace; color: var(--muted); font-size: 13px; }
+.body h3 { font-size: 20px; flex: 1; }
+.score { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); }
+.arch { margin: -6px 0 0; color: var(--muted); font-size: 14px; }
+.idea { margin: 0; }
+.voice { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 13px; background: var(--paper); border-radius: 6px; padding: 8px 10px; }
+.voice span { display: block; font-family: var(--body); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.pal { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px 12px; font-size: 13px; }
+.pal li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pal span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+.pal code { color: var(--muted); font-size: 12px; }
+.chip { width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); flex: none; }
+.type { margin: 0; font-size: 13px; color: var(--muted); }
+dl { margin: 0; display: grid; grid-template-columns: 84px 1fr; gap: 6px 10px; font-size: 14px; }
+dt { font-weight: 600; color: var(--muted); }
+dd { margin: 0; }
+.bars { display: grid; gap: 4px; margin-top: 4px; }
+.bar { display: grid; grid-template-columns: 84px 1fr 16px; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.bar i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) calc(var(--v) * 20%), var(--line) 0); }
+.bar b { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+footer { margin-top: 40px; color: var(--muted); font-size: 14px; max-width: 80ch; }
+@media (max-width: 900px) { .top, .grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .tile { flex-direction: column; align-items: flex-start; } .word { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LabFetch: 20 brand directions</h1>
+  <p class="lede">Twenty ways to brand LabFetch, the open-source app for finding any tube in any freezer. Each card shows a draft logo, the logo at 16 and 32 px (bottom right of the tile), the voice in real UI copy, a palette, a type pairing and a score against the research.</p>
+
+  <div class="top">
+    <section class="panel">
+      <h2>What the research says</h2>
+      <ul>
+        <li><strong>Position first, then visuals.</strong> LabFetch competes with spreadsheets, paper box maps and paid tools. It wins on open source, no lock-in and 3 taps with gloves on.</li>
+        <li><strong>One primary archetype</strong>, at most one secondary. More than that muddles the identity.</li>
+        <li><strong>Own a few distinctive assets.</strong> An asset has to be famous and unique (Romaniuk). Blue, DNA helices and map pins are common in lab software, so they score low.</li>
+        <li><strong>Pass the craft tests:</strong> 16 px favicon, one colour, reversed, simplified icon.</li>
+        <li><strong>Mascots in context only.</strong> The dog belongs in onboarding, empty states and stickers, never in errors or delete dialogs.</li>
+        <li><strong>Protect the mark.</strong> Open-source projects need a short trademark policy so forks don't reuse the brand.</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Scores (out of 25)</h2>
+      <div class="tablebox"><table>
+        <thead><tr><th class="n">#</th><th>Direction</th><th class="n">Distinctive</th><th class="n">Lab fit</th><th class="n">Small size</th><th class="n">Longevity</th><th class="n">Trust</th><th class="n">Total</th></tr></thead>
+        <tbody><tr><td class="n">5</td><td><a href="#d5">Found Slot</a></td><td class="n">4</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n tot">24</td></tr><tr><td class="n">13</td><td><a href="#d13">Gloves On</a></td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n tot">23</td></tr><tr><td class="n">3</td><td><a href="#d3">Paw Plate</a></td><td class="n">4</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n tot">21</td></tr><tr><td class="n">17</td><td><a href="#d17">Instrument</a></td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n">5</td><td class="n">5</td><td class="n tot">21</td></tr><tr><td class="n">9</td><td><a href="#d9">Pinpoint</a></td><td class="n">2</td><td class="n">4</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n tot">19</td></tr><tr><td class="n">14</td><td><a href="#d14">Dog Tag</a></td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n tot">19</td></tr><tr><td class="n">20</td><td><a href="#d20">Lab → Fetch</a></td><td class="n">1</td><td class="n">3</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n tot">19</td></tr><tr><td class="n">4</td><td><a href="#d4">Wagging Tube</a></td><td class="n">3</td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n tot">18</td></tr><tr><td class="n">7</td><td><a href="#d7">Element Lf</a></td><td class="n">2</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n tot">18</td></tr><tr><td class="n">8</td><td><a href="#d8">Deep Freeze</a></td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n tot">18</td></tr><tr><td class="n">10</td><td><a href="#d10">QR Pup</a></td><td class="n">4</td><td class="n">4</td><td class="n">5</td><td class="n">2</td><td class="n">3</td><td class="n tot">18</td></tr><tr><td class="n">16</td><td><a href="#d16">Helix Leash</a></td><td class="n">2</td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n tot">17</td></tr><tr><td class="n">19</td><td><a href="#d19">Three Labs</a></td><td class="n">4</td><td class="n">3</td><td class="n">3</td><td class="n">4</td><td class="n">3</td><td class="n tot">17</td></tr><tr><td class="n">2</td><td><a href="#d2">Fetch Ball</a></td><td class="n">3</td><td class="n">2</td><td class="n">5</td><td class="n">3</td><td class="n">3</td><td class="n tot">16</td></tr><tr><td class="n">6</td><td><a href="#d6">Lab Tape</a></td><td class="n">4</td><td class="n">5</td><td class="n">2</td><td class="n">3</td><td class="n">2</td><td class="n tot">16</td></tr><tr><td class="n">12</td><td><a href="#d12">Open Bench</a></td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n">3</td><td class="n">2</td><td class="n tot">16</td></tr><tr><td class="n">18</td><td><a href="#d18">Kennel</a></td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n tot">16</td></tr><tr><td class="n">1</td><td><a href="#d1">Good Boy</a></td><td class="n">3</td><td class="n">3</td><td class="n">4</td><td class="n">3</td><td class="n">2</td><td class="n tot">15</td></tr><tr><td class="n">11</td><td><a href="#d11">Field Guide</a></td><td class="n">3</td><td class="n">3</td><td class="n">2</td><td class="n">4</td><td class="n">3</td><td class="n tot">15</td></tr><tr><td class="n">15</td><td><a href="#d15">Petri Pup</a></td><td class="n">4</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">2</td><td class="n tot">15</td></tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="panel rec" style="margin-bottom:40px">
+    <h2>Recommendation: combine Found Slot, Gloves On and Paw Plate</h2>
+    <ol>
+      <li><strong>Primary mark: <a href="#d5">Found Slot</a>.</strong> The lit slot in the box grid is the product's main moment, it stays crisp at 16 px, and institutes will trust it.</li>
+      <li><strong>Signature colour: nitrile purple from <a href="#d13">Gloves On</a></strong> as the "found" highlight. No one in the category owns it, every bench worker knows it, and it carries the gloves-on promise.</li>
+      <li><strong>The pun in the secondary layer: <a href="#d3">Paw Plate</a></strong> for stickers, the README, empty states and the 404 page.</li>
+      <li><strong>Edition names from <a href="#d19">Three Labs</a>:</strong> Yellow (free, self-hosted), Chocolate (hosted), Black (institute).</li>
+    </ol>
+  </section>
+
+  <div class="grid">
+<article class="card" id="d1">
+  <div class="tile" style="background:#FFF6E3">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Good Boy logo concept"><g transform="translate(60 64) scale(1.25)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Nunito',system-ui,sans-serif;color:#2B2118">LabFetch</div>
+      <div class="tag" style="font-family:'Nunito Sans',system-ui,sans-serif;color:#2B2118">Sit. Stay. Found it.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#FFF6E3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Good Boy logo concept"><g transform="translate(60 64) scale(1.25)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g></svg></span>
+      <span style="background:#FFF6E3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Good Boy logo concept"><g transform="translate(60 64) scale(1.25)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">01</span><h3>Good Boy</h3><span class="score">15/25</span></header>
+    <p class="arch">Caregiver + Everyman</p>
+    <p class="idea">LabFetch is the lab&#x27;s loyal dog: you ask for something, it brings it back. Every time.</p>
+    <p class="voice"><span>UI copy</span>Found it! pUC19-GFP is in Freezer 2 → Box 4 → C3.</p>
+    <ul class="pal"><li><span class="chip" style="background:#E8B84A"></span><span>Golden coat</span><code>#E8B84A</code></li><li><span class="chip" style="background:#B9852A"></span><span>Ear shadow</span><code>#B9852A</code></li><li><span class="chip" style="background:#2B2118"></span><span>Nose</span><code>#2B2118</code></li><li><span class="chip" style="background:#FFF6E3"></span><span>Cream</span><code>#FFF6E3</code></li></ul>
+    <p class="type">Nunito + Nunito Sans</p>
+    <dl>
+      <dt>Logo</dt><dd>A friendly, front-facing yellow labrador head built from a few flat shapes: floppy ears, two dot eyes, a big nose.</dd>
+      <dt>Mascot</dt><dd>The dog is the logo. Use it in onboarding, empty states and the 404 page, never inside error or delete dialogs.</dd>
+      <dt>Strengths</dt><dd>Warm and instantly gets the pun. Makes a tool people resist feel friendly.</dd>
+      <dt>Risks</dt><dd>Cartoon dogs can look unserious to core facilities and procurement. Golden dogs are common in pet brands, so it&#x27;s distinctive in lab software but not elsewhere.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Longevity</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Trust</span><i style="--v:2"></i><b>2</b></div></div>
+  </div>
+</article>
+<article class="card" id="d2">
+  <div class="tile" style="background:#1F3B2D">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Fetch Ball logo concept"><circle cx="66" cy="60" r="34" fill="#D7E84B"/><path d="M40 38 Q64 60 40 84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M92 38 Q68 60 92 84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><g stroke="#E07A3F" stroke-width="5" stroke-linecap="round"><line x1="10" y1="46" x2="24" y2="46"/><line x1="6" y1="60" x2="24" y2="60"/><line x1="10" y1="74" x2="24" y2="74"/></g></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Fredoka',system-ui,sans-serif;color:#D7E84B">LabFetch</div>
+      <div class="tag" style="font-family:'DM Sans',system-ui,sans-serif;color:#D7E84B">Throw a name. Get the tube.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#1F3B2D"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Fetch Ball logo concept"><circle cx="66" cy="60" r="34" fill="#D7E84B"/><path d="M40 38 Q64 60 40 84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M92 38 Q68 60 92 84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><g stroke="#E07A3F" stroke-width="5" stroke-linecap="round"><line x1="10" y1="46" x2="24" y2="46"/><line x1="6" y1="60" x2="24" y2="60"/><line x1="10" y1="74" x2="24" y2="74"/></g></svg></span>
+      <span style="background:#1F3B2D"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Fetch Ball logo concept"><circle cx="66" cy="60" r="34" fill="#D7E84B"/><path d="M40 38 Q64 60 40 84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M92 38 Q68 60 92 84" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><g stroke="#E07A3F" stroke-width="5" stroke-linecap="round"><line x1="10" y1="46" x2="24" y2="46"/><line x1="6" y1="60" x2="24" y2="60"/><line x1="10" y1="74" x2="24" y2="74"/></g></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">02</span><h3>Fetch Ball</h3><span class="score">16/25</span></header>
+    <p class="arch">Jester + Everyman</p>
+    <p class="idea">Search is a game of fetch: throw a name, get the tube back. The ball is the search button.</p>
+    <p class="voice"><span>UI copy</span>Throw us a name and we&#x27;ll bring back the tube.</p>
+    <ul class="pal"><li><span class="chip" style="background:#D7E84B"></span><span>Tennis ball</span><code>#D7E84B</code></li><li><span class="chip" style="background:#FFFFFF"></span><span>Felt seam</span><code>#FFFFFF</code></li><li><span class="chip" style="background:#1F3B2D"></span><span>Court green</span><code>#1F3B2D</code></li><li><span class="chip" style="background:#E07A3F"></span><span>Clay</span><code>#E07A3F</code></li></ul>
+    <p class="type">Fredoka + DM Sans</p>
+    <dl>
+      <dt>Logo</dt><dd>A tennis ball with two white seams and three speed lines behind it. The loading animation is the ball bouncing.</dd>
+      <dt>Mascot</dt><dd>No dog drawn. The ball implies one. The bounce is the only motion.</dd>
+      <dt>Strengths</dt><dd>The simplest shape here, so it reads clearly at 16 px. The motion system comes built in.</dd>
+      <dt>Risks</dt><dd>Reads as sport, not lab. Says nothing about samples or storage on its own.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Lab fit</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Small size</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Longevity</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Trust</span><i style="--v:3"></i><b>3</b></div></div>
+  </div>
+</article>
+<article class="card" id="d3">
+  <div class="tile" style="background:#EEF2F6">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Paw Plate logo concept"><g fill="#1D3557"><circle cx="34" cy="44" r="10"/><circle cx="50" cy="28" r="10"/><circle cx="70" cy="28" r="10"/><circle cx="86" cy="44" r="10"/><ellipse cx="60" cy="78" rx="30" ry="25"/></g><g fill="#FFFFFF"><circle cx="47" cy="72" r="5"/><circle cx="60" cy="72" r="5"/><circle cx="47" cy="86" r="5"/><circle cx="60" cy="86" r="5"/><circle cx="73" cy="86" r="5"/></g><circle cx="73" cy="72" r="5" fill="#E76F51"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Lexend',system-ui,sans-serif;color:#1D3557">LabFetch</div>
+      <div class="tag" style="font-family:'Source Sans 3',system-ui,sans-serif;color:#1D3557">Every sample, sniffed out.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#EEF2F6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Paw Plate logo concept"><g fill="#1D3557"><circle cx="34" cy="44" r="10"/><circle cx="50" cy="28" r="10"/><circle cx="70" cy="28" r="10"/><circle cx="86" cy="44" r="10"/><ellipse cx="60" cy="78" rx="30" ry="25"/></g><g fill="#FFFFFF"><circle cx="47" cy="72" r="5"/><circle cx="60" cy="72" r="5"/><circle cx="47" cy="86" r="5"/><circle cx="60" cy="86" r="5"/><circle cx="73" cy="86" r="5"/></g><circle cx="73" cy="72" r="5" fill="#E76F51"/></svg></span>
+      <span style="background:#EEF2F6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Paw Plate logo concept"><g fill="#1D3557"><circle cx="34" cy="44" r="10"/><circle cx="50" cy="28" r="10"/><circle cx="70" cy="28" r="10"/><circle cx="86" cy="44" r="10"/><ellipse cx="60" cy="78" rx="30" ry="25"/></g><g fill="#FFFFFF"><circle cx="47" cy="72" r="5"/><circle cx="60" cy="72" r="5"/><circle cx="47" cy="86" r="5"/><circle cx="60" cy="86" r="5"/><circle cx="73" cy="86" r="5"/></g><circle cx="73" cy="72" r="5" fill="#E76F51"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">03</span><h3>Paw Plate</h3><span class="score">21/25</span></header>
+    <p class="arch">Sage + Everyman</p>
+    <p class="idea">A paw print whose toes and pad are the wells of a sample plate. The pun and the lab in one shape.</p>
+    <p class="voice"><span>UI copy</span>Sniffed out 12 matches for “HEK293” across 3 freezers.</p>
+    <ul class="pal"><li><span class="chip" style="background:#1D3557"></span><span>Plate navy</span><code>#1D3557</code></li><li><span class="chip" style="background:#FFFFFF"></span><span>Well white</span><code>#FFFFFF</code></li><li><span class="chip" style="background:#E76F51"></span><span>Coral</span><code>#E76F51</code></li><li><span class="chip" style="background:#EEF2F6"></span><span>Bench grey</span><code>#EEF2F6</code></li></ul>
+    <p class="type">Lexend + Source Sans 3</p>
+    <dl>
+      <dt>Logo</dt><dd>Four round toes plus a pad. The pad holds a 3 × 2 grid of wells, and one well is coral (the sample you found).</dd>
+      <dt>Mascot</dt><dd>The paw is the mark. A full dog can show up in illustrations, kept off the logo.</dd>
+      <dt>Strengths</dt><dd>The pun and the bench in one glyph. It still reads as a paw at 16 px, and the wells reward a closer look.</dd>
+      <dt>Risks</dt><dd>Paw prints are common in pet apps. The wells disappear at favicon size, but that&#x27;s acceptable.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Small size</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:4"></i><b>4</b></div></div>
+  </div>
+</article>
+<article class="card" id="d4">
+  <div class="tile" style="background:#DCEFFB">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Wagging Tube logo concept"><path d="M46 44 h28 v40 q0 18 -14 18 q-14 0 -14 -18 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/><path d="M48 70 h24 v14 q0 14 -12 14 q-12 0 -12 -14 Z" fill="#1E6FD9" opacity="0.35"/><rect x="42" y="22" width="36" height="20" rx="5" fill="#1E6FD9"/><g stroke="#FFFFFF" stroke-width="2" opacity="0.7"><line x1="48" y1="26" x2="48" y2="38"/><line x1="56" y1="26" x2="56" y2="38"/><line x1="64" y1="26" x2="64" y2="38"/><line x1="72" y1="26" x2="72" y2="38"/></g><path d="M75 60 q20 -2 24 -24" fill="none" stroke="#1E6FD9" stroke-width="6" stroke-linecap="round"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Sora',system-ui,sans-serif;color:#0F172A">LabFetch</div>
+      <div class="tag" style="font-family:'IBM Plex Sans',system-ui,sans-serif;color:#0F172A">Tubes that come when called.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#DCEFFB"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Wagging Tube logo concept"><path d="M46 44 h28 v40 q0 18 -14 18 q-14 0 -14 -18 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/><path d="M48 70 h24 v14 q0 14 -12 14 q-12 0 -12 -14 Z" fill="#1E6FD9" opacity="0.35"/><rect x="42" y="22" width="36" height="20" rx="5" fill="#1E6FD9"/><g stroke="#FFFFFF" stroke-width="2" opacity="0.7"><line x1="48" y1="26" x2="48" y2="38"/><line x1="56" y1="26" x2="56" y2="38"/><line x1="64" y1="26" x2="64" y2="38"/><line x1="72" y1="26" x2="72" y2="38"/></g><path d="M75 60 q20 -2 24 -24" fill="none" stroke="#1E6FD9" stroke-width="6" stroke-linecap="round"/></svg></span>
+      <span style="background:#DCEFFB"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Wagging Tube logo concept"><path d="M46 44 h28 v40 q0 18 -14 18 q-14 0 -14 -18 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/><path d="M48 70 h24 v14 q0 14 -12 14 q-12 0 -12 -14 Z" fill="#1E6FD9" opacity="0.35"/><rect x="42" y="22" width="36" height="20" rx="5" fill="#1E6FD9"/><g stroke="#FFFFFF" stroke-width="2" opacity="0.7"><line x1="48" y1="26" x2="48" y2="38"/><line x1="56" y1="26" x2="56" y2="38"/><line x1="64" y1="26" x2="64" y2="38"/><line x1="72" y1="26" x2="72" y2="38"/></g><path d="M75 60 q20 -2 24 -24" fill="none" stroke="#1E6FD9" stroke-width="6" stroke-linecap="round"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">04</span><h3>Wagging Tube</h3><span class="score">18/25</span></header>
+    <p class="arch">Innocent + Sage</p>
+    <p class="idea">A cryo tube with a little tail. Tubes that come when called.</p>
+    <p class="voice"><span>UI copy</span>Your tube is wagging in Box 7, slot A2.</p>
+    <ul class="pal"><li><span class="chip" style="background:#1E6FD9"></span><span>Cap blue</span><code>#1E6FD9</code></li><li><span class="chip" style="background:#DCEFFB"></span><span>Ice</span><code>#DCEFFB</code></li><li><span class="chip" style="background:#0F172A"></span><span>Ink</span><code>#0F172A</code></li><li><span class="chip" style="background:#FFFFFF"></span><span>Frost white</span><code>#FFFFFF</code></li></ul>
+    <p class="type">Sora + IBM Plex Sans</p>
+    <dl>
+      <dt>Logo</dt><dd>A screw-cap cryo tube with a curved tail on one side. When search finds an item, the tail wags (a 300 ms micro-animation).</dd>
+      <dt>Mascot</dt><dd>The tube is the character. The wag happens only on success.</dd>
+      <dt>Strengths</dt><dd>Shows the product first and keeps the pun subtle. The wag gives the app a signature moment.</dd>
+      <dt>Risks</dt><dd>The tail gets lost at favicon size. Blue is the default color for lab software, so it&#x27;s hard to own.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Lab fit</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Small size</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:4"></i><b>4</b></div></div>
+  </div>
+</article>
+<article class="card" id="d5">
+  <div class="tile" style="background:#E9EDF3">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Found Slot logo concept"><rect x="12" y="12" width="96" height="96" rx="14" fill="#0F1B2D"/><rect x="22" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><circle cx="79" cy="45" r="11" fill="none" stroke="#FFB020" stroke-width="3"/><rect x="73" y="39" width="12" height="12" rx="3" fill="#FFB020"/><rect x="90" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="90" width="12" height="12" rx="3" fill="#3A4A63"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'IBM Plex Mono',system-ui,sans-serif;color:#0F1B2D">LabFetch</div>
+      <div class="tag" style="font-family:'IBM Plex Sans',system-ui,sans-serif;color:#0F1B2D">Right freezer. Right box. Right slot.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#E9EDF3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Found Slot logo concept"><rect x="12" y="12" width="96" height="96" rx="14" fill="#0F1B2D"/><rect x="22" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><circle cx="79" cy="45" r="11" fill="none" stroke="#FFB020" stroke-width="3"/><rect x="73" y="39" width="12" height="12" rx="3" fill="#FFB020"/><rect x="90" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="90" width="12" height="12" rx="3" fill="#3A4A63"/></svg></span>
+      <span style="background:#E9EDF3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Found Slot logo concept"><rect x="12" y="12" width="96" height="96" rx="14" fill="#0F1B2D"/><rect x="22" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="22" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><circle cx="79" cy="45" r="11" fill="none" stroke="#FFB020" stroke-width="3"/><rect x="73" y="39" width="12" height="12" rx="3" fill="#FFB020"/><rect x="90" y="39" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="56" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="73" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="22" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="39" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="56" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="73" y="90" width="12" height="12" rx="3" fill="#3A4A63"/><rect x="90" y="90" width="12" height="12" rx="3" fill="#3A4A63"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">05</span><h3>Found Slot</h3><span class="score">24/25</span></header>
+    <p class="arch">Sage + Ruler</p>
+    <p class="idea">The box grid with one slot lit up, which is exactly what the app shows when you find something. The logo is the product&#x27;s core moment.</p>
+    <p class="voice"><span>UI copy</span>Freezer −80 #2 › Rack B › Box 4 › D3</p>
+    <ul class="pal"><li><span class="chip" style="background:#0F1B2D"></span><span>Freezer slate</span><code>#0F1B2D</code></li><li><span class="chip" style="background:#3A4A63"></span><span>Empty slot</span><code>#3A4A63</code></li><li><span class="chip" style="background:#FFB020"></span><span>Found amber</span><code>#FFB020</code></li><li><span class="chip" style="background:#FFFFFF"></span><span>White</span><code>#FFFFFF</code></li></ul>
+    <p class="type">IBM Plex Mono + IBM Plex Sans</p>
+    <dl>
+      <dt>Logo</dt><dd>A 5 × 5 freezer-box grid on a dark tile. One slot is filled amber and ringed. The lit slot can move around in campaigns and stay put in the logo.</dd>
+      <dt>Mascot</dt><dd>None in the mark. The amber &#x27;found&#x27; highlight becomes the asset, used on the logo, in the app&#x27;s search results, on printed box maps and on stickers.</dd>
+      <dt>Strengths</dt><dd>It&#x27;s literally the main screen, so the logo teaches the product. Crisp at 16 px. Serious enough for institutes.</dd>
+      <dt>Risks</dt><dd>No pun. Grid icons are common in productivity apps unless the amber highlight is used everywhere, consistently.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Small size</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Longevity</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Trust</span><i style="--v:5"></i><b>5</b></div></div>
+  </div>
+</article>
+<article class="card" id="d6">
+  <div class="tile" style="background:#FFFFFF">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Lab Tape logo concept"><g transform="rotate(-8 60 60)"><path d="M8 44 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 h96 l-4 -4 4 -4 -4 -4 4 -4 -4 -4 4 -4 -4 -4 Z" fill="#F6D33C"/><text x="60" y="68" text-anchor="middle" font-family="'Permanent Marker', 'Comic Sans MS', cursive" font-size="21" fill="#111111">LabFetch</text></g></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Permanent Marker',system-ui,sans-serif;color:#111111">LabFetch</div>
+      <div class="tag" style="font-family:'Work Sans',system-ui,sans-serif;color:#111111">Write it like you&#x27;d write it on the tube.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#FFFFFF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Lab Tape logo concept"><g transform="rotate(-8 60 60)"><path d="M8 44 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 h96 l-4 -4 4 -4 -4 -4 4 -4 -4 -4 4 -4 -4 -4 Z" fill="#F6D33C"/><text x="60" y="68" text-anchor="middle" font-family="'Permanent Marker', 'Comic Sans MS', cursive" font-size="21" fill="#111111">LabFetch</text></g></svg></span>
+      <span style="background:#FFFFFF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Lab Tape logo concept"><g transform="rotate(-8 60 60)"><path d="M8 44 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 h96 l-4 -4 4 -4 -4 -4 4 -4 -4 -4 4 -4 -4 -4 Z" fill="#F6D33C"/><text x="60" y="68" text-anchor="middle" font-family="'Permanent Marker', 'Comic Sans MS', cursive" font-size="21" fill="#111111">LabFetch</text></g></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">06</span><h3>Lab Tape</h3><span class="score">16/25</span></header>
+    <p class="arch">Everyman + Creator</p>
+    <p class="idea">Written in marker on coloured lab tape, the way every tube is actually labelled.</p>
+    <p class="voice"><span>UI copy</span>Just type what&#x27;s on the tube. We&#x27;ll handle the rest.</p>
+    <ul class="pal"><li><span class="chip" style="background:#F6D33C"></span><span>Tape yellow</span><code>#F6D33C</code></li><li><span class="chip" style="background:#F28DB2"></span><span>Tape pink</span><code>#F28DB2</code></li><li><span class="chip" style="background:#6EC1E4"></span><span>Tape blue</span><code>#6EC1E4</code></li><li><span class="chip" style="background:#111111"></span><span>Marker black</span><code>#111111</code></li></ul>
+    <p class="type">Permanent Marker + Work Sans</p>
+    <dl>
+      <dt>Logo</dt><dd>A torn strip of yellow lab tape, slightly tilted, with &#x27;LabFetch&#x27; in marker. Pink and blue tape are for sub-brands and docs.</dd>
+      <dt>Mascot</dt><dd>No mascot. The tape and the handwriting carry the personality.</dd>
+      <dt>Strengths</dt><dd>Everyone who has worked at a bench recognises it at once. Matches the product rule &#x27;only enter what&#x27;s on the tube&#x27;.</dd>
+      <dt>Risks</dt><dd>Handwriting fonts hurt legibility, so keep it to the logo and headings only. Can look homemade to procurement.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Small size</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Longevity</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Trust</span><i style="--v:2"></i><b>2</b></div></div>
+  </div>
+</article>
+<article class="card" id="d7">
+  <div class="tile" style="background:#E4E6EA">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Element Lf logo concept"><rect x="18" y="18" width="84" height="84" rx="6" fill="#FFFFFF" stroke="#121417" stroke-width="5"/><rect x="18" y="18" width="84" height="14" rx="0" fill="#D94141"/><text x="26" y="48" font-family="'Chivo Mono', monospace" font-size="12" fill="#121417">96</text><text x="60" y="82" text-anchor="middle" font-family="'Chivo', Arial, sans-serif" font-weight="800" font-size="38" fill="#121417">Lf</text><text x="60" y="96" text-anchor="middle" font-family="'Chivo Mono', monospace" font-size="9" fill="#121417">81.00</text></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Chivo Mono',system-ui,sans-serif;color:#121417">LabFetch</div>
+      <div class="tag" style="font-family:'Chivo',system-ui,sans-serif;color:#121417">The element every lab is missing.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#E4E6EA"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Element Lf logo concept"><rect x="18" y="18" width="84" height="84" rx="6" fill="#FFFFFF" stroke="#121417" stroke-width="5"/><rect x="18" y="18" width="84" height="14" rx="0" fill="#D94141"/><text x="26" y="48" font-family="'Chivo Mono', monospace" font-size="12" fill="#121417">96</text><text x="60" y="82" text-anchor="middle" font-family="'Chivo', Arial, sans-serif" font-weight="800" font-size="38" fill="#121417">Lf</text><text x="60" y="96" text-anchor="middle" font-family="'Chivo Mono', monospace" font-size="9" fill="#121417">81.00</text></svg></span>
+      <span style="background:#E4E6EA"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Element Lf logo concept"><rect x="18" y="18" width="84" height="84" rx="6" fill="#FFFFFF" stroke="#121417" stroke-width="5"/><rect x="18" y="18" width="84" height="14" rx="0" fill="#D94141"/><text x="26" y="48" font-family="'Chivo Mono', monospace" font-size="12" fill="#121417">96</text><text x="60" y="82" text-anchor="middle" font-family="'Chivo', Arial, sans-serif" font-weight="800" font-size="38" fill="#121417">Lf</text><text x="60" y="96" text-anchor="middle" font-family="'Chivo Mono', monospace" font-size="9" fill="#121417">81.00</text></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">07</span><h3>Element Lf</h3><span class="score">18/25</span></header>
+    <p class="arch">Sage</p>
+    <p class="idea">LabFetch as a periodic-table element, the one every lab is missing. The tile&#x27;s numbers are lab in-jokes.</p>
+    <p class="voice"><span>UI copy</span>Lf: stable at −80 °C. Reacts quickly with search.</p>
+    <ul class="pal"><li><span class="chip" style="background:#FFFFFF"></span><span>Tile white</span><code>#FFFFFF</code></li><li><span class="chip" style="background:#121417"></span><span>Ink</span><code>#121417</code></li><li><span class="chip" style="background:#D94141"></span><span>Alkali red</span><code>#D94141</code></li><li><span class="chip" style="background:#E4E6EA"></span><span>Fume grey</span><code>#E4E6EA</code></li></ul>
+    <p class="type">Chivo Mono + Chivo</p>
+    <dl>
+      <dt>Logo</dt><dd>A square element tile reading &#x27;Lf&#x27;. Atomic number 96 (wells in a plate) and mass 81.00 (slots in a 9 × 9 box).</dd>
+      <dt>Mascot</dt><dd>None.</dd>
+      <dt>Strengths</dt><dd>Clever but restrained, and credible to scientists. Easter eggs reward the people who look closely.</dd>
+      <dt>Risks</dt><dd>Periodic tiles are overused in science branding, so uniqueness is low. Leans chemistry more than bio.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Lab fit</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Small size</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:4"></i><b>4</b></div></div>
+  </div>
+</article>
+<article class="card" id="d8">
+  <div class="tile" style="background:#0B1E3F">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Deep Freeze logo concept"><path d="M38 56 q0 -8 8 -8 h28 q8 0 8 8 v32 q0 14 -14 14 h-16 q-14 0 -14 -14 Z" fill="#5CE1E6"/><rect x="50" y="36" width="20" height="14" rx="3" fill="#5CE1E6"/><rect x="46" y="32" width="28" height="6" rx="3" fill="#8A99AD"/><g fill="none" stroke="#CFE8FF" stroke-width="4" stroke-linecap="round"><path d="M50 28 c-4 -4 4 -6 0 -12"/><path d="M60 28 c-4 -5 4 -8 0 -16"/><path d="M70 28 c-4 -4 4 -6 0 -12"/></g><rect x="46" y="66" width="28" height="4" rx="2" fill="#0B1E3F" opacity="0.4"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Outfit',system-ui,sans-serif;color:#CFE8FF">LabFetch</div>
+      <div class="tag" style="font-family:'Figtree',system-ui,sans-serif;color:#CFE8FF">Cold storage, clear view.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#0B1E3F"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Deep Freeze logo concept"><path d="M38 56 q0 -8 8 -8 h28 q8 0 8 8 v32 q0 14 -14 14 h-16 q-14 0 -14 -14 Z" fill="#5CE1E6"/><rect x="50" y="36" width="20" height="14" rx="3" fill="#5CE1E6"/><rect x="46" y="32" width="28" height="6" rx="3" fill="#8A99AD"/><g fill="none" stroke="#CFE8FF" stroke-width="4" stroke-linecap="round"><path d="M50 28 c-4 -4 4 -6 0 -12"/><path d="M60 28 c-4 -5 4 -8 0 -16"/><path d="M70 28 c-4 -4 4 -6 0 -12"/></g><rect x="46" y="66" width="28" height="4" rx="2" fill="#0B1E3F" opacity="0.4"/></svg></span>
+      <span style="background:#0B1E3F"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Deep Freeze logo concept"><path d="M38 56 q0 -8 8 -8 h28 q8 0 8 8 v32 q0 14 -14 14 h-16 q-14 0 -14 -14 Z" fill="#5CE1E6"/><rect x="50" y="36" width="20" height="14" rx="3" fill="#5CE1E6"/><rect x="46" y="32" width="28" height="6" rx="3" fill="#8A99AD"/><g fill="none" stroke="#CFE8FF" stroke-width="4" stroke-linecap="round"><path d="M50 28 c-4 -4 4 -6 0 -12"/><path d="M60 28 c-4 -5 4 -8 0 -16"/><path d="M70 28 c-4 -4 4 -6 0 -12"/></g><rect x="46" y="66" width="28" height="4" rx="2" fill="#0B1E3F" opacity="0.4"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">08</span><h3>Deep Freeze</h3><span class="score">18/25</span></header>
+    <p class="arch">Explorer + Ruler</p>
+    <p class="idea">Premium cold storage: a liquid-nitrogen dewar with its vapour curling up. For the labs whose most valuable things sit at −196 °C.</p>
+    <p class="voice"><span>UI copy</span>All 4 dewars checked. Nothing lost in the fog.</p>
+    <ul class="pal"><li><span class="chip" style="background:#0B1E3F"></span><span>LN2 navy</span><code>#0B1E3F</code></li><li><span class="chip" style="background:#5CE1E6"></span><span>Frost cyan</span><code>#5CE1E6</code></li><li><span class="chip" style="background:#CFE8FF"></span><span>Vapour</span><code>#CFE8FF</code></li><li><span class="chip" style="background:#8A99AD"></span><span>Steel</span><code>#8A99AD</code></li></ul>
+    <p class="type">Outfit + Figtree</p>
+    <dl>
+      <dt>Logo</dt><dd>A dewar flask in frost cyan, with three vapour curls rising from the neck.</dd>
+      <dt>Mascot</dt><dd>None. Imagery is frost, vapour and cold light.</dd>
+      <dt>Strengths</dt><dd>Feels premium and trustworthy for cryo-heavy labs. Looks great in dark mode and on conference banners.</dd>
+      <dt>Risks</dt><dd>Too narrow: it suggests LN2 only, but the app also covers reagents and shelves. Icy palettes are common.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:5"></i><b>5</b></div></div>
+  </div>
+</article>
+<article class="card" id="d9">
+  <div class="tile" style="background:#F1FAEE">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Pinpoint logo concept"><path d="M60 108 L52 82 C40 74 34 62 34 48 A26 26 0 0 1 86 48 C86 62 80 74 68 82 Z" fill="#E63946"/><g stroke="#F1FAEE" stroke-width="2.5" opacity="0.8"><line x1="53" y1="88" x2="67" y2="88"/><line x1="55" y1="95" x2="65" y2="95"/></g><path d="M60 32 C54 42 50 47 50 52 A10 10 0 0 0 70 52 C70 47 66 42 60 32 Z" fill="#F1FAEE"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Manrope',system-ui,sans-serif;color:#1D3557">LabFetch</div>
+      <div class="tag" style="font-family:'Manrope',system-ui,sans-serif;color:#1D3557">Pinpoint any sample.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#F1FAEE"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Pinpoint logo concept"><path d="M60 108 L52 82 C40 74 34 62 34 48 A26 26 0 0 1 86 48 C86 62 80 74 68 82 Z" fill="#E63946"/><g stroke="#F1FAEE" stroke-width="2.5" opacity="0.8"><line x1="53" y1="88" x2="67" y2="88"/><line x1="55" y1="95" x2="65" y2="95"/></g><path d="M60 32 C54 42 50 47 50 52 A10 10 0 0 0 70 52 C70 47 66 42 60 32 Z" fill="#F1FAEE"/></svg></span>
+      <span style="background:#F1FAEE"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Pinpoint logo concept"><path d="M60 108 L52 82 C40 74 34 62 34 48 A26 26 0 0 1 86 48 C86 62 80 74 68 82 Z" fill="#E63946"/><g stroke="#F1FAEE" stroke-width="2.5" opacity="0.8"><line x1="53" y1="88" x2="67" y2="88"/><line x1="55" y1="95" x2="65" y2="95"/></g><path d="M60 32 C54 42 50 47 50 52 A10 10 0 0 0 70 52 C70 47 66 42 60 32 Z" fill="#F1FAEE"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">09</span><h3>Pinpoint</h3><span class="score">19/25</span></header>
+    <p class="arch">Ruler + Sage</p>
+    <p class="idea">A map pin whose point is a pipette tip. LabFetch is the map of your lab.</p>
+    <p class="voice"><span>UI copy</span>Pinned: Anti-GAPDH, Fridge 1 › Shelf 2.</p>
+    <ul class="pal"><li><span class="chip" style="background:#E63946"></span><span>Pin red</span><code>#E63946</code></li><li><span class="chip" style="background:#F1FAEE"></span><span>Tip clear</span><code>#F1FAEE</code></li><li><span class="chip" style="background:#1D3557"></span><span>Ink</span><code>#1D3557</code></li><li><span class="chip" style="background:#A8DADC"></span><span>Map aqua</span><code>#A8DADC</code></li></ul>
+    <p class="type">Manrope + Manrope</p>
+    <dl>
+      <dt>Logo</dt><dd>A red location pin that tapers into a ribbed pipette tip, with a droplet in its head.</dd>
+      <dt>Mascot</dt><dd>None. The pin doubles as the app&#x27;s location marker in the freezer map.</dd>
+      <dt>Strengths</dt><dd>Says &#x27;location&#x27; and &#x27;lab&#x27; in one glyph, and the logo works inside the app&#x27;s map.</dd>
+      <dt>Risks</dt><dd>Map pins are everywhere (maps, delivery apps). The pipette detail is subtle.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Lab fit</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Small size</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:4"></i><b>4</b></div></div>
+  </div>
+</article>
+<article class="card" id="d10">
+  <div class="tile" style="background:#F5F5F0">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="QR Pup logo concept"><rect x="15" y="18" width="10" height="10" fill="#0E0E10"/><rect x="25" y="18" width="10" height="10" fill="#0E0E10"/><rect x="85" y="18" width="10" height="10" fill="#0E0E10"/><rect x="95" y="18" width="10" height="10" fill="#0E0E10"/><rect x="15" y="28" width="10" height="10" fill="#0E0E10"/><rect x="25" y="28" width="10" height="10" fill="#0E0E10"/><rect x="35" y="28" width="10" height="10" fill="#0E0E10"/><rect x="75" y="28" width="10" height="10" fill="#0E0E10"/><rect x="85" y="28" width="10" height="10" fill="#0E0E10"/><rect x="95" y="28" width="10" height="10" fill="#0E0E10"/><rect x="15" y="38" width="10" height="10" fill="#0E0E10"/><rect x="25" y="38" width="10" height="10" fill="#0E0E10"/><rect x="35" y="38" width="10" height="10" fill="#0E0E10"/><rect x="45" y="38" width="10" height="10" fill="#0E0E10"/><rect x="55" y="38" width="10" height="10" fill="#0E0E10"/><rect x="65" y="38" width="10" height="10" fill="#0E0E10"/><rect x="75" y="38" width="10" height="10" fill="#0E0E10"/><rect x="85" y="38" width="10" height="10" fill="#0E0E10"/><rect x="95" y="38" width="10" height="10" fill="#0E0E10"/><rect x="15" y="48" width="10" height="10" fill="#0E0E10"/><rect x="25" y="48" width="10" height="10" fill="#0E0E10"/><rect x="45" y="48" width="10" height="10" fill="#0E0E10"/><rect x="55" y="48" width="10" height="10" fill="#0E0E10"/><rect x="65" y="48" width="10" height="10" fill="#0E0E10"/><rect x="85" y="48" width="10" height="10" fill="#0E0E10"/><rect x="95" y="48" width="10" height="10" fill="#0E0E10"/><rect x="15" y="58" width="10" height="10" fill="#0E0E10"/><rect x="25" y="58" width="10" height="10" fill="#0E0E10"/><rect x="35" y="58" width="10" height="10" fill="#0E0E10"/><rect x="45" y="58" width="10" height="10" fill="#0E0E10"/><rect x="55" y="58" width="10" height="10" fill="#0E0E10"/><rect x="65" y="58" width="10" height="10" fill="#0E0E10"/><rect x="75" y="58" width="10" height="10" fill="#0E0E10"/><rect x="85" y="58" width="10" height="10" fill="#0E0E10"/><rect x="95" y="58" width="10" height="10" fill="#0E0E10"/><rect x="25" y="68" width="10" height="10" fill="#0E0E10"/><rect x="35" y="68" width="10" height="10" fill="#0E0E10"/><rect x="45" y="68" width="10" height="10" fill="#0E0E10"/><rect x="55" y="68" width="10" height="10" fill="#0E0E10"/><rect x="65" y="68" width="10" height="10" fill="#0E0E10"/><rect x="75" y="68" width="10" height="10" fill="#0E0E10"/><rect x="85" y="68" width="10" height="10" fill="#0E0E10"/><rect x="35" y="78" width="10" height="10" fill="#0E0E10"/><rect x="75" y="78" width="10" height="10" fill="#0E0E10"/><rect x="45" y="88" width="10" height="10" fill="#0E0E10"/><rect x="55" y="88" width="10" height="10" fill="#0E0E10"/><rect x="65" y="88" width="10" height="10" fill="#0E0E10"/><rect x="45" y="78" width="30" height="10" fill="#FF7A1A"/><rect x="82" y="86" width="24" height="24" fill="#0E0E10"/><rect x="86" y="90" width="16" height="16" fill="#F5F5F0"/><rect x="90" y="94" width="8" height="8" fill="#0E0E10"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Silkscreen',system-ui,sans-serif;color:#0E0E10">LabFetch</div>
+      <div class="tag" style="font-family:'JetBrains Mono',system-ui,sans-serif;color:#0E0E10">Scan. Sniff. Found.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#F5F5F0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="QR Pup logo concept"><rect x="15" y="18" width="10" height="10" fill="#0E0E10"/><rect x="25" y="18" width="10" height="10" fill="#0E0E10"/><rect x="85" y="18" width="10" height="10" fill="#0E0E10"/><rect x="95" y="18" width="10" height="10" fill="#0E0E10"/><rect x="15" y="28" width="10" height="10" fill="#0E0E10"/><rect x="25" y="28" width="10" height="10" fill="#0E0E10"/><rect x="35" y="28" width="10" height="10" fill="#0E0E10"/><rect x="75" y="28" width="10" height="10" fill="#0E0E10"/><rect x="85" y="28" width="10" height="10" fill="#0E0E10"/><rect x="95" y="28" width="10" height="10" fill="#0E0E10"/><rect x="15" y="38" width="10" height="10" fill="#0E0E10"/><rect x="25" y="38" width="10" height="10" fill="#0E0E10"/><rect x="35" y="38" width="10" height="10" fill="#0E0E10"/><rect x="45" y="38" width="10" height="10" fill="#0E0E10"/><rect x="55" y="38" width="10" height="10" fill="#0E0E10"/><rect x="65" y="38" width="10" height="10" fill="#0E0E10"/><rect x="75" y="38" width="10" height="10" fill="#0E0E10"/><rect x="85" y="38" width="10" height="10" fill="#0E0E10"/><rect x="95" y="38" width="10" height="10" fill="#0E0E10"/><rect x="15" y="48" width="10" height="10" fill="#0E0E10"/><rect x="25" y="48" width="10" height="10" fill="#0E0E10"/><rect x="45" y="48" width="10" height="10" fill="#0E0E10"/><rect x="55" y="48" width="10" height="10" fill="#0E0E10"/><rect x="65" y="48" width="10" height="10" fill="#0E0E10"/><rect x="85" y="48" width="10" height="10" fill="#0E0E10"/><rect x="95" y="48" width="10" height="10" fill="#0E0E10"/><rect x="15" y="58" width="10" height="10" fill="#0E0E10"/><rect x="25" y="58" width="10" height="10" fill="#0E0E10"/><rect x="35" y="58" width="10" height="10" fill="#0E0E10"/><rect x="45" y="58" width="10" height="10" fill="#0E0E10"/><rect x="55" y="58" width="10" height="10" fill="#0E0E10"/><rect x="65" y="58" width="10" height="10" fill="#0E0E10"/><rect x="75" y="58" width="10" height="10" fill="#0E0E10"/><rect x="85" y="58" width="10" height="10" fill="#0E0E10"/><rect x="95" y="58" width="10" height="10" fill="#0E0E10"/><rect x="25" y="68" width="10" height="10" fill="#0E0E10"/><rect x="35" y="68" width="10" height="10" fill="#0E0E10"/><rect x="45" y="68" width="10" height="10" fill="#0E0E10"/><rect x="55" y="68" width="10" height="10" fill="#0E0E10"/><rect x="65" y="68" width="10" height="10" fill="#0E0E10"/><rect x="75" y="68" width="10" height="10" fill="#0E0E10"/><rect x="85" y="68" width="10" height="10" fill="#0E0E10"/><rect x="35" y="78" width="10" height="10" fill="#0E0E10"/><rect x="75" y="78" width="10" height="10" fill="#0E0E10"/><rect x="45" y="88" width="10" height="10" fill="#0E0E10"/><rect x="55" y="88" width="10" height="10" fill="#0E0E10"/><rect x="65" y="88" width="10" height="10" fill="#0E0E10"/><rect x="45" y="78" width="30" height="10" fill="#FF7A1A"/><rect x="82" y="86" width="24" height="24" fill="#0E0E10"/><rect x="86" y="90" width="16" height="16" fill="#F5F5F0"/><rect x="90" y="94" width="8" height="8" fill="#0E0E10"/></svg></span>
+      <span style="background:#F5F5F0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="QR Pup logo concept"><rect x="15" y="18" width="10" height="10" fill="#0E0E10"/><rect x="25" y="18" width="10" height="10" fill="#0E0E10"/><rect x="85" y="18" width="10" height="10" fill="#0E0E10"/><rect x="95" y="18" width="10" height="10" fill="#0E0E10"/><rect x="15" y="28" width="10" height="10" fill="#0E0E10"/><rect x="25" y="28" width="10" height="10" fill="#0E0E10"/><rect x="35" y="28" width="10" height="10" fill="#0E0E10"/><rect x="75" y="28" width="10" height="10" fill="#0E0E10"/><rect x="85" y="28" width="10" height="10" fill="#0E0E10"/><rect x="95" y="28" width="10" height="10" fill="#0E0E10"/><rect x="15" y="38" width="10" height="10" fill="#0E0E10"/><rect x="25" y="38" width="10" height="10" fill="#0E0E10"/><rect x="35" y="38" width="10" height="10" fill="#0E0E10"/><rect x="45" y="38" width="10" height="10" fill="#0E0E10"/><rect x="55" y="38" width="10" height="10" fill="#0E0E10"/><rect x="65" y="38" width="10" height="10" fill="#0E0E10"/><rect x="75" y="38" width="10" height="10" fill="#0E0E10"/><rect x="85" y="38" width="10" height="10" fill="#0E0E10"/><rect x="95" y="38" width="10" height="10" fill="#0E0E10"/><rect x="15" y="48" width="10" height="10" fill="#0E0E10"/><rect x="25" y="48" width="10" height="10" fill="#0E0E10"/><rect x="45" y="48" width="10" height="10" fill="#0E0E10"/><rect x="55" y="48" width="10" height="10" fill="#0E0E10"/><rect x="65" y="48" width="10" height="10" fill="#0E0E10"/><rect x="85" y="48" width="10" height="10" fill="#0E0E10"/><rect x="95" y="48" width="10" height="10" fill="#0E0E10"/><rect x="15" y="58" width="10" height="10" fill="#0E0E10"/><rect x="25" y="58" width="10" height="10" fill="#0E0E10"/><rect x="35" y="58" width="10" height="10" fill="#0E0E10"/><rect x="45" y="58" width="10" height="10" fill="#0E0E10"/><rect x="55" y="58" width="10" height="10" fill="#0E0E10"/><rect x="65" y="58" width="10" height="10" fill="#0E0E10"/><rect x="75" y="58" width="10" height="10" fill="#0E0E10"/><rect x="85" y="58" width="10" height="10" fill="#0E0E10"/><rect x="95" y="58" width="10" height="10" fill="#0E0E10"/><rect x="25" y="68" width="10" height="10" fill="#0E0E10"/><rect x="35" y="68" width="10" height="10" fill="#0E0E10"/><rect x="45" y="68" width="10" height="10" fill="#0E0E10"/><rect x="55" y="68" width="10" height="10" fill="#0E0E10"/><rect x="65" y="68" width="10" height="10" fill="#0E0E10"/><rect x="75" y="68" width="10" height="10" fill="#0E0E10"/><rect x="85" y="68" width="10" height="10" fill="#0E0E10"/><rect x="35" y="78" width="10" height="10" fill="#0E0E10"/><rect x="75" y="78" width="10" height="10" fill="#0E0E10"/><rect x="45" y="88" width="10" height="10" fill="#0E0E10"/><rect x="55" y="88" width="10" height="10" fill="#0E0E10"/><rect x="65" y="88" width="10" height="10" fill="#0E0E10"/><rect x="45" y="78" width="30" height="10" fill="#FF7A1A"/><rect x="82" y="86" width="24" height="24" fill="#0E0E10"/><rect x="86" y="90" width="16" height="16" fill="#F5F5F0"/><rect x="90" y="94" width="8" height="8" fill="#0E0E10"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">10</span><h3>QR Pup</h3><span class="score">18/25</span></header>
+    <p class="arch">Creator + Jester</p>
+    <p class="idea">A pixel-art labrador made of QR modules, with a finder square for a tag. Scan anything with your phone.</p>
+    <p class="voice"><span>UI copy</span>Point your phone at any tube. Good scan!</p>
+    <ul class="pal"><li><span class="chip" style="background:#0E0E10"></span><span>Module black</span><code>#0E0E10</code></li><li><span class="chip" style="background:#FF7A1A"></span><span>Signal orange</span><code>#FF7A1A</code></li><li><span class="chip" style="background:#F5F5F0"></span><span>Paper</span><code>#F5F5F0</code></li><li><span class="chip" style="background:#2EC4B6"></span><span>Cyan</span><code>#2EC4B6</code></li></ul>
+    <p class="type">Silkscreen + JetBrains Mono</p>
+    <dl>
+      <dt>Logo</dt><dd>A 9 × 8 pixel dog head (ears, eyes, orange nose) with a QR finder pattern hanging as its collar tag.</dd>
+      <dt>Mascot</dt><dd>The pixel pup can show up in the terminal, the docs and the &#x27;pending scans&#x27; queue.</dd>
+      <dt>Strengths</dt><dd>Ties to the phone-scan feature. Self-hosters and developers love it. Pixels stay crisp as a favicon.</dd>
+      <dt>Risks</dt><dd>Retro-pixel style may date. Less reassuring to non-technical heads of lab.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Small size</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Longevity</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Trust</span><i style="--v:3"></i><b>3</b></div></div>
+  </div>
+</article>
+<article class="card" id="d11">
+  <div class="tile" style="background:#EFE7D6">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Field Guide logo concept"><circle cx="60" cy="60" r="46" fill="#2F4F3A"/><circle cx="60" cy="60" r="38" fill="none" stroke="#D9A441" stroke-width="3" stroke-dasharray="4 4"/><path d="M60 22 l9 38 h-18 Z" fill="#D9A441"/><rect x="54" y="22" width="12" height="6" rx="2" fill="#EFE7D6"/><path d="M51 60 h18 l-9 38 Z" fill="#A44A2A"/><circle cx="60" cy="60" r="5" fill="#EFE7D6"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Bitter',system-ui,sans-serif;color:#2F4F3A">LabFetch</div>
+      <div class="tag" style="font-family:'Libre Franklin',system-ui,sans-serif;color:#2F4F3A">A field guide to your freezers.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#EFE7D6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Field Guide logo concept"><circle cx="60" cy="60" r="46" fill="#2F4F3A"/><circle cx="60" cy="60" r="38" fill="none" stroke="#D9A441" stroke-width="3" stroke-dasharray="4 4"/><path d="M60 22 l9 38 h-18 Z" fill="#D9A441"/><rect x="54" y="22" width="12" height="6" rx="2" fill="#EFE7D6"/><path d="M51 60 h18 l-9 38 Z" fill="#A44A2A"/><circle cx="60" cy="60" r="5" fill="#EFE7D6"/></svg></span>
+      <span style="background:#EFE7D6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Field Guide logo concept"><circle cx="60" cy="60" r="46" fill="#2F4F3A"/><circle cx="60" cy="60" r="38" fill="none" stroke="#D9A441" stroke-width="3" stroke-dasharray="4 4"/><path d="M60 22 l9 38 h-18 Z" fill="#D9A441"/><rect x="54" y="22" width="12" height="6" rx="2" fill="#EFE7D6"/><path d="M51 60 h18 l-9 38 Z" fill="#A44A2A"/><circle cx="60" cy="60" r="5" fill="#EFE7D6"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">11</span><h3>Field Guide</h3><span class="score">15/25</span></header>
+    <p class="arch">Explorer + Sage</p>
+    <p class="idea">An expedition badge for exploring the −80. A field guide to your freezers.</p>
+    <p class="voice"><span>UI copy</span>Expedition complete: 3 lost boxes recovered from the back of Freezer 5.</p>
+    <ul class="pal"><li><span class="chip" style="background:#2F4F3A"></span><span>Forest</span><code>#2F4F3A</code></li><li><span class="chip" style="background:#D9A441"></span><span>Badge gold</span><code>#D9A441</code></li><li><span class="chip" style="background:#EFE7D6"></span><span>Canvas</span><code>#EFE7D6</code></li><li><span class="chip" style="background:#A44A2A"></span><span>Rust</span><code>#A44A2A</code></li></ul>
+    <p class="type">Bitter + Libre Franklin</p>
+    <dl>
+      <dt>Logo</dt><dd>A round embroidered-style badge holding a compass. The north needle is a test tube, the south needle is rust.</dd>
+      <dt>Mascot</dt><dd>A ranger labrador for stickers and patches only.</dd>
+      <dt>Strengths</dt><dd>Warm and crafted. Great for merch (stickers and patches spread open-source projects). Fits &#x27;discover what&#x27;s really in there&#x27;.</dd>
+      <dt>Risks</dt><dd>The heritage-badge look is popular with outdoor brands. Needs a simplified icon for small sizes.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:3"></i><b>3</b></div></div>
+  </div>
+</article>
+<article class="card" id="d12">
+  <div class="tile" style="background:#F2EDE4">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Open Bench logo concept"><path d="M30 30 L10 60 L30 90" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 30 L110 60 L90 90" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#FF5A1F"><rect x="40" y="54" width="40" height="12" rx="3"/><circle cx="40" cy="52" r="8"/><circle cx="40" cy="68" r="8"/><circle cx="80" cy="52" r="8"/><circle cx="80" cy="68" r="8"/></g></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Archivo Black',system-ui,sans-serif;color:#111111">LabFetch</div>
+      <div class="tag" style="font-family:'Archivo',system-ui,sans-serif;color:#111111">Your samples. Your server. No leash.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#F2EDE4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Open Bench logo concept"><path d="M30 30 L10 60 L30 90" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 30 L110 60 L90 90" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#FF5A1F"><rect x="40" y="54" width="40" height="12" rx="3"/><circle cx="40" cy="52" r="8"/><circle cx="40" cy="68" r="8"/><circle cx="80" cy="52" r="8"/><circle cx="80" cy="68" r="8"/></g></svg></span>
+      <span style="background:#F2EDE4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Open Bench logo concept"><path d="M30 30 L10 60 L30 90" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 30 L110 60 L90 90" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#FF5A1F"><rect x="40" y="54" width="40" height="12" rx="3"/><circle cx="40" cy="52" r="8"/><circle cx="40" cy="68" r="8"/><circle cx="80" cy="52" r="8"/><circle cx="80" cy="68" r="8"/></g></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">12</span><h3>Open Bench</h3><span class="score">16/25</span></header>
+    <p class="arch">Outlaw + Everyman</p>
+    <p class="idea">Open source and no lock-in, said loudly. A bone between code brackets: LabFetch fetches for you, never holds your data on a leash.</p>
+    <p class="voice"><span>UI copy</span>Export everything, any time. We&#x27;ll never keep your data on a leash.</p>
+    <ul class="pal"><li><span class="chip" style="background:#111111"></span><span>Black</span><code>#111111</code></li><li><span class="chip" style="background:#FF5A1F"></span><span>Safety orange</span><code>#FF5A1F</code></li><li><span class="chip" style="background:#F2EDE4"></span><span>Bone</span><code>#F2EDE4</code></li><li><span class="chip" style="background:#6B6B6B"></span><span>Grey</span><code>#6B6B6B</code></li></ul>
+    <p class="type">Archivo Black + Archivo</p>
+    <dl>
+      <dt>Logo</dt><dd>Bold angle brackets ‹ › in black around an orange dog bone.</dd>
+      <dt>Mascot</dt><dd>None. The bone is the badge on deploy buttons (&#x27;Deploy on Railway&#x27; + bone).</dd>
+      <dt>Strengths</dt><dd>Owns the open-source, self-hosted story against SaaS incumbents. Bold and memorable. Contributors rally around it.</dd>
+      <dt>Risks</dt><dd>The combative tone can put off institutional buyers. The brackets say &#x27;for developers&#x27; more than &#x27;for labs&#x27;.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Longevity</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Trust</span><i style="--v:2"></i><b>2</b></div></div>
+  </div>
+</article>
+<article class="card" id="d13">
+  <div class="tile" style="background:#E6DDF7">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Gloves On logo concept"><rect x="12" y="12" width="96" height="96" rx="24" fill="#6C4AB6"/><circle cx="60" cy="60" r="34" fill="none" stroke="#E6DDF7" stroke-width="3" opacity="0.45"/><circle cx="60" cy="60" r="25" fill="none" stroke="#E6DDF7" stroke-width="4" opacity="0.75"/><circle cx="60" cy="60" r="15" fill="#FFFFFF"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:#1B1530">LabFetch</div>
+      <div class="tag" style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:#1B1530">Built for gloves on.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#E6DDF7"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Gloves On logo concept"><rect x="12" y="12" width="96" height="96" rx="24" fill="#6C4AB6"/><circle cx="60" cy="60" r="34" fill="none" stroke="#E6DDF7" stroke-width="3" opacity="0.45"/><circle cx="60" cy="60" r="25" fill="none" stroke="#E6DDF7" stroke-width="4" opacity="0.75"/><circle cx="60" cy="60" r="15" fill="#FFFFFF"/></svg></span>
+      <span style="background:#E6DDF7"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Gloves On logo concept"><rect x="12" y="12" width="96" height="96" rx="24" fill="#6C4AB6"/><circle cx="60" cy="60" r="34" fill="none" stroke="#E6DDF7" stroke-width="3" opacity="0.45"/><circle cx="60" cy="60" r="25" fill="none" stroke="#E6DDF7" stroke-width="4" opacity="0.75"/><circle cx="60" cy="60" r="15" fill="#FFFFFF"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">13</span><h3>Gloves On</h3><span class="score">23/25</span></header>
+    <p class="arch">Caregiver + Hero</p>
+    <p class="idea">Built for the person standing at the freezer with gloves on. The brand colour is nitrile-glove purple, the colour every bench worker sees all day.</p>
+    <p class="voice"><span>UI copy</span>Three taps. Gloves stay on.</p>
+    <ul class="pal"><li><span class="chip" style="background:#6C4AB6"></span><span>Nitrile purple</span><code>#6C4AB6</code></li><li><span class="chip" style="background:#E6DDF7"></span><span>Glove light</span><code>#E6DDF7</code></li><li><span class="chip" style="background:#1B1530"></span><span>Ink</span><code>#1B1530</code></li><li><span class="chip" style="background:#2FBF71"></span><span>Tap green</span><code>#2FBF71</code></li></ul>
+    <p class="type">Atkinson Hyperlegible + Atkinson Hyperlegible</p>
+    <dl>
+      <dt>Logo</dt><dd>A purple app tile with a big white tap target and two ripple rings, the size of a gloved fingertip.</dd>
+      <dt>Mascot</dt><dd>None. Purple and the big round tap target are the assets.</dd>
+      <dt>Strengths</dt><dd>Claims a colour no one in lab software owns and every lab worker recognises. Backs a real promise (3 taps, gloves on). The hyperlegible type supports accessibility.</dd>
+      <dt>Risks</dt><dd>Without the story, the tap icon is abstract. Some SaaS brands also use purple, so it must be paired with the tap target. The colour is generic; don&#x27;t copy any glove maker&#x27;s trade dress.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Lab fit</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Small size</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:4"></i><b>4</b></div></div>
+  </div>
+</article>
+<article class="card" id="d14">
+  <div class="tile" style="background:#F7F7F5">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Dog Tag logo concept"><circle cx="60" cy="22" r="10" fill="none" stroke="#5F6B76" stroke-width="5"/><circle cx="60" cy="70" r="38" fill="#C9A227"/><circle cx="60" cy="70" r="31" fill="none" stroke="#1E2329" stroke-width="2" opacity="0.25"/><circle cx="60" cy="40" r="4.5" fill="#F7F7F5"/><text x="60" y="80" text-anchor="middle" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="700" font-size="25" letter-spacing="1" fill="#1E2329">7Q2K</text></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Oswald',system-ui,sans-serif;color:#1E2329">LabFetch</div>
+      <div class="tag" style="font-family:'Barlow',system-ui,sans-serif;color:#1E2329">Every tube gets a tag.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#F7F7F5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Dog Tag logo concept"><circle cx="60" cy="22" r="10" fill="none" stroke="#5F6B76" stroke-width="5"/><circle cx="60" cy="70" r="38" fill="#C9A227"/><circle cx="60" cy="70" r="31" fill="none" stroke="#1E2329" stroke-width="2" opacity="0.25"/><circle cx="60" cy="40" r="4.5" fill="#F7F7F5"/><text x="60" y="80" text-anchor="middle" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="700" font-size="25" letter-spacing="1" fill="#1E2329">7Q2K</text></svg></span>
+      <span style="background:#F7F7F5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Dog Tag logo concept"><circle cx="60" cy="22" r="10" fill="none" stroke="#5F6B76" stroke-width="5"/><circle cx="60" cy="70" r="38" fill="#C9A227"/><circle cx="60" cy="70" r="31" fill="none" stroke="#1E2329" stroke-width="2" opacity="0.25"/><circle cx="60" cy="40" r="4.5" fill="#F7F7F5"/><text x="60" y="80" text-anchor="middle" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="700" font-size="25" letter-spacing="1" fill="#1E2329">7Q2K</text></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">14</span><h3>Dog Tag</h3><span class="score">19/25</span></header>
+    <p class="arch">Caregiver + Ruler</p>
+    <p class="idea">Every tube gets a tag, just like a good dog. The pet ID tag mirrors the short ID and QR code the app gives every item.</p>
+    <p class="voice"><span>UI copy</span>Tagged: 7Q2K. Scan it from any phone to find its owner.</p>
+    <ul class="pal"><li><span class="chip" style="background:#C9A227"></span><span>Brass</span><code>#C9A227</code></li><li><span class="chip" style="background:#5F6B76"></span><span>Steel</span><code>#5F6B76</code></li><li><span class="chip" style="background:#1E2329"></span><span>Ink</span><code>#1E2329</code></li><li><span class="chip" style="background:#F7F7F5"></span><span>Paper</span><code>#F7F7F5</code></li></ul>
+    <p class="type">Oswald + Barlow</p>
+    <dl>
+      <dt>Logo</dt><dd>A round brass ID tag on a steel split ring, stamped &#x27;7Q2K&#x27; in the same short-ID format the app prints on labels.</dd>
+      <dt>Mascot</dt><dd>None. The tag shape is reused as the app&#x27;s item-ID badge.</dd>
+      <dt>Strengths</dt><dd>Links the pun to a real feature (short IDs + QR). The tag doubles as a UI component and a label template.</dd>
+      <dt>Risks</dt><dd>&#x27;Dog tag&#x27; also has a military meaning. The stamped text is unreadable small, so the icon version is a blank tag.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Small size</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:4"></i><b>4</b></div></div>
+  </div>
+</article>
+<article class="card" id="d15">
+  <div class="tile" style="background:#FFFFFF">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Petri Pup logo concept"><circle cx="60" cy="60" r="46" fill="#C9D6DF"/><circle cx="60" cy="60" r="40" fill="#F2C14E"/><g fill="#7A3E65"><ellipse cx="36" cy="50" rx="9" ry="16" transform="rotate(20 36 50)"/><ellipse cx="84" cy="50" rx="9" ry="16" transform="rotate(-20 84 50)"/><circle cx="51" cy="56" r="5"/><circle cx="69" cy="56" r="5"/><ellipse cx="60" cy="72" rx="8" ry="6"/></g><g fill="#7A3E65" opacity="0.5"><circle cx="44" cy="86" r="2.5"/><circle cx="76" cy="84" r="3"/><circle cx="62" cy="90" r="2"/></g></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Baloo 2',system-ui,sans-serif;color:#2D2A32">LabFetch</div>
+      <div class="tag" style="font-family:'Karla',system-ui,sans-serif;color:#2D2A32">Grown with care.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#FFFFFF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Petri Pup logo concept"><circle cx="60" cy="60" r="46" fill="#C9D6DF"/><circle cx="60" cy="60" r="40" fill="#F2C14E"/><g fill="#7A3E65"><ellipse cx="36" cy="50" rx="9" ry="16" transform="rotate(20 36 50)"/><ellipse cx="84" cy="50" rx="9" ry="16" transform="rotate(-20 84 50)"/><circle cx="51" cy="56" r="5"/><circle cx="69" cy="56" r="5"/><ellipse cx="60" cy="72" rx="8" ry="6"/></g><g fill="#7A3E65" opacity="0.5"><circle cx="44" cy="86" r="2.5"/><circle cx="76" cy="84" r="3"/><circle cx="62" cy="90" r="2"/></g></svg></span>
+      <span style="background:#FFFFFF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Petri Pup logo concept"><circle cx="60" cy="60" r="46" fill="#C9D6DF"/><circle cx="60" cy="60" r="40" fill="#F2C14E"/><g fill="#7A3E65"><ellipse cx="36" cy="50" rx="9" ry="16" transform="rotate(20 36 50)"/><ellipse cx="84" cy="50" rx="9" ry="16" transform="rotate(-20 84 50)"/><circle cx="51" cy="56" r="5"/><circle cx="69" cy="56" r="5"/><ellipse cx="60" cy="72" rx="8" ry="6"/></g><g fill="#7A3E65" opacity="0.5"><circle cx="44" cy="86" r="2.5"/><circle cx="76" cy="84" r="3"/><circle cx="62" cy="90" r="2"/></g></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">15</span><h3>Petri Pup</h3><span class="score">15/25</span></header>
+    <p class="arch">Jester + Creator</p>
+    <p class="idea">Colonies on an agar plate that happen to form a dog&#x27;s face. A bio-lab in-joke.</p>
+    <p class="voice"><span>UI copy</span>Nothing here yet. Plate something and it&#x27;ll grow on you.</p>
+    <ul class="pal"><li><span class="chip" style="background:#F2C14E"></span><span>Agar amber</span><code>#F2C14E</code></li><li><span class="chip" style="background:#C9D6DF"></span><span>Dish rim</span><code>#C9D6DF</code></li><li><span class="chip" style="background:#7A3E65"></span><span>Colony plum</span><code>#7A3E65</code></li><li><span class="chip" style="background:#2D2A32"></span><span>Ink</span><code>#2D2A32</code></li></ul>
+    <p class="type">Baloo 2 + Karla</p>
+    <dl>
+      <dt>Logo</dt><dd>A petri dish with amber agar. Plum colonies form two floppy ears, two eyes and a nose.</dd>
+      <dt>Mascot</dt><dd>Petri Pup is the character for empty states, release notes and stickers.</dd>
+      <dt>Strengths</dt><dd>Delights bio labs and is very shareable, which suits stickers and the 404 page.</dd>
+      <dt>Risks</dt><dd>&#x27;Things growing on a plate&#x27; means contamination to some users. Too cute for core facilities.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Longevity</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Trust</span><i style="--v:2"></i><b>2</b></div></div>
+  </div>
+</article>
+<article class="card" id="d16">
+  <div class="tile" style="background:#E8F3F1">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Helix Leash logo concept"><line x1="70.6" y1="50" x2="49.4" y2="50" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="77.1" y1="58" x2="42.9" y2="58" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="60.0" y1="66" x2="60.0" y2="66" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="42.9" y1="74" x2="77.1" y2="74" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="49.4" y1="82" x2="70.6" y2="82" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="70.6" y1="90" x2="49.4" y2="90" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="77.1" y1="98" x2="42.9" y2="98" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="60.0" y1="106" x2="60.0" y2="106" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><polyline points="60.0,46 62.8,47 65.6,48 68.2,49 70.6,50 72.7,51 74.6,52 76.0,53 77.1,54 77.8,55 78.0,56 77.8,57 77.1,58 76.0,59 74.6,60 72.7,61 70.6,62 68.2,63 65.6,64 62.8,65 60.0,66 57.2,67 54.4,68 51.8,69 49.4,70 47.3,71 45.4,72 44.0,73 42.9,74 42.2,75 42.0,76 42.2,77 42.9,78 44.0,79 45.4,80 47.3,81 49.4,82 51.8,83 54.4,84 57.2,85 60.0,86 62.8,87 65.6,88 68.2,89 70.6,90 72.7,91 74.6,92 76.0,93 77.1,94 77.8,95 78.0,96 77.8,97 77.1,98 76.0,99 74.6,100 72.7,101 70.6,102 68.2,103 65.6,104 62.8,105 60.0,106" fill="none" stroke="#138A8A" stroke-width="6" stroke-linecap="round"/><polyline points="60.0,46 57.2,47 54.4,48 51.8,49 49.4,50 47.3,51 45.4,52 44.0,53 42.9,54 42.2,55 42.0,56 42.2,57 42.9,58 44.0,59 45.4,60 47.3,61 49.4,62 51.8,63 54.4,64 57.2,65 60.0,66 62.8,67 65.6,68 68.2,69 70.6,70 72.7,71 74.6,72 76.0,73 77.1,74 77.8,75 78.0,76 77.8,77 77.1,78 76.0,79 74.6,80 72.7,81 70.6,82 68.2,83 65.6,84 62.8,85 60.0,86 57.2,87 54.4,88 51.8,89 49.4,90 47.3,91 45.4,92 44.0,93 42.9,94 42.2,95 42.0,96 42.2,97 42.9,98 44.0,99 45.4,100 47.3,101 49.4,102 51.8,103 54.4,104 57.2,105 60.0,106" fill="none" stroke="#138A8A" stroke-width="6" stroke-linecap="round"/><path d="M60 46 C40 40 40 12 60 12 C80 12 80 40 60 46" fill="none" stroke="#E4572E" stroke-width="7" stroke-linecap="round"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Josefin Sans',system-ui,sans-serif;color:#17252A">LabFetch</div>
+      <div class="tag" style="font-family:'Nunito Sans',system-ui,sans-serif;color:#17252A">Keeps your samples close.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#E8F3F1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Helix Leash logo concept"><line x1="70.6" y1="50" x2="49.4" y2="50" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="77.1" y1="58" x2="42.9" y2="58" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="60.0" y1="66" x2="60.0" y2="66" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="42.9" y1="74" x2="77.1" y2="74" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="49.4" y1="82" x2="70.6" y2="82" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="70.6" y1="90" x2="49.4" y2="90" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="77.1" y1="98" x2="42.9" y2="98" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="60.0" y1="106" x2="60.0" y2="106" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><polyline points="60.0,46 62.8,47 65.6,48 68.2,49 70.6,50 72.7,51 74.6,52 76.0,53 77.1,54 77.8,55 78.0,56 77.8,57 77.1,58 76.0,59 74.6,60 72.7,61 70.6,62 68.2,63 65.6,64 62.8,65 60.0,66 57.2,67 54.4,68 51.8,69 49.4,70 47.3,71 45.4,72 44.0,73 42.9,74 42.2,75 42.0,76 42.2,77 42.9,78 44.0,79 45.4,80 47.3,81 49.4,82 51.8,83 54.4,84 57.2,85 60.0,86 62.8,87 65.6,88 68.2,89 70.6,90 72.7,91 74.6,92 76.0,93 77.1,94 77.8,95 78.0,96 77.8,97 77.1,98 76.0,99 74.6,100 72.7,101 70.6,102 68.2,103 65.6,104 62.8,105 60.0,106" fill="none" stroke="#138A8A" stroke-width="6" stroke-linecap="round"/><polyline points="60.0,46 57.2,47 54.4,48 51.8,49 49.4,50 47.3,51 45.4,52 44.0,53 42.9,54 42.2,55 42.0,56 42.2,57 42.9,58 44.0,59 45.4,60 47.3,61 49.4,62 51.8,63 54.4,64 57.2,65 60.0,66 62.8,67 65.6,68 68.2,69 70.6,70 72.7,71 74.6,72 76.0,73 77.1,74 77.8,75 78.0,76 77.8,77 77.1,78 76.0,79 74.6,80 72.7,81 70.6,82 68.2,83 65.6,84 62.8,85 60.0,86 57.2,87 54.4,88 51.8,89 49.4,90 47.3,91 45.4,92 44.0,93 42.9,94 42.2,95 42.0,96 42.2,97 42.9,98 44.0,99 45.4,100 47.3,101 49.4,102 51.8,103 54.4,104 57.2,105 60.0,106" fill="none" stroke="#138A8A" stroke-width="6" stroke-linecap="round"/><path d="M60 46 C40 40 40 12 60 12 C80 12 80 40 60 46" fill="none" stroke="#E4572E" stroke-width="7" stroke-linecap="round"/></svg></span>
+      <span style="background:#E8F3F1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Helix Leash logo concept"><line x1="70.6" y1="50" x2="49.4" y2="50" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="77.1" y1="58" x2="42.9" y2="58" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="60.0" y1="66" x2="60.0" y2="66" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="42.9" y1="74" x2="77.1" y2="74" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="49.4" y1="82" x2="70.6" y2="82" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="70.6" y1="90" x2="49.4" y2="90" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="77.1" y1="98" x2="42.9" y2="98" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><line x1="60.0" y1="106" x2="60.0" y2="106" stroke="#17252A" stroke-width="3" stroke-linecap="round" opacity="0.5"/><polyline points="60.0,46 62.8,47 65.6,48 68.2,49 70.6,50 72.7,51 74.6,52 76.0,53 77.1,54 77.8,55 78.0,56 77.8,57 77.1,58 76.0,59 74.6,60 72.7,61 70.6,62 68.2,63 65.6,64 62.8,65 60.0,66 57.2,67 54.4,68 51.8,69 49.4,70 47.3,71 45.4,72 44.0,73 42.9,74 42.2,75 42.0,76 42.2,77 42.9,78 44.0,79 45.4,80 47.3,81 49.4,82 51.8,83 54.4,84 57.2,85 60.0,86 62.8,87 65.6,88 68.2,89 70.6,90 72.7,91 74.6,92 76.0,93 77.1,94 77.8,95 78.0,96 77.8,97 77.1,98 76.0,99 74.6,100 72.7,101 70.6,102 68.2,103 65.6,104 62.8,105 60.0,106" fill="none" stroke="#138A8A" stroke-width="6" stroke-linecap="round"/><polyline points="60.0,46 57.2,47 54.4,48 51.8,49 49.4,50 47.3,51 45.4,52 44.0,53 42.9,54 42.2,55 42.0,56 42.2,57 42.9,58 44.0,59 45.4,60 47.3,61 49.4,62 51.8,63 54.4,64 57.2,65 60.0,66 62.8,67 65.6,68 68.2,69 70.6,70 72.7,71 74.6,72 76.0,73 77.1,74 77.8,75 78.0,76 77.8,77 77.1,78 76.0,79 74.6,80 72.7,81 70.6,82 68.2,83 65.6,84 62.8,85 60.0,86 57.2,87 54.4,88 51.8,89 49.4,90 47.3,91 45.4,92 44.0,93 42.9,94 42.2,95 42.0,96 42.2,97 42.9,98 44.0,99 45.4,100 47.3,101 49.4,102 51.8,103 54.4,104 57.2,105 60.0,106" fill="none" stroke="#138A8A" stroke-width="6" stroke-linecap="round"/><path d="M60 46 C40 40 40 12 60 12 C80 12 80 40 60 46" fill="none" stroke="#E4572E" stroke-width="7" stroke-linecap="round"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">16</span><h3>Helix Leash</h3><span class="score">17/25</span></header>
+    <p class="arch">Caregiver + Sage</p>
+    <p class="idea">A DNA double helix whose strands loop at the top into a leash handle. Nothing wanders off.</p>
+    <p class="voice"><span>UI copy</span>Every aliquot stays linked to its parent. Nothing wanders off.</p>
+    <ul class="pal"><li><span class="chip" style="background:#138A8A"></span><span>Helix teal</span><code>#138A8A</code></li><li><span class="chip" style="background:#E4572E"></span><span>Leash red</span><code>#E4572E</code></li><li><span class="chip" style="background:#17252A"></span><span>Ink</span><code>#17252A</code></li><li><span class="chip" style="background:#E8F3F1"></span><span>Mist</span><code>#E8F3F1</code></li></ul>
+    <p class="type">Josefin Sans + Nunito Sans</p>
+    <dl>
+      <dt>Logo</dt><dd>A teal double helix with faint rungs. The strands meet at the top in a red leash loop.</dd>
+      <dt>Mascot</dt><dd>None.</dd>
+      <dt>Strengths</dt><dd>Unmistakably biology. The leash maps onto the app&#x27;s aliquot links (&#x27;made from&#x27;).</dd>
+      <dt>Risks</dt><dd>The DNA helix is the most common biotech motif, so uniqueness is low. A leash sits awkwardly next to a &#x27;no lock-in&#x27; message.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Lab fit</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Small size</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:4"></i><b>4</b></div></div>
+  </div>
+</article>
+<article class="card" id="d17">
+  <div class="tile" style="background:#D9D9D6">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Instrument logo concept"><circle cx="60" cy="64" r="44" fill="#FFFFFF" stroke="#141414" stroke-width="6"/><line x1="30.6" y1="81.0" x2="37.5" y2="77.0" stroke="#141414" stroke-width="3"/><line x1="26.2" y1="67.6" x2="31.2" y2="67.0" stroke="#141414" stroke-width="3"/><line x1="27.7" y1="53.5" x2="32.4" y2="55.0" stroke="#141414" stroke-width="3"/><line x1="34.7" y1="41.2" x2="38.4" y2="44.6" stroke="#141414" stroke-width="3"/><line x1="46.2" y1="32.9" x2="48.2" y2="37.5" stroke="#141414" stroke-width="3"/><line x1="60.0" y1="30.0" x2="60.0" y2="38.0" stroke="#141414" stroke-width="3"/><line x1="73.8" y1="32.9" x2="71.8" y2="37.5" stroke="#141414" stroke-width="3"/><line x1="85.3" y1="41.2" x2="81.6" y2="44.6" stroke="#141414" stroke-width="3"/><line x1="92.3" y1="53.5" x2="87.6" y2="55.0" stroke="#141414" stroke-width="3"/><line x1="93.8" y1="67.6" x2="88.8" y2="67.0" stroke="#141414" stroke-width="3"/><line x1="89.4" y1="81.0" x2="82.5" y2="77.0" stroke="#141414" stroke-width="3"/><line x1="60" y1="64" x2="83.0" y2="44.7" stroke="#F25C05" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="64" r="7" fill="#141414"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Schibsted Grotesk',system-ui,sans-serif;color:#141414">LabFetch</div>
+      <div class="tag" style="font-family:'Schibsted Grotesk',system-ui,sans-serif;color:#141414">Instrument-grade inventory.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#D9D9D6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Instrument logo concept"><circle cx="60" cy="64" r="44" fill="#FFFFFF" stroke="#141414" stroke-width="6"/><line x1="30.6" y1="81.0" x2="37.5" y2="77.0" stroke="#141414" stroke-width="3"/><line x1="26.2" y1="67.6" x2="31.2" y2="67.0" stroke="#141414" stroke-width="3"/><line x1="27.7" y1="53.5" x2="32.4" y2="55.0" stroke="#141414" stroke-width="3"/><line x1="34.7" y1="41.2" x2="38.4" y2="44.6" stroke="#141414" stroke-width="3"/><line x1="46.2" y1="32.9" x2="48.2" y2="37.5" stroke="#141414" stroke-width="3"/><line x1="60.0" y1="30.0" x2="60.0" y2="38.0" stroke="#141414" stroke-width="3"/><line x1="73.8" y1="32.9" x2="71.8" y2="37.5" stroke="#141414" stroke-width="3"/><line x1="85.3" y1="41.2" x2="81.6" y2="44.6" stroke="#141414" stroke-width="3"/><line x1="92.3" y1="53.5" x2="87.6" y2="55.0" stroke="#141414" stroke-width="3"/><line x1="93.8" y1="67.6" x2="88.8" y2="67.0" stroke="#141414" stroke-width="3"/><line x1="89.4" y1="81.0" x2="82.5" y2="77.0" stroke="#141414" stroke-width="3"/><line x1="60" y1="64" x2="83.0" y2="44.7" stroke="#F25C05" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="64" r="7" fill="#141414"/></svg></span>
+      <span style="background:#D9D9D6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Instrument logo concept"><circle cx="60" cy="64" r="44" fill="#FFFFFF" stroke="#141414" stroke-width="6"/><line x1="30.6" y1="81.0" x2="37.5" y2="77.0" stroke="#141414" stroke-width="3"/><line x1="26.2" y1="67.6" x2="31.2" y2="67.0" stroke="#141414" stroke-width="3"/><line x1="27.7" y1="53.5" x2="32.4" y2="55.0" stroke="#141414" stroke-width="3"/><line x1="34.7" y1="41.2" x2="38.4" y2="44.6" stroke="#141414" stroke-width="3"/><line x1="46.2" y1="32.9" x2="48.2" y2="37.5" stroke="#141414" stroke-width="3"/><line x1="60.0" y1="30.0" x2="60.0" y2="38.0" stroke="#141414" stroke-width="3"/><line x1="73.8" y1="32.9" x2="71.8" y2="37.5" stroke="#141414" stroke-width="3"/><line x1="85.3" y1="41.2" x2="81.6" y2="44.6" stroke="#141414" stroke-width="3"/><line x1="92.3" y1="53.5" x2="87.6" y2="55.0" stroke="#141414" stroke-width="3"/><line x1="93.8" y1="67.6" x2="88.8" y2="67.0" stroke="#141414" stroke-width="3"/><line x1="89.4" y1="81.0" x2="82.5" y2="77.0" stroke="#141414" stroke-width="3"/><line x1="60" y1="64" x2="83.0" y2="44.7" stroke="#F25C05" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="64" r="7" fill="#141414"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">17</span><h3>Instrument</h3><span class="score">21/25</span></header>
+    <p class="arch">Ruler + Sage</p>
+    <p class="idea">Styled like trusted lab hardware: an analogue dial with the needle on &#x27;found&#x27;. Swiss grid, neo-grotesk type.</p>
+    <p class="voice"><span>UI copy</span>Calibrated. 2,418 items. 0 unknown locations.</p>
+    <ul class="pal"><li><span class="chip" style="background:#F25C05"></span><span>Signal orange</span><code>#F25C05</code></li><li><span class="chip" style="background:#141414"></span><span>Black</span><code>#141414</code></li><li><span class="chip" style="background:#D9D9D6"></span><span>Panel grey</span><code>#D9D9D6</code></li><li><span class="chip" style="background:#FFFFFF"></span><span>White</span><code>#FFFFFF</code></li></ul>
+    <p class="type">Schibsted Grotesk + Schibsted Grotesk</p>
+    <dl>
+      <dt>Logo</dt><dd>A white dial face with 11 ticks and an orange needle. The wordmark sits on a strict grid with small technical captions.</dd>
+      <dt>Mascot</dt><dd>None.</dd>
+      <dt>Strengths</dt><dd>Feels as dependable as a centrifuge. Excellent for printed box maps, documentation and institute sales.</dd>
+      <dt>Risks</dt><dd>Hardware brands use orange-and-black instrument styling. No warmth and no pun.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Lab fit</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Small size</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Longevity</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Trust</span><i style="--v:5"></i><b>5</b></div></div>
+  </div>
+</article>
+<article class="card" id="d18">
+  <div class="tile" style="background:#EAE4DC">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Kennel logo concept"><path d="M60 16 L104 52 V100 H16 V52 Z" fill="#C8553D" stroke-linejoin="round"/><path d="M42 100 V76 A18 18 0 0 1 78 76 V100 Z" fill="#28324A"/><line x1="60.0" y1="37.0" x2="60.0" y2="59.0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><line x1="69.5" y1="42.5" x2="50.5" y2="53.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><line x1="69.5" y1="53.5" x2="50.5" y2="42.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Quicksand',system-ui,sans-serif;color:#28324A">LabFetch</div>
+      <div class="tag" style="font-family:'Mulish',system-ui,sans-serif;color:#28324A">A home for every sample.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#EAE4DC"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Kennel logo concept"><path d="M60 16 L104 52 V100 H16 V52 Z" fill="#C8553D" stroke-linejoin="round"/><path d="M42 100 V76 A18 18 0 0 1 78 76 V100 Z" fill="#28324A"/><line x1="60.0" y1="37.0" x2="60.0" y2="59.0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><line x1="69.5" y1="42.5" x2="50.5" y2="53.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><line x1="69.5" y1="53.5" x2="50.5" y2="42.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg></span>
+      <span style="background:#EAE4DC"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Kennel logo concept"><path d="M60 16 L104 52 V100 H16 V52 Z" fill="#C8553D" stroke-linejoin="round"/><path d="M42 100 V76 A18 18 0 0 1 78 76 V100 Z" fill="#28324A"/><line x1="60.0" y1="37.0" x2="60.0" y2="59.0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><line x1="69.5" y1="42.5" x2="50.5" y2="53.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><line x1="69.5" y1="53.5" x2="50.5" y2="42.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">18</span><h3>Kennel</h3><span class="score">16/25</span></header>
+    <p class="arch">Caregiver + Everyman</p>
+    <p class="idea">Your freezer is a home for every sample. A kennel with a snowflake over the door.</p>
+    <p class="voice"><span>UI copy</span>Welcome home, 96 new tubes. Box 12 is all yours.</p>
+    <ul class="pal"><li><span class="chip" style="background:#C8553D"></span><span>Kennel red</span><code>#C8553D</code></li><li><span class="chip" style="background:#FFFFFF"></span><span>Snow</span><code>#FFFFFF</code></li><li><span class="chip" style="background:#28324A"></span><span>Night</span><code>#28324A</code></li><li><span class="chip" style="background:#EAE4DC"></span><span>Warm grey</span><code>#EAE4DC</code></li></ul>
+    <p class="type">Quicksand + Mulish</p>
+    <dl>
+      <dt>Logo</dt><dd>A simple kennel silhouette in red, with an arched door and a white snowflake in the gable.</dd>
+      <dt>Mascot</dt><dd>A sleeping labrador peeks out of the door in illustrations.</dd>
+      <dt>Strengths</dt><dd>The caring tone helps adoption. A simple, sturdy shape.</dd>
+      <dt>Risks</dt><dd>A house icon is the &#x27;home&#x27; button in every app. Snowflake plus house reads like a winter-holiday brand.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:2"></i><b>2</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:3"></i><b>3</b></div></div>
+  </div>
+</article>
+<article class="card" id="d19">
+  <div class="tile" style="background:#FAF7F2">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Three Labs logo concept"><g transform="translate(26 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E9C46A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#C9A04A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#C9A04A"/><circle cx="-10" cy="-2" r="4" fill="#1A1410"/><circle cx="10" cy="-2" r="4" fill="#1A1410"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#1A1410"/></g><g transform="translate(60 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#6B4226"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#4E2F1A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#4E2F1A"/><circle cx="-10" cy="-2" r="4" fill="#F4E3D0"/><circle cx="10" cy="-2" r="4" fill="#F4E3D0"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#F4E3D0"/></g><g transform="translate(94 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#1C1C1C"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#000000"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#000000"/><circle cx="-10" cy="-2" r="4" fill="#E9C46A"/><circle cx="10" cy="-2" r="4" fill="#E9C46A"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#E9C46A"/></g></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Rubik',system-ui,sans-serif;color:#1C1C1C">LabFetch</div>
+      <div class="tag" style="font-family:'Rubik',system-ui,sans-serif;color:#1C1C1C">Pick your Lab.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#FAF7F2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Three Labs logo concept"><g transform="translate(26 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E9C46A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#C9A04A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#C9A04A"/><circle cx="-10" cy="-2" r="4" fill="#1A1410"/><circle cx="10" cy="-2" r="4" fill="#1A1410"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#1A1410"/></g><g transform="translate(60 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#6B4226"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#4E2F1A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#4E2F1A"/><circle cx="-10" cy="-2" r="4" fill="#F4E3D0"/><circle cx="10" cy="-2" r="4" fill="#F4E3D0"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#F4E3D0"/></g><g transform="translate(94 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#1C1C1C"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#000000"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#000000"/><circle cx="-10" cy="-2" r="4" fill="#E9C46A"/><circle cx="10" cy="-2" r="4" fill="#E9C46A"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#E9C46A"/></g></svg></span>
+      <span style="background:#FAF7F2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Three Labs logo concept"><g transform="translate(26 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E9C46A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#C9A04A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#C9A04A"/><circle cx="-10" cy="-2" r="4" fill="#1A1410"/><circle cx="10" cy="-2" r="4" fill="#1A1410"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#1A1410"/></g><g transform="translate(60 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#6B4226"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#4E2F1A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#4E2F1A"/><circle cx="-10" cy="-2" r="4" fill="#F4E3D0"/><circle cx="10" cy="-2" r="4" fill="#F4E3D0"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#F4E3D0"/></g><g transform="translate(94 64) scale(0.62)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#1C1C1C"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#000000"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#000000"/><circle cx="-10" cy="-2" r="4" fill="#E9C46A"/><circle cx="10" cy="-2" r="4" fill="#E9C46A"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#E9C46A"/></g></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">19</span><h3>Three Labs</h3><span class="score">17/25</span></header>
+    <p class="arch">Everyman + Caregiver</p>
+    <p class="idea">Brand architecture, not just a logo. Yellow, chocolate and black labradors name the editions.</p>
+    <p class="voice"><span>UI copy</span>Yellow is free forever. Upgrade to Chocolate when you want us to host it.</p>
+    <ul class="pal"><li><span class="chip" style="background:#E9C46A"></span><span>Yellow Lab</span><code>#E9C46A</code></li><li><span class="chip" style="background:#6B4226"></span><span>Chocolate Lab</span><code>#6B4226</code></li><li><span class="chip" style="background:#1C1C1C"></span><span>Black Lab</span><code>#1C1C1C</code></li><li><span class="chip" style="background:#FAF7F2"></span><span>Paper</span><code>#FAF7F2</code></li></ul>
+    <p class="type">Rubik + Rubik</p>
+    <dl>
+      <dt>Logo</dt><dd>Three labrador heads side by side. Yellow = free self-hosted, Chocolate = hosted / pro, Black = institute &amp; multi-lab.</dd>
+      <dt>Mascot</dt><dd>Each edition has its own dog. Always show the edition name too, never colour alone.</dd>
+      <dt>Strengths</dt><dd>Names the premium tiers with a built-in pun. Can be layered on top of any of the dog directions.</dd>
+      <dt>Risks</dt><dd>This is a system, not a standalone identity. Colour-coding needs text labels for accessibility.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Longevity</span><i style="--v:4"></i><b>4</b></div><div class="bar"><span>Trust</span><i style="--v:3"></i><b>3</b></div></div>
+  </div>
+</article>
+<article class="card" id="d20">
+  <div class="tile" style="background:#FFFFFF">
+    <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Lab → Fetch logo concept"><path d="M38 22 V84 H70" fill="none" stroke="#101418" stroke-width="14" stroke-linecap="square"/><path d="M66 84 H94" stroke="#2F5BEA" stroke-width="14"/><path d="M88 68 L108 84 L88 100 Z" fill="#2F5BEA"/></svg></div>
+    <div class="lockup">
+      <div class="word" style="font-family:'Familjen Grotesk',system-ui,sans-serif;color:#101418">LabFetch</div>
+      <div class="tag" style="font-family:'Public Sans',system-ui,sans-serif;color:#101418">Ask. Fetch. Done.</div>
+    </div>
+    <div class="fav" title="16 px and 32 px test">
+      <span style="background:#FFFFFF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="16" height="16" role="img" aria-label="Lab → Fetch logo concept"><path d="M38 22 V84 H70" fill="none" stroke="#101418" stroke-width="14" stroke-linecap="square"/><path d="M66 84 H94" stroke="#2F5BEA" stroke-width="14"/><path d="M88 68 L108 84 L88 100 Z" fill="#2F5BEA"/></svg></span>
+      <span style="background:#FFFFFF"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="Lab → Fetch logo concept"><path d="M38 22 V84 H70" fill="none" stroke="#101418" stroke-width="14" stroke-linecap="square"/><path d="M66 84 H94" stroke="#2F5BEA" stroke-width="14"/><path d="M88 68 L108 84 L88 100 Z" fill="#2F5BEA"/></svg></span>
+    </div>
+  </div>
+  <div class="body">
+    <header><span class="num">20</span><h3>Lab → Fetch</h3><span class="score">19/25</span></header>
+    <p class="arch">Ruler + Sage</p>
+    <p class="idea">Type only and institution-safe. An L monogram whose foot becomes an arrow: from the lab to your hand.</p>
+    <p class="voice"><span>UI copy</span>1 result · Freezer 3 › Box 9 › F1</p>
+    <ul class="pal"><li><span class="chip" style="background:#101418"></span><span>Ink</span><code>#101418</code></li><li><span class="chip" style="background:#2F5BEA"></span><span>Arrow blue</span><code>#2F5BEA</code></li><li><span class="chip" style="background:#FFFFFF"></span><span>Paper</span><code>#FFFFFF</code></li><li><span class="chip" style="background:#C7CDD4"></span><span>Rule grey</span><code>#C7CDD4</code></li></ul>
+    <p class="type">Familjen Grotesk + Public Sans</p>
+    <dl>
+      <dt>Logo</dt><dd>A heavy &#x27;L&#x27; whose base runs into a blue arrow. The full lockup reads &#x27;lab→fetch&#x27; in lowercase grotesk.</dd>
+      <dt>Mascot</dt><dd>None.</dd>
+      <dt>Strengths</dt><dd>The safest choice for procurement and institutional IT. Easy to apply consistently, with no mascot to maintain.</dd>
+      <dt>Risks</dt><dd>Forgettable. Blue plus an arrow is generic, and it gives up the charm of the pun.</dd>
+    </dl>
+    <div class="bars"><div class="bar"><span>Distinctive</span><i style="--v:1"></i><b>1</b></div><div class="bar"><span>Lab fit</span><i style="--v:3"></i><b>3</b></div><div class="bar"><span>Small size</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Longevity</span><i style="--v:5"></i><b>5</b></div><div class="bar"><span>Trust</span><i style="--v:5"></i><b>5</b></div></div>
+  </div>
+</article>
+  </div>
+
+  <footer>Logos are first-draft concept sketches on a 120-unit grid, made to compare directions, not final artwork. A quick web search found no existing software called "LabFetch", but a trademark search (classes 9 and 42) and domain checks are still needed. Full write-up and sources: docs/branding/README.md.</footer>
+</div>
+</body>
+</html>

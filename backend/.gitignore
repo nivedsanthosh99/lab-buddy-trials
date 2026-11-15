@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+/data/
+/static_collected/
+.pytest_cache/
