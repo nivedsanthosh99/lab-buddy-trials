@@ -30,11 +30,13 @@
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; }
   body {
-    background:
-      radial-gradient(1200px 800px at 50% 38%, #221B3D 0%, var(--lf-box) 45%, #121019 100%);
+    background:#F4F0E7;
     color:var(--lf-text); font-family:var(--lf-font-sans); font-size:16px; line-height:1.55;
     overflow:hidden; -webkit-font-smoothing:antialiased;
   }
+  body.guarding { background:radial-gradient(1200px 800px at 50% 38%, #221B3D 0%, var(--lf-box) 45%, #121019 100%); }
+  body:not(.guarding) .g-only { display:none !important; }
+  body.guarding .app { display:none; }
   .mono { font-family:var(--lf-font-mono); font-variant-numeric:slashed-zero tabular-nums; }
 
   /* Faint freezer-box grid in the background */
@@ -99,20 +101,69 @@
     animation:float 1.6s var(--ease) forwards; }
   @keyframes float { from { opacity:1; transform:translate(0,0) scale(.6); } to { opacity:0; transform:translate(var(--dx),-120px) scale(1.2); } }
 
-  /* "Good dog" button that pops up somewhere new now and then */
+  /* "Good dog" button: always there on the guard screen */
   .gd {
-    position:fixed; z-index:3; display:inline-flex; align-items:center; gap:8px;
-    height:var(--lf-size-target); padding:0 18px; border-radius:var(--lf-radius-full);
+    margin-top:32px; display:inline-flex; align-items:center; gap:8px;
+    height:var(--lf-size-target); padding:0 20px; border-radius:var(--lf-radius-full);
     background:var(--lf-surface); color:var(--lf-text); border:1.5px solid var(--lf-outline);
     font:inherit; font-weight:700; font-size:16px; cursor:pointer;
-    opacity:0; transform:scale(.8); pointer-events:none;
-    transition:opacity 320ms var(--ease), transform 320ms var(--ease), border-color 120ms var(--ease);
+    transition:border-color 120ms var(--ease), transform 120ms var(--ease);
   }
-  .gd.show { opacity:1; transform:scale(1); pointer-events:auto; }
   .gd:hover { border-color:var(--lf-found); }
+  .gd:active { transform:scale(.96); }
   .gd:focus-visible { outline:3px solid var(--lf-primary); outline-offset:2px; }
   .gd svg { width:20px; height:20px; color:var(--lf-brand-coat); }
-  body.awake .gd { opacity:0; pointer-events:none; }
+
+  /* ---------- App view (light theme): shows the small logo pat ---------- */
+  .app {
+    --lf-bg:#F4F0E7; --lf-surface:#FBF7F0; --lf-surface-raised:#FEFCF8; --lf-subtle:#EDE9E1;
+    --lf-text:#2D2D35; --lf-muted:#63646B; --lf-divider:#E0DCD4; --lf-outline:#928E88;
+    --lf-primary:#7263B8; --lf-on-primary:#FFFFFF;
+    --lf-success-bg:#D5F1E7; --lf-success-text:#096954; --lf-warning-bg:#FAE6CF; --lf-warning-text:#815106;
+    --lf-info-bg:#DBECFD; --lf-info-text:#285F95;
+    min-height:100vh; background:var(--lf-bg); color:var(--lf-text); display:flex; flex-direction:column;
+  }
+  .app-bar { display:flex; align-items:center; gap:24px; padding:12px 32px; background:var(--lf-surface); border-bottom:1px solid var(--lf-divider); }
+  .logo-btn { position:relative; display:inline-flex; align-items:center; gap:10px; height:48px; padding:0 8px; margin-left:-8px;
+    background:none; border:0; border-radius:var(--lf-radius-md); font:inherit; font-weight:700; font-size:20px; color:var(--lf-text); cursor:pointer; }
+  .logo-btn:hover { background:var(--lf-subtle); }
+  .logo-btn:focus-visible { outline:3px solid var(--lf-primary); outline-offset:2px; }
+  .logo-dog { transform-box:view-box; transform-origin:88px 70px; }
+  .logo-btn.p-hop .logo-dog { animation:lhop 420ms var(--ease); }
+  @keyframes lhop { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-9px); } }
+  .logo-btn.p-wiggle .logo-dog { animation:lwig 420ms ease-in-out; }
+  @keyframes lwig { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-12deg); } 75% { transform:rotate(12deg); } }
+  .mini-heart { position:absolute; left:26px; top:-2px; width:14px; height:14px; color:var(--lf-primary); pointer-events:none;
+    animation:mheart 900ms var(--ease) forwards; }
+  @keyframes mheart { from { opacity:0; transform:translateY(4px) scale(.6); } 25% { opacity:1; } to { opacity:0; transform:translateY(-16px) scale(1); } }
+  .search { flex:1; max-width:520px; position:relative; }
+  .search input { width:100%; height:48px; border-radius:var(--lf-radius-md); border:1.5px solid var(--lf-outline); background:var(--lf-bg);
+    padding:0 14px 0 42px; font:inherit; color:var(--lf-text); }
+  .search input:focus { outline:3px solid var(--lf-primary); outline-offset:1px; border-color:transparent; }
+  .search svg { position:absolute; left:14px; top:14px; width:20px; height:20px; color:var(--lf-muted); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .bar-right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+  .abtn { height:48px; padding:0 18px; border-radius:var(--lf-radius-md); font:inherit; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+  .abtn svg { width:18px; height:18px; }
+  .abtn--secondary { background:var(--lf-surface); color:var(--lf-text); border:1.5px solid var(--lf-outline); }
+  .abtn--primary { background:var(--lf-primary); color:var(--lf-on-primary); border:0; }
+  .avatar { width:40px; height:40px; border-radius:50%; background:var(--lf-info-bg); color:var(--lf-info-text); display:grid; place-items:center; font-weight:700; font-size:14px; }
+  .app-main { flex:1; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; padding:32px; align-items:start; max-width:1200px; width:100%; margin:0 auto; }
+  .acard { background:var(--lf-surface); border-radius:var(--lf-radius-md); padding:24px; box-shadow:0 1px 2px rgba(45,45,53,.06), 0 2px 8px rgba(45,45,53,.05); }
+  .acard h3 { margin:0; font-size:20px; line-height:1.35; } .acard .muted { margin:2px 0 16px; color:var(--lf-muted); font-size:14px; }
+  .row { display:flex; align-items:center; gap:16px; padding:12px 16px; border-radius:var(--lf-radius-md); }
+  .row + .row { margin-top:4px; } .row.sel { background:var(--lf-subtle); }
+  .row .name { font-weight:700; } .row .path { font-family:var(--lf-font-mono); font-size:14px; color:var(--lf-muted); }
+  .row .side { margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .id { font-family:var(--lf-font-mono); font-size:14px; padding:2px 8px; border-radius:var(--lf-radius-sm); background:var(--lf-info-bg); color:var(--lf-info-text); font-variant-numeric:slashed-zero; }
+  .chip { font-size:14px; font-weight:700; padding:2px 10px; border-radius:var(--lf-radius-full); }
+  .chip--ok { background:var(--lf-success-bg); color:var(--lf-success-text); } .chip--low { background:var(--lf-warning-bg); color:var(--lf-warning-text); }
+  .boxg { background:var(--lf-box); border-radius:var(--lf-radius-md); padding:16px; color:#DEDAD3; }
+  .boxg .t { display:flex; justify-content:space-between; font-weight:700; margin-bottom:10px; } .boxg .t span:last-child { font-family:var(--lf-font-mono); font-weight:400; color:#999791; font-size:14px; }
+  .boxg .g { display:grid; grid-template-columns:repeat(9,24px); gap:4px; }
+  .boxg .g i { width:24px; height:24px; border-radius:6px; background:var(--lf-box-empty); }
+  .boxg .g i.f { background:var(--lf-box-slot); } .boxg .g i.x { background:var(--lf-found); outline:2px solid var(--lf-found); outline-offset:2px; }
+  .app-foot { padding:12px 32px; color:var(--lf-muted); font-size:14px; display:flex; justify-content:space-between; border-top:1px solid var(--lf-divider); }
 
   h1 { margin:8px 0 4px; font-size:clamp(32px,4.4vw,48px); line-height:1.1; font-weight:700; }
   .sub { margin:0 auto; max-width:44ch; color:var(--lf-muted); font-size:18px; }
@@ -161,9 +212,49 @@
 </style>
 </head>
 <body>
-  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="app" id="app">
+    <header class="app-bar">
+      <button class="logo-btn" id="logoBtn" type="button" title="Good dog" aria-label="LabFetch. Pat the Lab">
+        <svg width="32" height="32" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="10" y="10" width="100" height="100" rx="16" fill="#1B1530"/><rect x="16" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16" y="46" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="46" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><g class="logo-dog"><circle cx="88" cy="58" r="16" fill="none" stroke="#B79CFF" stroke-width="3.5"/><g transform="translate(88 59) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g>
+      </g></svg>
+        LabFetch
+      </button>
+      <div class="search">
+        <label class="sr" for="q">Search samples</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="q" type="search" value="pUC19">
+      </div>
+      <div class="bar-right">
+        <button class="abtn abtn--secondary" id="hideNow" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          Hide screen
+        </button>
+        <span class="avatar" aria-label="Priya N.">PN</span>
+      </div>
+    </header>
+    <main class="app-main">
+      <section class="acard">
+        <h3>Search results</h3>
+        <p class="muted">2 matches for “pUC19”</p>
+        <div class="row sel"><div><div class="name">pUC19-GFP</div><div class="path">−80 #2 › Box 4 › B4</div></div><div class="side"><span class="id">LF-70Q1</span><span class="chip chip--ok">✓ In stock</span></div></div>
+        <div class="row"><div><div class="name">pUC19-mCherry</div><div class="path">−80 #2 › Box 4 › B5</div></div><div class="side"><span class="id">LF-8B5S</span><span class="chip chip--low">! Low stock</span></div></div>
+        <div style="margin-top:20px"><button class="abtn abtn--primary" type="button">Take out</button></div>
+      </section>
+      <section class="boxg" aria-label="Box 4">
+        <div class="t"><span>Box 4</span><span>28 / 81</span></div>
+        <div class="g" id="boxg"></div>
+      </section>
+    </main>
+    <footer class="app-foot">
+      <span>Tip: tap the logo for a good dog.</span>
+      <span id="idleNote">Screen hides after 15 s without activity (demo; 5 min in the app)</span>
+    </footer>
+  </div>
 
-  <header class="top">
+  <div class="grid-bg g-only" aria-hidden="true"></div>
+
+  <header class="top g-only">
     <span class="lockup">
       <svg width="32" height="32" viewBox="0 0 120 120" role="img" aria-label="LabFetch">
         <rect x="10" y="10" width="100" height="100" rx="16" fill="#1B1530"/><rect x="16" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16" y="46" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="46" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><circle cx="88" cy="58" r="16" fill="none" stroke="#B79CFF" stroke-width="3.5"/><g transform="translate(88 59) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g>
@@ -176,7 +267,7 @@
     </span>
   </header>
 
-  <main class="stage" aria-live="polite">
+  <main class="stage g-only" aria-live="polite">
     <div class="drift" id="drift">
       <!-- Guard scene: a yellow Labrador sits behind a freezer box, keeping watch.
            Lab-rador on guard of the lab: the collar tag says LAB. -->
@@ -214,13 +305,13 @@
 
       <div class="clock mono" id="clock">14:32</div>
       <div class="date" id="date">Sunday 15 November · Hidden <span id="ago">just now</span></div>
+      <button class="gd" id="gd" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="18" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6" rx="2.1" ry="2.7"/><ellipse cx="14.5" cy="6" rx="2.1" ry="2.7"/></svg>Good dog</button>
     </div>
   </main>
 
-  <button class="gd" id="gd" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="18" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6" rx="2.1" ry="2.7"/><ellipse cx="14.5" cy="6" rx="2.1" ry="2.7"/></svg>Good dog</button>
 
   <!-- Unlock -->
-  <div class="unlock" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+  <div class="unlock g-only" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
     <form class="card" id="form" autocomplete="off">
       <svg class="card-dog" viewBox="110 30 140 140" aria-hidden="true">
         <circle cx="180" cy="100" r="68" fill="#1B1530"/><circle cx="180" cy="100" r="68" fill="none" stroke="#B79CFF" stroke-width="3"/>
@@ -240,6 +331,7 @@
   </div>
 
 <script>
+  let lockedAtMs = Date.now(), appIdle, cardIdle;
   // Yellow Labrador head: broad skull, folded drop ears close to the cheeks,
   // wide square muzzle, big black nose, brow ridges.
   const LAB_HEAD = `
@@ -266,13 +358,12 @@
   }).join('');
 
   const $ = (id) => document.getElementById(id);
-  const lockedAt = Date.now();
-
+  
   function tick() {
     const d = new Date();
     $('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     $('date').firstChild.textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + ' · Hidden ';
-    const m = Math.floor((Date.now() - lockedAt) / 60000);
+    const m = Math.floor((Date.now() - lockedAtMs) / 60000);
     $('ago').textContent = m < 1 ? 'just now' : m === 1 ? '1 min ago' : m + ' min ago';
   }
   tick(); setInterval(tick, 1000);
@@ -287,66 +378,87 @@
   if (!reduce) setInterval(drift, 20000);
 
   // Wake on any key / tap; Esc goes back to guarding.
-  let idleTimer;
+  const body = document.body;
+  const IDLE_MS = 15000; // demo; the app would use 5 minutes
+
+  // Box grid for the app view
+  const filled = new Set(['A1','A2','A3','A5','B1','B2','B5','B6','C1','C3','C4','D2','D7','E1','E5','F3','F8','G2','G6','H1','H4','I9','C8','D9','E7','B8','A9']);
+  $('boxg').innerHTML = Array.from({length:81}, (_, i) => {
+    const id = String.fromCharCode(65 + Math.floor(i / 9)) + (i % 9 + 1);
+    return `<i class="${id === 'B4' ? 'x' : filled.has(id) ? 'f' : ''}" title="${id}"></i>`;
+  }).join('');
+
+  function enterGuard() {
+    body.classList.add('guarding'); body.classList.remove('awake');
+    lockedAtMs = Date.now(); clearTimeout(appIdle); tick();
+    document.activeElement && document.activeElement.blur();
+  }
+  function exitGuard() { body.classList.remove('guarding', 'awake'); resetAppIdle(); }
+  function resetAppIdle() { clearTimeout(appIdle); appIdle = setTimeout(enterGuard, IDLE_MS); }
+
   function wake() {
-    if (document.body.classList.contains('awake')) return;
-    document.body.classList.add('awake');
+    if (body.classList.contains('awake')) return;
+    body.classList.add('awake');
     setTimeout(() => $('pin').focus(), 50);
-    resetIdle();
+    resetCardIdle();
   }
   function sleep() {
-    document.body.classList.remove('awake');
+    body.classList.remove('awake');
     $('pin').value = ''; $('pin-msg').textContent = '';
     document.activeElement && document.activeElement.blur();
   }
-  function resetIdle() { clearTimeout(idleTimer); idleTimer = setTimeout(sleep, 30000); }
+  function resetCardIdle() { clearTimeout(cardIdle); cardIdle = setTimeout(sleep, 30000); }
 
-  // ---- "Good dog" button: pops up somewhere new now and then; a pat gets a reaction ----
+  // ---- Guard screen: permanent "Good dog" button, big reactions ----
   const gd = $('gd'), scene = $('scene');
   const REACTIONS = [['r-wag','r-happy'], ['r-hop','r-wag'], ['r-tongue','r-happy','r-wag'], ['r-tilt','r-perk'], ['r-woof','r-perk','r-wag']];
-  let gdHide, gdNext;
-  function placeGd() {
-    if (document.body.classList.contains('awake')) return scheduleGd();
-    const w = 150, h = 48, m = 32;
-    let x, y, tries = 0;
-    do {   // keep clear of the centre column, the top bar and the edges
-      x = m + Math.random() * (innerWidth - w - 2 * m);
-      y = 96 + Math.random() * (innerHeight - h - 96 - m);
-      tries++;
-    } while (Math.abs(x + w / 2 - innerWidth / 2) < Math.min(340, innerWidth * 0.28) && tries < 30);
-    gd.style.left = x + 'px'; gd.style.top = y + 'px';
-    gd.classList.add('show');
-    clearTimeout(gdHide); gdHide = setTimeout(() => { gd.classList.remove('show'); scheduleGd(); }, 9000);
-  }
-  function scheduleGd() { clearTimeout(gdNext); gdNext = setTimeout(placeGd, 8000 + Math.random() * 10000); }
-  setTimeout(placeGd, 1500);
-
+  let last = -1;
   function react() {
-    const r = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
+    let n; do { n = Math.floor(Math.random() * REACTIONS.length); } while (n === last); last = n;
+    const r = REACTIONS[n];
     scene.classList.remove(...REACTIONS.flat()); void scene.offsetWidth;
     scene.classList.add(...r);
     setTimeout(() => scene.classList.remove(...r), 1700);
     const box = scene.getBoundingClientRect();
     for (let i = 0; i < 5; i++) {
       const hEl = document.createElement('div'); hEl.className = 'heart';
-      hEl.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.6 1.1 4.4 2.6h2C13.8 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+      hEl.innerHTML = HEART;
       hEl.style.left = (box.left + box.width * (0.35 + Math.random() * 0.3)) + 'px';
       hEl.style.top = (box.top + box.height * 0.2) + 'px';
       hEl.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
       hEl.style.animationDelay = (i * 90) + 'ms';
-      document.body.appendChild(hEl); setTimeout(() => hEl.remove(), 2000 + i * 90);
+      body.appendChild(hEl); setTimeout(() => hEl.remove(), 2000 + i * 90);
     }
-    gd.classList.remove('show'); clearTimeout(gdHide); scheduleGd();
   }
+  const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.6 1.1 4.4 2.6h2C13.8 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+  // Patting the dog must not wake the screen.
   gd.addEventListener('pointerdown', (e) => e.stopPropagation());
   gd.addEventListener('keydown', (e) => e.stopPropagation());
   gd.addEventListener('click', (e) => { e.stopPropagation(); react(); });
 
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') return sleep();
-    if (!document.body.classList.contains('awake')) { e.preventDefault(); wake(); } else resetIdle();
+  // ---- Other pages: the header logo is a quiet "good dog" — a tiny hop or wiggle and one small heart ----
+  const logoBtn = $('logoBtn');
+  logoBtn.addEventListener('click', () => {
+    const cls = Math.random() < 0.5 ? 'p-hop' : 'p-wiggle';
+    logoBtn.classList.remove('p-hop', 'p-wiggle'); void logoBtn.offsetWidth; logoBtn.classList.add(cls);
+    const h = document.createElement('span'); h.className = 'mini-heart'; h.innerHTML = HEART;
+    logoBtn.appendChild(h); setTimeout(() => h.remove(), 950);
   });
-  addEventListener('pointerdown', (e) => { if (!document.body.classList.contains('awake')) wake(); else resetIdle(); });
+  $('hideNow').addEventListener('click', enterGuard);
+
+  // ---- Input routing ----
+  ['pointermove','pointerdown','keydown','wheel'].forEach(t => addEventListener(t, () => {
+    if (!body.classList.contains('guarding')) resetAppIdle();
+  }, { passive: true }));
+  addEventListener('keydown', (e) => {
+    if (!body.classList.contains('guarding')) return;
+    if (e.key === 'Escape') return sleep();
+    if (!body.classList.contains('awake')) { e.preventDefault(); wake(); } else resetCardIdle();
+  });
+  addEventListener('pointerdown', () => {
+    if (!body.classList.contains('guarding')) return;
+    if (!body.classList.contains('awake')) wake(); else resetCardIdle();
+  });
 
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -354,8 +466,9 @@
     if (v.length < 4) { $('pin-msg').textContent = 'Enter your 4–6 digit PIN.'; return; }
     $('pin-msg').textContent = '';
     $('unlock-title').textContent = 'Good to see you!';
-    setTimeout(() => { sleep(); $('unlock-title').textContent = 'Welcome back'; }, 1200); // demo only
+    setTimeout(() => { exitGuard(); $('pin').value = ''; $('unlock-title').textContent = 'Welcome back'; }, 900);
   });
+  if (location.hash === '#guard') enterGuard(); else resetAppIdle();
   $('switch').addEventListener('click', () => { $('pin-msg').textContent = 'Demo: this would open the sign-in screen.'; });
 </script>
 </body>
