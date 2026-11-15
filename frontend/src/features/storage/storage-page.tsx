@@ -60,15 +60,15 @@ export function StoragePage() {
           <StorageTree nodes={tree.topLevel} childrenOf={tree.childrenOf} />
         </Card>
       )}
-      <ul className={view === "layout" ? "grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" : "hidden"}>
+      <ul className={view === "layout" ? "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2" : "hidden"}>
         {tree.topLevel.filter((node) => node.access === "full").map((node) => {
           const tile = units.data?.storage_units.find((unit) => unit.id === node.id);
           return (
             <li key={node.id}>
-              <Link to={`/storage/${node.id}`} className="lf-card !gap-2 transition-[transform,box-shadow] duration-[120ms] hover:-translate-y-0.5 hover:shadow-[var(--lf-shadow-md)]">
+              <Link to={`/storage/${node.id}`} className="flex flex-col gap-1 rounded-md border border-border bg-card px-3 py-2 shadow-[var(--lf-shadow-sm)] transition-shadow duration-[120ms] hover:shadow-[var(--lf-shadow-md)]">
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-lead font-bold">{node.name}</span>
-                  {node.temperature_label && <span className="lf-mono text-small text-muted-foreground">set {node.temperature_label}</span>}
+                  <span className="truncate font-bold">{node.name}</span>
+                  {node.temperature_label && <span className="lf-mono shrink-0 text-caption text-muted-foreground">{node.temperature_label}</span>}
                 </span>
                 <span className="lf-mono text-caption text-muted-foreground">
                   {node.short_id} · {kindLabel(node.kind)}{tile ? ` · ${tile.box_count} ${tile.box_count === 1 ? "box" : "boxes"} · ${tile.item_count} ${tile.item_count === 1 ? "item" : "items"}` : ""}

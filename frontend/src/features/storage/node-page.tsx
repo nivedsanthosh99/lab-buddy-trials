@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardPaste, FileText, Lock, Plus } from "lucide-react";
+import { ChevronLeft, ClipboardPaste, FileText, Lock, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 
@@ -60,6 +60,9 @@ export function NodePage() {
   const canAddItems = permissions.hasAnywhere("items.add");
   const canEditStorage = permissions.hasAnywhere("storage.edit_containers") || permissions.hasAnywhere("storage.edit_units");
 
+  const parent = breadcrumb.at(-1);
+  const parentLink = parent ? { to: `/storage/${parent.id}`, name: parent.name } : { to: "/storage", name: "all storage" };
+
   // After saving a tube, jump to the next free slot (the grid refreshes first).
   const afterQuickAdd = async () => {
     const refreshed = await queryClient.fetchQuery({ queryKey: ["storage-contents", nodeId], queryFn: () => storageApi.contents(nodeId) });
@@ -71,11 +74,20 @@ export function NodePage() {
       <PageHeader
         title={node.name}
         above={
-          <nav aria-label="Breadcrumb">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {/* One clear step up, to the location this one is in. */}
+            <Link
+              to={parentLink.to}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-small font-bold text-foreground hover:bg-muted"
+            >
+              <ChevronLeft aria-hidden className="h-4 w-4" /> Back to {parentLink.name}
+            </Link>
+            <span>
             <Link to="/storage" className="hover:underline">All storage</Link>
             {breadcrumb.map((ancestor) => (
               <span key={ancestor.id}> <span className="text-input">/</span> <Link to={`/storage/${ancestor.id}`} className="hover:underline">{ancestor.name}</Link></span>
             ))}
+            </span>
           </nav>
         }
         meta={[

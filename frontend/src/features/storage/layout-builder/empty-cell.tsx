@@ -13,7 +13,7 @@ export function EmptyCell({ cell }: { cell: Cell }) {
       style={{ gridRow: cell.row, gridColumn: cell.column }}
       aria-hidden
       className={cn(
-        "min-h-24 rounded-lg border border-dashed border-input",
+        "min-h-12 rounded-md border border-dashed border-input",
         isOver && "border-[var(--lf-primary)] bg-[color-mix(in_oklch,var(--lf-primary)_10%,transparent)]",
       )}
     />

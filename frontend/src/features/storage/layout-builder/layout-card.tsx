@@ -37,17 +37,17 @@ export function LayoutCard({ node, cell, inside, isEditing, isBusy, onAddCopy }:
     <div
       ref={droppable.setNodeRef}
       style={{ gridRow: cell.row, gridColumn: cell.column }}
-      className={cn("relative min-h-24 min-w-0", droppable.isOver && "rounded-lg ring-2 ring-[var(--lf-primary)]")}
+      className={cn("relative min-w-0", droppable.isOver && "rounded-lg ring-2 ring-[var(--lf-primary)]")}
     >
       <div
         ref={draggable.setNodeRef}
         style={draggable.transform ? { transform: `translate(${draggable.transform.x}px, ${draggable.transform.y}px)`, zIndex: 20 } : undefined}
         className={cn(
-          "flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-3 shadow-[var(--lf-shadow-sm)]",
+          "flex h-full flex-col gap-1 rounded-md border border-border bg-card px-2 py-1.5 text-small shadow-[var(--lf-shadow-sm)]",
           draggable.isDragging && "opacity-80 shadow-[var(--lf-shadow-lg)]",
         )}
       >
-        <div className="flex items-start gap-1.5">
+        <div className="flex items-baseline gap-1.5">
           {isEditing && (
             <button type="button" aria-label={`Move ${node.name}`} className="-ml-1 cursor-grab rounded-sm p-0.5 text-muted-foreground hover:bg-muted active:cursor-grabbing" {...draggable.listeners} {...draggable.attributes}>
               <GripVertical aria-hidden className="h-4 w-4" />
@@ -55,11 +55,11 @@ export function LayoutCard({ node, cell, inside, isEditing, isBusy, onAddCopy }:
           )}
           <div className="min-w-0 flex-1">
             {canOpen ? (
-              <Link to={`/storage/${node.id}`} className="block truncate font-bold text-foreground hover:underline">{node.name}</Link>
+              <Link to={`/storage/${node.id}`} className="truncate font-bold text-foreground hover:underline">{node.name}</Link>
             ) : (
               <span className="flex items-center gap-1 truncate text-muted-foreground"><Lock aria-hidden className="h-3.5 w-3.5" />{node.name}</span>
             )}
-            <span className="lf-mono text-caption text-muted-foreground">{kindLabel(node.kind)}{node.rows && node.columns ? ` · ${node.rows}×${node.columns}` : ""}</span>
+            <span className="lf-mono ml-1.5 text-caption text-muted-foreground">{node.rows && node.columns ? `${node.rows}×${node.columns}` : kindLabel(node.kind)}</span>
           </div>
         </div>
         <FillBar used={node.total_used ?? null} capacity={node.total_capacity ?? null} countWhenUnknown={`${node.total_items ?? node.item_count ?? 0} items`} />
@@ -91,7 +91,7 @@ function InsidePreview({ parent, inside }: { parent: StorageNode; inside: Storag
   const placed = placeChildren(inside, parent.child_layout);
   return (
     <div
-      className="grid gap-1"
+      className="grid gap-0.5"
       style={{ gridTemplateColumns: `repeat(${Math.max(...placed.map((entry) => entry.cell.column))}, minmax(0, 1fr))` }}
       aria-label={`Inside ${parent.name}`}
     >
@@ -100,7 +100,7 @@ function InsidePreview({ parent, inside }: { parent: StorageNode; inside: Storag
           key={node.id}
           style={{ gridRow: cell.row, gridColumn: cell.column }}
           title={node.name}
-          className="lf-mono truncate rounded-sm border border-border bg-muted px-1 py-0.5 text-center text-caption text-muted-foreground"
+          className="lf-mono truncate rounded-sm bg-muted px-1 text-center text-[11px] leading-5 text-muted-foreground"
         >
           {node.name}
         </span>

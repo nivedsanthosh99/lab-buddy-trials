@@ -106,12 +106,13 @@ export function LayoutBuilder({ parent, children, childrenOf, canEdit }: LayoutB
 
       {/* closestCenter: a location dropped near a place snaps to it. */}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <div className="overflow-x-auto p-3">
+        <div className={isEditing ? "overflow-x-auto p-4" : "overflow-x-auto p-2"}>
           <div
-            className={isEditing ? "grid gap-8" : "grid gap-4"}
+            // While editing, the gaps leave room for the + buttons on the edges.
+            className={isEditing ? "grid gap-7" : "grid gap-2"}
             style={{
               gridTemplateRows: `repeat(${size.rows}, auto)`,
-              gridTemplateColumns: `repeat(${size.columns}, minmax(11rem, 1fr))`,
+              gridTemplateColumns: `repeat(${size.columns}, minmax(8rem, 1fr))`,
             }}
           >
             {placed.map(({ node, cell }) => (
