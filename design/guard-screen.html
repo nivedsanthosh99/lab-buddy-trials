@@ -128,11 +128,18 @@
     background:none; border:0; border-radius:var(--lf-radius-md); font:inherit; font-weight:700; font-size:20px; color:var(--lf-text); cursor:pointer; }
   .logo-btn:hover { background:var(--lf-subtle); }
   .logo-btn:focus-visible { outline:3px solid var(--lf-primary); outline-offset:2px; }
-  .logo-dog { transform-box:view-box; transform-origin:88px 70px; }
-  .logo-btn.p-hop .logo-dog { animation:lhop 420ms var(--ease); }
-  @keyframes lhop { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-9px); } }
-  .logo-btn.p-wiggle .logo-dog { animation:lwig 420ms ease-in-out; }
-  @keyframes lwig { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-12deg); } 75% { transform:rotate(12deg); } }
+  /* Logo pat: the little Lab grows until it fills the icon tile, says hi, then settles back into its slot */
+  .logo-dog { transform-box:view-box; transform-origin:88px 59px; }
+  .logo-btn.p-zoom .logo-dog { animation:lzoom 1300ms var(--ease); }
+  @keyframes lzoom {
+    0%   { transform:translate(0,0) scale(1); }
+    22%  { transform:translate(-28px,1px) scale(2.75); }
+    38%  { transform:translate(-28px,1px) scale(2.75) rotate(-7deg); }
+    54%  { transform:translate(-28px,1px) scale(2.75) rotate(7deg); }
+    70%  { transform:translate(-28px,1px) scale(2.75) rotate(0); }
+    100% { transform:translate(0,0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .logo-btn.p-zoom .logo-dog { animation:none; } }
   .mini-heart { position:absolute; left:26px; top:-2px; width:14px; height:14px; color:var(--lf-primary); pointer-events:none;
     animation:mheart 900ms var(--ease) forwards; }
   @keyframes mheart { from { opacity:0; transform:translateY(4px) scale(.6); } 25% { opacity:1; } to { opacity:0; transform:translateY(-16px) scale(1); } }
@@ -436,11 +443,10 @@
   gd.addEventListener('keydown', (e) => e.stopPropagation());
   gd.addEventListener('click', (e) => { e.stopPropagation(); react(); });
 
-  // ---- Other pages: the header logo is a quiet "good dog" — a tiny hop or wiggle and one small heart ----
+  // ---- Other pages: the header logo is a quiet "good dog" — the Lab grows to fill the icon, then settles back ----
   const logoBtn = $('logoBtn');
   logoBtn.addEventListener('click', () => {
-    const cls = Math.random() < 0.5 ? 'p-hop' : 'p-wiggle';
-    logoBtn.classList.remove('p-hop', 'p-wiggle'); void logoBtn.offsetWidth; logoBtn.classList.add(cls);
+    logoBtn.classList.remove('p-zoom'); void logoBtn.offsetWidth; logoBtn.classList.add('p-zoom');
     const h = document.createElement('span'); h.className = 'mini-heart'; h.innerHTML = HEART;
     logoBtn.appendChild(h); setTimeout(() => h.remove(), 950);
   });
