@@ -20,7 +20,7 @@ export function InsideSection({ parent, children, childrenOf, canEdit }: { paren
         <StorageViewSwitch view={view} onChange={setView} />
       </div>
       {view === "layout" && (
-        <div className="rounded-lg border border-border bg-muted/40">
+        <div className="w-fit max-w-full rounded-lg border border-border bg-muted/40">
           <LayoutBuilder parent={parent} children={children} childrenOf={childrenOf} canEdit={canEdit} />
         </div>
       )}

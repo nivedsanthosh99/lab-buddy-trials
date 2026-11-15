@@ -86,7 +86,7 @@ export function LayoutCard({ node, cell, inside, isEditing, isBusy, onAddCopy }:
   );
 }
 
-/** The next level down, drawn as small tiles in their own arrangement (racks on a shelf, boxes in a rack). */
+/** The next level down, drawn as small tiles in their own arrangement (racks on a shelf, boxes in a rack). Each opens its page. */
 function InsidePreview({ parent, inside }: { parent: StorageNode; inside: StorageNode[] }) {
   const placed = placeChildren(inside, parent.child_layout);
   return (
@@ -95,16 +95,24 @@ function InsidePreview({ parent, inside }: { parent: StorageNode; inside: Storag
       style={{ gridTemplateColumns: `repeat(${Math.max(...placed.map((entry) => entry.cell.column))}, minmax(0, 1fr))` }}
       aria-label={`Inside ${parent.name}`}
     >
-      {placed.map(({ node, cell }) => (
-        <span
-          key={node.id}
-          style={{ gridRow: cell.row, gridColumn: cell.column }}
-          title={node.name}
-          className="lf-mono truncate rounded-sm bg-muted px-1 text-center text-[11px] leading-5 text-muted-foreground"
-        >
-          {node.name}
-        </span>
-      ))}
+      {placed.map(({ node, cell }) => {
+        const tileClasses = "lf-mono truncate rounded-sm bg-muted px-1 text-center text-[11px] leading-5 text-muted-foreground";
+        return node.access === "full" ? (
+          <Link
+            key={node.id}
+            to={`/storage/${node.id}`}
+            style={{ gridRow: cell.row, gridColumn: cell.column }}
+            title={`Go to ${node.name}`}
+            className={cn(tileClasses, "hover:bg-[color-mix(in_oklch,var(--lf-primary)_16%,transparent)] hover:text-primary")}
+          >
+            {node.name}
+          </Link>
+        ) : (
+          <span key={node.id} style={{ gridRow: cell.row, gridColumn: cell.column }} title={node.name} className={tileClasses}>
+            {node.name}
+          </span>
+        );
+      })}
     </div>
   );
 }

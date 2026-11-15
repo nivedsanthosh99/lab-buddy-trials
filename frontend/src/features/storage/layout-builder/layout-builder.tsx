@@ -112,7 +112,8 @@ export function LayoutBuilder({ parent, children, childrenOf, canEdit }: LayoutB
             className={isEditing ? "grid gap-7" : "grid gap-2"}
             style={{
               gridTemplateRows: `repeat(${size.rows}, auto)`,
-              gridTemplateColumns: `repeat(${size.columns}, minmax(8rem, 1fr))`,
+              // Each column only as wide as it needs to be (up to 14rem), not the whole screen.
+              gridTemplateColumns: `repeat(${size.columns}, minmax(8rem, 14rem))`,
             }}
           >
             {placed.map(({ node, cell }) => (
