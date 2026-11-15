@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabFetch — On guard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Nitrile Comfort tokens (dark theme + brand constants). The guard screen is always dark:
+     it saves power, avoids glare in a dim lab and reduces burn-in. */
+  :root {
+    --lf-bg:#17171C; --lf-surface:#202026; --lf-surface-raised:#292930; --lf-subtle:#2B2B31;
+    --lf-text:#DEDAD3; --lf-muted:#999791; --lf-divider:#35353B; --lf-outline:#6A6B71;
+    --lf-primary:#9F95DA; --lf-on-primary:#17171C;
+    --lf-success:#5FB49A; --lf-success-bg:#1A372E; --lf-success-text:#77B6A1;
+    --lf-danger-text:#E48F88;
+    --lf-box:#1B1530; --lf-box-slot:#4A426A; --lf-box-empty:#302A4A; --lf-found:#B79CFF;
+    --lf-brand-coat:#E8B84A; --lf-brand-ear:#B9852A; --lf-brand-nose:#2B2118;
+    --lf-font-sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
+    --lf-font-mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace;
+    --lf-radius-sm:6px; --lf-radius-md:12px; --lf-radius-lg:16px; --lf-radius-full:9999px;
+    --lf-size-target:48px;
+    --ease:cubic-bezier(0.2,0,0,1);
+  }
+  @media (prefers-contrast: more) {
+    :root { --lf-bg:#0E1011; --lf-surface:#171A1C; --lf-surface-raised:#252728; --lf-text:#EBEBEB;
+      --lf-muted:#A6A6A6; --lf-outline:#676767; --lf-primary:#72AEFA; --lf-on-primary:#0E1011; }
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body {
+    background:
+      radial-gradient(1200px 800px at 50% 38%, #221B3D 0%, var(--lf-box) 45%, #121019 100%);
+    color:var(--lf-text); font-family:var(--lf-font-sans); font-size:16px; line-height:1.55;
+    overflow:hidden; cursor:none; -webkit-font-smoothing:antialiased;
+  }
+  body.awake { cursor:auto; }
+  .mono { font-family:var(--lf-font-mono); font-variant-numeric:slashed-zero tabular-nums; }
+
+  /* Faint freezer-box grid in the background */
+  .grid-bg {
+    position:fixed; inset:0; pointer-events:none; opacity:.35;
+    background-image:
+      radial-gradient(circle at center, var(--lf-box-empty) 0 9px, transparent 10px);
+    background-size:44px 44px; background-position:center;
+    mask-image:radial-gradient(ellipse at 50% 40%, transparent 22%, #000 70%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 40%, transparent 22%, #000 70%);
+  }
+
+  /* Top bar */
+  .top {
+    position:fixed; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center;
+    padding:28px 36px; color:var(--lf-muted); font-size:14px; z-index:3;
+  }
+  .lockup { display:inline-flex; align-items:center; gap:10px; color:var(--lf-text); font-weight:700; font-size:20px; }
+  .lock-pill {
+    display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:var(--lf-radius-full);
+    background:var(--lf-success-bg); color:var(--lf-success-text); font-size:14px; font-weight:700;
+  }
+  .lock-pill svg { width:16px; height:16px; }
+
+  /* Guard stage — drifts slowly to protect the screen from burn-in */
+  .stage {
+    position:fixed; inset:0; display:grid; place-items:center; z-index:2;
+    transition:opacity 320ms var(--ease), transform 320ms var(--ease);
+  }
+  .drift { text-align:center; transition:transform 6s var(--ease); }
+  body.awake .stage { opacity:0; transform:scale(.98); pointer-events:none; }
+
+  .scene { width:min(360px,70vw); height:auto; display:block; margin:0 auto 8px; overflow:visible; }
+  .halo { transform-origin:180px 112px; animation:halo 5s ease-in-out infinite; }
+  @keyframes halo { 0%,100% { opacity:.18; transform:scale(1); } 50% { opacity:.32; transform:scale(1.06); } }
+  .breathe { transform-origin:180px 190px; animation:breathe 5s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+  .eye { transform-box:fill-box; transform-origin:center; animation:blink 7s infinite; }
+  @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 96% { transform:scaleY(.1); } }
+  .ear-l, .ear-r { transform-box:fill-box; animation:ear 11s ease-in-out infinite; }
+  .ear-l { transform-origin:100% 0; } .ear-r { transform-origin:0 0; animation-delay:.15s; }
+  @keyframes ear { 0%,88%,100% { transform:rotate(0); } 91% { transform:rotate(-6deg); } 94% { transform:rotate(2deg); } }
+  .ear-r { animation-name:earR; }
+  @keyframes earR { 0%,88%,100% { transform:rotate(0); } 91% { transform:rotate(6deg); } 94% { transform:rotate(-2deg); } }
+  .scan { animation:scan 9s ease-in-out infinite; }
+  @keyframes scan { 0%,100% { transform:translateX(0); } 30% { transform:translateX(-3px); } 65% { transform:translateX(3px); } }
+
+  .eyebrow { margin:0; color:var(--lf-found); font-weight:700; font-size:14px; letter-spacing:.02em; }
+  h1 { margin:6px 0 4px; font-size:clamp(36px,5vw,56px); line-height:1.1; font-weight:700; }
+  .sub { margin:0 auto; max-width:44ch; color:var(--lf-muted); font-size:18px; }
+  .clock { margin-top:36px; font-size:clamp(44px,7vw,84px); font-weight:400; line-height:1; color:var(--lf-text); letter-spacing:-.01em; }
+  .date { margin-top:8px; color:var(--lf-muted); font-size:16px; }
+
+  .hint {
+    position:fixed; left:0; right:0; bottom:36px; text-align:center; color:var(--lf-muted); font-size:16px; z-index:3;
+    transition:opacity 200ms var(--ease);
+  }
+  .hint kbd {
+    font-family:var(--lf-font-mono); font-size:14px; padding:2px 8px; border-radius:var(--lf-radius-sm);
+    border:1.5px solid var(--lf-outline); color:var(--lf-text); margin:0 2px;
+  }
+  body.awake .hint { opacity:0; }
+
+  /* Unlock card */
+  .unlock {
+    position:fixed; inset:0; display:grid; place-items:center; z-index:4;
+    opacity:0; pointer-events:none; transition:opacity 320ms var(--ease);
+    background:rgba(18,16,25,.55); backdrop-filter:blur(6px);
+  }
+  body.awake .unlock { opacity:1; pointer-events:auto; }
+  .card {
+    width:min(420px,calc(100vw - 32px)); background:var(--lf-surface-raised); border-radius:var(--lf-radius-lg);
+    padding:32px; text-align:center; transform:translateY(8px); transition:transform 320ms var(--ease);
+    border:1px solid var(--lf-divider);
+  }
+  body.awake .card { transform:none; }
+  .card svg.dog { width:88px; height:88px; display:block; margin:0 auto 12px; }
+  .card h2 { margin:0; font-size:24px; line-height:1.3; }
+  .card p { margin:4px 0 24px; color:var(--lf-muted); }
+  .field { text-align:left; display:grid; gap:6px; margin-bottom:16px; }
+  .field label { font-size:14px; font-weight:700; }
+  .field input {
+    height:var(--lf-size-target); border-radius:var(--lf-radius-md); border:1.5px solid var(--lf-outline);
+    background:var(--lf-surface); color:var(--lf-text); padding:0 14px; font:inherit; font-size:18px;
+    font-family:var(--lf-font-mono); letter-spacing:.3em;
+  }
+  .field input:focus { outline:3px solid var(--lf-primary); outline-offset:1px; border-color:transparent; }
+  .field .err { color:var(--lf-danger-text); font-size:14px; min-height:20px; }
+  .btn {
+    height:var(--lf-size-target); border-radius:var(--lf-radius-md); font:inherit; font-weight:700; font-size:16px;
+    width:100%; cursor:pointer; transition:background 120ms var(--ease);
+  }
+  .btn--primary { background:var(--lf-primary); color:var(--lf-on-primary); border:0; }
+  .btn--secondary { background:var(--lf-surface); color:var(--lf-text); border:1.5px solid var(--lf-outline); margin-top:8px; }
+  .btn:focus-visible { outline:3px solid var(--lf-primary); outline-offset:2px; }
+  .fine { margin-top:20px; font-size:12px; color:var(--lf-muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .halo, .breathe, .eye, .ear-l, .ear-r, .scan { animation:none; }
+    .drift { transition:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="top">
+    <span class="lockup">
+      <svg width="32" height="32" viewBox="0 0 120 120" role="img" aria-label="LabFetch">
+        <rect x="10" y="10" width="100" height="100" rx="16" fill="#1B1530"/><rect x="16" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76" y="16" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16" y="46" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="46" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="16" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="46" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><rect x="76" y="76" width="24" height="24" rx="5.3" fill="#4A426A"/><circle cx="88" cy="58" r="16" fill="none" stroke="#B79CFF" stroke-width="3.5"/><g transform="translate(88 59) scale(0.34)"><path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/><path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/><path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/><circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/><ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/><ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/></g>
+      </svg>
+      LabFetch
+    </span>
+    <span class="lock-pill" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      Screen locked
+    </span>
+  </header>
+
+  <main class="stage" aria-live="polite">
+    <div class="drift" id="drift">
+      <!-- Guard scene: the Lab sits up on a freezer box, keeping watch -->
+      <svg class="scene" viewBox="0 0 360 260" aria-hidden="true">
+        <circle class="halo" cx="180" cy="112" r="92" fill="none" stroke="#B79CFF" stroke-width="3"/>
+        <circle cx="180" cy="112" r="70" fill="#B79CFF" opacity=".06"/>
+        <g class="breathe">
+          <!-- Dog head (brand geometry, scaled) -->
+          <g transform="translate(180 116) scale(1.9)">
+            <path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/>
+            <path class="ear-l" d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/>
+            <path class="ear-r" d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/>
+            <g class="scan">
+              <circle class="eye" cx="-10" cy="-2" r="4" fill="#2B2118"/>
+              <circle class="eye" cx="10" cy="-2" r="4" fill="#2B2118"/>
+            </g>
+            <ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/>
+            <ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/>
+          </g>
+        </g>
+        <!-- Freezer box the Lab is guarding -->
+        <rect x="70" y="178" width="220" height="74" rx="14" fill="#1B1530" stroke="#302A4A" stroke-width="2"/>
+        <g fill="#4A426A">
+          <rect x="84" y="190" width="22" height="22" rx="5"/><rect x="114" y="190" width="22" height="22" rx="5"/><rect x="144" y="190" width="22" height="22" rx="5"/><rect x="204" y="190" width="22" height="22" rx="5"/><rect x="234" y="190" width="22" height="22" rx="5"/><rect x="264" y="190" width="22" height="22" rx="5"/>
+          <rect x="84" y="220" width="22" height="22" rx="5"/><rect x="114" y="220" width="22" height="22" rx="5"/><rect x="144" y="220" width="22" height="22" rx="5"/><rect x="174" y="220" width="22" height="22" rx="5"/><rect x="204" y="220" width="22" height="22" rx="5"/><rect x="234" y="220" width="22" height="22" rx="5"/><rect x="264" y="220" width="22" height="22" rx="5" fill="#302A4A"/>
+        </g>
+        <!-- The found slot, right under the Lab: the one thing it is guarding -->
+        <rect x="174" y="190" width="22" height="22" rx="5" fill="#B79CFF"/>
+        <!-- Paws resting on the box edge -->
+        <ellipse cx="156" cy="180" rx="16" ry="9" fill="#E8B84A"/>
+        <ellipse cx="204" cy="180" rx="16" ry="9" fill="#E8B84A"/>
+        <path d="M150 178v5M156 177v6M162 178v5M198 178v5M204 177v6M210 178v5" stroke="#B9852A" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+
+      <p class="eyebrow">LabFetch is on guard</p>
+      <h1>Good dog. Data's safe.</h1>
+      <p class="sub">Your samples and notes are hidden until you're back.</p>
+
+      <div class="clock mono" id="clock">14:32</div>
+      <div class="date" id="date">Sunday 15 November · Locked <span id="ago">just now</span></div>
+    </div>
+  </main>
+
+  <p class="hint">Press any key or tap to unlock &nbsp;·&nbsp; <kbd>Esc</kbd> keeps it locked</p>
+
+  <!-- Unlock -->
+  <div class="unlock" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+    <form class="card" id="form" autocomplete="off">
+      <svg class="dog" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" fill="#1B1530"/>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#B79CFF" stroke-width="3"/>
+        <g transform="translate(60 62) scale(1.15)">
+          <path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/>
+          <path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/>
+          <path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/>
+          <circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/>
+          <ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/>
+          <ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/>
+        </g>
+      </svg>
+      <h2 id="unlock-title">Welcome back</h2>
+      <p>Signed in as <strong>Priya N.</strong> · Molecular lab</p>
+      <div class="field">
+        <label for="pin">PIN</label>
+        <input id="pin" type="password" inputmode="numeric" maxlength="6" aria-describedby="pin-msg">
+        <span class="err" id="pin-msg"></span>
+      </div>
+      <button class="btn btn--primary" type="submit">Unlock</button>
+      <button class="btn btn--secondary" type="button" id="switch">Switch user</button>
+      <div class="fine">Locks after 5 minutes without activity. Admins can change this in Settings.</div>
+    </form>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const lockedAt = Date.now();
+
+  function tick() {
+    const d = new Date();
+    $('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    $('date').firstChild.textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + ' · Locked ';
+    const m = Math.floor((Date.now() - lockedAt) / 60000);
+    $('ago').textContent = m < 1 ? 'just now' : m === 1 ? '1 min ago' : m + ' min ago';
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Burn-in protection: move the whole composition a little every 20 s.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function drift() {
+    const x = (Math.random() * 2 - 1) * Math.min(120, innerWidth * 0.08);
+    const y = (Math.random() * 2 - 1) * Math.min(60, innerHeight * 0.05);
+    $('drift').style.transform = `translate(${x}px, ${y}px)`;
+  }
+  if (!reduce) setInterval(drift, 20000);
+
+  // Wake on any key / tap; Esc goes back to guarding.
+  let idleTimer;
+  function wake() {
+    if (document.body.classList.contains('awake')) return;
+    document.body.classList.add('awake');
+    setTimeout(() => $('pin').focus(), 50);
+    resetIdle();
+  }
+  function sleep() {
+    document.body.classList.remove('awake');
+    $('pin').value = ''; $('pin-msg').textContent = '';
+    document.activeElement && document.activeElement.blur();
+  }
+  function resetIdle() { clearTimeout(idleTimer); idleTimer = setTimeout(sleep, 30000); }
+
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') return sleep();
+    if (!document.body.classList.contains('awake')) { e.preventDefault(); wake(); } else resetIdle();
+  });
+  addEventListener('pointerdown', (e) => { if (!document.body.classList.contains('awake')) wake(); else resetIdle(); });
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('pin').value;
+    if (v.length < 4) { $('pin-msg').textContent = 'Enter your 4–6 digit PIN.'; return; }
+    $('pin-msg').textContent = '';
+    $('unlock-title').textContent = 'Good to see you!';
+    setTimeout(() => { sleep(); $('unlock-title').textContent = 'Welcome back'; }, 1200); // demo only
+  });
+  $('switch').addEventListener('click', () => { $('pin-msg').textContent = 'Demo: this would open the sign-in screen.'; });
+</script>
+</body>
+</html>
