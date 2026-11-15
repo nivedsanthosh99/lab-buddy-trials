@@ -33,9 +33,8 @@
     background:
       radial-gradient(1200px 800px at 50% 38%, #221B3D 0%, var(--lf-box) 45%, #121019 100%);
     color:var(--lf-text); font-family:var(--lf-font-sans); font-size:16px; line-height:1.55;
-    overflow:hidden; cursor:none; -webkit-font-smoothing:antialiased;
+    overflow:hidden; -webkit-font-smoothing:antialiased;
   }
-  body.awake { cursor:auto; }
   .mono { font-family:var(--lf-font-mono); font-variant-numeric:slashed-zero tabular-nums; }
 
   /* Faint freezer-box grid in the background */
@@ -68,36 +67,58 @@
   .drift { text-align:center; transition:transform 6s var(--ease); }
   body.awake .stage { opacity:0; transform:scale(.98); pointer-events:none; }
 
-  .scene { width:min(360px,70vw); height:auto; display:block; margin:0 auto 8px; overflow:visible; }
-  .halo { transform-origin:180px 112px; animation:halo 5s ease-in-out infinite; }
-  @keyframes halo { 0%,100% { opacity:.18; transform:scale(1); } 50% { opacity:.32; transform:scale(1.06); } }
-  .breathe { transform-origin:180px 190px; animation:breathe 5s ease-in-out infinite; }
+  .scene { width:min(380px,72vw); height:auto; display:block; margin:0 auto 4px; overflow:visible; }
+  .halo { transform-origin:180px 110px; animation:halo 5s ease-in-out infinite; }
+  @keyframes halo { 0%,100% { opacity:.16; transform:scale(1); } 50% { opacity:.3; transform:scale(1.05); } }
+  .dog { transform-origin:180px 200px; animation:breathe 5s ease-in-out infinite; }
   @keyframes breathe { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+  .head { transform-origin:180px 150px; transition:transform 320ms var(--ease); }
   .eye { transform-box:fill-box; transform-origin:center; animation:blink 7s infinite; }
   @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 96% { transform:scaleY(.1); } }
-  .ear-l, .ear-r { transform-box:fill-box; animation:ear 11s ease-in-out infinite; }
-  .ear-l { transform-origin:100% 0; } .ear-r { transform-origin:0 0; animation-delay:.15s; }
-  @keyframes ear { 0%,88%,100% { transform:rotate(0); } 91% { transform:rotate(-6deg); } 94% { transform:rotate(2deg); } }
-  .ear-r { animation-name:earR; }
-  @keyframes earR { 0%,88%,100% { transform:rotate(0); } 91% { transform:rotate(6deg); } 94% { transform:rotate(-2deg); } }
-  .scan { animation:scan 9s ease-in-out infinite; }
-  @keyframes scan { 0%,100% { transform:translateX(0); } 30% { transform:translateX(-3px); } 65% { transform:translateX(3px); } }
+  .eyes { animation:scan 9s ease-in-out infinite; }
+  @keyframes scan { 0%,100% { transform:translateX(0); } 30% { transform:translateX(-2.5px); } 65% { transform:translateX(2.5px); } }
+  .ear-l, .ear-r { transform-box:fill-box; transition:transform 200ms var(--ease); }
+  .ear-l { transform-origin:80% 0; } .ear-r { transform-origin:20% 0; }
+  .tail { transform-origin:226px 214px; animation:tailIdle 6s ease-in-out infinite; }
+  @keyframes tailIdle { 0%,80%,100% { transform:rotate(0); } 85% { transform:rotate(10deg); } 90% { transform:rotate(-4deg); } }
+  .happy, .tongue, .woof { opacity:0; transition:opacity 120ms var(--ease); }
 
-  .eyebrow { margin:0; color:var(--lf-found); font-weight:700; font-size:14px; letter-spacing:.02em; }
-  h1 { margin:6px 0 4px; font-size:clamp(36px,5vw,56px); line-height:1.1; font-weight:700; }
+  /* Reactions to a "Good dog" pat */
+  .scene.r-wag .tail { animation:wag 180ms ease-in-out 8; }
+  @keyframes wag { 0%,100% { transform:rotate(-18deg); } 50% { transform:rotate(22deg); } }
+  .scene.r-happy .eyes .eye { opacity:0; } .scene.r-happy .happy { opacity:1; }
+  .scene.r-tongue .tongue { opacity:1; }
+  .scene.r-tilt .head { transform:rotate(-12deg); }
+  .scene.r-perk .ear-l { transform:rotate(14deg) translateY(-3px); }
+  .scene.r-perk .ear-r { transform:rotate(-14deg) translateY(-3px); }
+  .scene.r-hop .dog { animation:hop 600ms var(--ease) 2; }
+  @keyframes hop { 0%,100% { transform:translateY(0); } 40% { transform:translateY(-16px); } }
+  .scene.r-woof .woof { opacity:1; }
+
+  .heart { position:fixed; z-index:5; pointer-events:none; width:22px; height:22px; color:var(--lf-found);
+    animation:float 1.6s var(--ease) forwards; }
+  @keyframes float { from { opacity:1; transform:translate(0,0) scale(.6); } to { opacity:0; transform:translate(var(--dx),-120px) scale(1.2); } }
+
+  /* "Good dog" button that pops up somewhere new now and then */
+  .gd {
+    position:fixed; z-index:3; display:inline-flex; align-items:center; gap:8px;
+    height:var(--lf-size-target); padding:0 18px; border-radius:var(--lf-radius-full);
+    background:var(--lf-surface); color:var(--lf-text); border:1.5px solid var(--lf-outline);
+    font:inherit; font-weight:700; font-size:16px; cursor:pointer;
+    opacity:0; transform:scale(.8); pointer-events:none;
+    transition:opacity 320ms var(--ease), transform 320ms var(--ease), border-color 120ms var(--ease);
+  }
+  .gd.show { opacity:1; transform:scale(1); pointer-events:auto; }
+  .gd:hover { border-color:var(--lf-found); }
+  .gd:focus-visible { outline:3px solid var(--lf-primary); outline-offset:2px; }
+  .gd svg { width:20px; height:20px; color:var(--lf-brand-coat); }
+  body.awake .gd { opacity:0; pointer-events:none; }
+
+  h1 { margin:8px 0 4px; font-size:clamp(32px,4.4vw,48px); line-height:1.1; font-weight:700; }
   .sub { margin:0 auto; max-width:44ch; color:var(--lf-muted); font-size:18px; }
   .clock { margin-top:36px; font-size:clamp(44px,7vw,84px); font-weight:400; line-height:1; color:var(--lf-text); letter-spacing:-.01em; }
   .date { margin-top:8px; color:var(--lf-muted); font-size:16px; }
 
-  .hint {
-    position:fixed; left:0; right:0; bottom:36px; text-align:center; color:var(--lf-muted); font-size:16px; z-index:3;
-    transition:opacity 200ms var(--ease);
-  }
-  .hint kbd {
-    font-family:var(--lf-font-mono); font-size:14px; padding:2px 8px; border-radius:var(--lf-radius-sm);
-    border:1.5px solid var(--lf-outline); color:var(--lf-text); margin:0 2px;
-  }
-  body.awake .hint { opacity:0; }
 
   /* Unlock card */
   .unlock {
@@ -112,7 +133,7 @@
     border:1px solid var(--lf-divider);
   }
   body.awake .card { transform:none; }
-  .card svg.dog { width:88px; height:88px; display:block; margin:0 auto 12px; }
+  .card svg.card-dog { width:88px; height:88px; display:block; margin:0 auto 12px; }
   .card h2 { margin:0; font-size:24px; line-height:1.3; }
   .card p { margin:4px 0 24px; color:var(--lf-muted); }
   .field { text-align:left; display:grid; gap:6px; margin-bottom:16px; }
@@ -134,7 +155,7 @@
   .fine { margin-top:20px; font-size:12px; color:var(--lf-muted); }
 
   @media (prefers-reduced-motion: reduce) {
-    .halo, .breathe, .eye, .ear-l, .ear-r, .scan { animation:none; }
+    .halo, .dog, .eye, .eyes, .tail { animation:none; }
     .drift { transition:none; }
   }
 </style>
@@ -151,69 +172,59 @@
     </span>
     <span class="lock-pill" role="status">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-      Screen locked
+      Screen hidden
     </span>
   </header>
 
   <main class="stage" aria-live="polite">
     <div class="drift" id="drift">
-      <!-- Guard scene: the Lab sits up on a freezer box, keeping watch -->
-      <svg class="scene" viewBox="0 0 360 260" aria-hidden="true">
-        <circle class="halo" cx="180" cy="112" r="92" fill="none" stroke="#B79CFF" stroke-width="3"/>
-        <circle cx="180" cy="112" r="70" fill="#B79CFF" opacity=".06"/>
-        <g class="breathe">
-          <!-- Dog head (brand geometry, scaled) -->
-          <g transform="translate(180 116) scale(1.9)">
-            <path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/>
-            <path class="ear-l" d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/>
-            <path class="ear-r" d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/>
-            <g class="scan">
-              <circle class="eye" cx="-10" cy="-2" r="4" fill="#2B2118"/>
-              <circle class="eye" cx="10" cy="-2" r="4" fill="#2B2118"/>
-            </g>
-            <ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/>
-            <ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/>
+      <!-- Guard scene: a yellow Labrador sits behind a freezer box, keeping watch.
+           Lab-rador on guard of the lab: the collar tag says LAB. -->
+      <svg class="scene" id="scene" viewBox="0 0 360 290" aria-hidden="true">
+        <circle class="halo" cx="180" cy="110" r="96" fill="none" stroke="#B79CFF" stroke-width="3"/>
+        <circle cx="180" cy="110" r="74" fill="#B79CFF" opacity=".06"/>
+        <g class="dog">
+          <!-- Otter tail: thick at the base, tapering -->
+          <path class="tail" d="M222 214 Q262 206 276 166 Q280 156 272 158 Q258 192 222 200 Z" fill="#E8B84A"/>
+          <!-- Chest and shoulders -->
+          <path d="M132 214 Q128 176 148 150 L212 150 Q232 176 228 214 Z" fill="#E8B84A"/>
+          <path d="M160 164 Q180 176 200 164 Q196 196 180 204 Q164 196 160 164 Z" fill="#FFFFFF" opacity=".16"/>
+          <!-- Collar + LAB tag -->
+          <path d="M146 160 Q180 178 214 160" fill="none" stroke="#9F95DA" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="180" cy="181" r="10" fill="#B79CFF"/>
+          <text x="180" y="184" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-weight="700" font-size="7" fill="#1B1530">LAB</text>
+          <g class="head" id="head"></g>
+          <!-- Speech bubble -->
+          <g class="woof" transform="translate(246 40)">
+            <path d="M0 0 h64 a10 10 0 0 1 10 10 v18 a10 10 0 0 1 -10 10 h-46 l-12 10 l2 -10 h-8 a10 10 0 0 1 -10 -10 v-18 a10 10 0 0 1 10 -10 z" fill="#FEFCF8"/>
+            <text x="32" y="25" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-weight="700" font-size="15" fill="#1B1530">Woof!</text>
           </g>
         </g>
-        <!-- Freezer box the Lab is guarding -->
-        <rect x="70" y="178" width="220" height="74" rx="14" fill="#1B1530" stroke="#302A4A" stroke-width="2"/>
-        <g fill="#4A426A">
-          <rect x="84" y="190" width="22" height="22" rx="5"/><rect x="114" y="190" width="22" height="22" rx="5"/><rect x="144" y="190" width="22" height="22" rx="5"/><rect x="204" y="190" width="22" height="22" rx="5"/><rect x="234" y="190" width="22" height="22" rx="5"/><rect x="264" y="190" width="22" height="22" rx="5"/>
-          <rect x="84" y="220" width="22" height="22" rx="5"/><rect x="114" y="220" width="22" height="22" rx="5"/><rect x="144" y="220" width="22" height="22" rx="5"/><rect x="174" y="220" width="22" height="22" rx="5"/><rect x="204" y="220" width="22" height="22" rx="5"/><rect x="234" y="220" width="22" height="22" rx="5"/><rect x="264" y="220" width="22" height="22" rx="5" fill="#302A4A"/>
-        </g>
-        <!-- The found slot, right under the Lab: the one thing it is guarding -->
-        <rect x="174" y="190" width="22" height="22" rx="5" fill="#B79CFF"/>
-        <!-- Paws resting on the box edge -->
-        <ellipse cx="156" cy="180" rx="16" ry="9" fill="#E8B84A"/>
-        <ellipse cx="204" cy="180" rx="16" ry="9" fill="#E8B84A"/>
-        <path d="M150 178v5M156 177v6M162 178v5M198 178v5M204 177v6M210 178v5" stroke="#B9852A" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- Freezer box -->
+        <rect x="70" y="206" width="220" height="74" rx="14" fill="#1B1530" stroke="#302A4A" stroke-width="2"/>
+        <g fill="#4A426A" id="slots"></g>
+        <rect x="174" y="218" width="22" height="22" rx="5" fill="#B79CFF"/>
+        <!-- Front paws on the box edge -->
+        <g fill="#E8B84A"><ellipse cx="154" cy="208" rx="17" ry="9"/><ellipse cx="206" cy="208" rx="17" ry="9"/></g>
+        <path d="M148 206v5M154 205v6M160 206v5M200 206v5M206 205v6M212 206v5" stroke="#B9852A" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
 
-      <p class="eyebrow">LabFetch is on guard</p>
-      <h1>Good dog. Data's safe.</h1>
-      <p class="sub">Your samples and notes are hidden until you're back.</p>
+      <h1>Screen hidden</h1>
+      <p class="sub">No activity for a while. Tap or press any key to resume.</p>
 
       <div class="clock mono" id="clock">14:32</div>
-      <div class="date" id="date">Sunday 15 November · Locked <span id="ago">just now</span></div>
+      <div class="date" id="date">Sunday 15 November · Hidden <span id="ago">just now</span></div>
     </div>
   </main>
 
-  <p class="hint">Press any key or tap to unlock &nbsp;·&nbsp; <kbd>Esc</kbd> keeps it locked</p>
+  <button class="gd" id="gd" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="18" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6" rx="2.1" ry="2.7"/><ellipse cx="14.5" cy="6" rx="2.1" ry="2.7"/></svg>Good dog</button>
 
   <!-- Unlock -->
   <div class="unlock" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
     <form class="card" id="form" autocomplete="off">
-      <svg class="dog" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="54" fill="#1B1530"/>
-        <circle cx="60" cy="60" r="54" fill="none" stroke="#B79CFF" stroke-width="3"/>
-        <g transform="translate(60 62) scale(1.15)">
-          <path d="M-22 -26 Q0 -42 22 -26 L26 10 Q26 36 0 38 Q-26 36 -26 10 Z" fill="#E8B84A"/>
-          <path d="M-22 -26 Q-38 -20 -36 10 Q-30 16 -22 6 Z" fill="#B9852A"/>
-          <path d="M22 -26 Q38 -20 36 10 Q30 16 22 6 Z" fill="#B9852A"/>
-          <circle cx="-10" cy="-2" r="4" fill="#2B2118"/><circle cx="10" cy="-2" r="4" fill="#2B2118"/>
-          <ellipse cx="0" cy="20" rx="15" ry="11" fill="#FFFFFF" opacity="0.22"/>
-          <ellipse cx="0" cy="15" rx="7" ry="5" fill="#2B2118"/>
-        </g>
+      <svg class="card-dog" viewBox="110 30 140 140" aria-hidden="true">
+        <circle cx="180" cy="100" r="68" fill="#1B1530"/><circle cx="180" cy="100" r="68" fill="none" stroke="#B79CFF" stroke-width="3"/>
+        <g id="card-head"></g>
       </svg>
       <h2 id="unlock-title">Welcome back</h2>
       <p>Signed in as <strong>Priya N.</strong> · Molecular lab</p>
@@ -222,20 +233,45 @@
         <input id="pin" type="password" inputmode="numeric" maxlength="6" aria-describedby="pin-msg">
         <span class="err" id="pin-msg"></span>
       </div>
-      <button class="btn btn--primary" type="submit">Unlock</button>
+      <button class="btn btn--primary" type="submit">Resume</button>
       <button class="btn btn--secondary" type="button" id="switch">Switch user</button>
-      <div class="fine">Locks after 5 minutes without activity. Admins can change this in Settings.</div>
+      <div class="fine">The screen hides after 5 minutes without activity. Admins can change this in Settings.</div>
     </form>
   </div>
 
 <script>
+  // Yellow Labrador head: broad skull, folded drop ears close to the cheeks,
+  // wide square muzzle, big black nose, brow ridges.
+  const LAB_HEAD = `
+    <path class="ear-l" d="M136 64 Q110 70 112 108 Q116 124 134 118 Q138 90 148 68 Z" fill="#B9852A"/>
+    <path class="ear-r" d="M224 64 Q250 70 248 108 Q244 124 226 118 Q222 90 212 68 Z" fill="#B9852A"/>
+    <path d="M132 92 Q132 44 180 42 Q228 44 228 92 L230 118 Q228 146 210 156 L150 156 Q132 146 130 118 Z" fill="#E8B84A"/>
+    <path d="M136 66 Q144 60 150 70" fill="none" stroke="#B9852A" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <path d="M224 66 Q216 60 210 70" fill="none" stroke="#B9852A" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <path d="M152 112 Q152 98 180 98 Q208 98 208 112 L208 134 Q206 160 180 162 Q154 160 152 134 Z" fill="#FFFFFF" opacity=".24"/>
+    <path d="M156 84 Q164 78 172 84 M188 84 Q196 78 204 84" fill="none" stroke="#B9852A" stroke-width="2.6" stroke-linecap="round"/>
+    <g class="eyes"><circle class="eye" cx="164" cy="94" r="5" fill="#2B2118"/><circle class="eye" cx="196" cy="94" r="5" fill="#2B2118"/>
+      <circle cx="166" cy="92" r="1.4" fill="#FFFFFF" opacity=".8"/><circle cx="198" cy="92" r="1.4" fill="#FFFFFF" opacity=".8"/></g>
+    <path class="happy" d="M158 96 Q164 88 170 96 M190 96 Q196 88 202 96" fill="none" stroke="#2B2118" stroke-width="3" stroke-linecap="round"/>
+    <path d="M164 112 Q180 102 196 112 Q198 124 180 128 Q162 124 164 112 Z" fill="#2B2118"/>
+    <ellipse cx="174" cy="111" rx="4" ry="2" fill="#FFFFFF" opacity=".25"/>
+    <path class="tongue" d="M174 142 Q174 158 180 160 Q186 158 186 142 Z" fill="#E8848C"/>
+    <path d="M180 128 V138 M166 140 Q173 147 180 140 Q187 147 194 140" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round"/>`;
+  document.getElementById('head').innerHTML = LAB_HEAD;
+  document.getElementById('card-head').innerHTML = LAB_HEAD;
+  document.getElementById('slots').innerHTML = [0,1,2,3,4,5,6].flatMap(i => {
+    const x = 84 + i * 30;
+    return [i === 3 ? '' : `<rect x="${x}" y="218" width="22" height="22" rx="5"/>`,
+            `<rect x="${x}" y="248" width="22" height="22" rx="5"${i === 6 ? ' fill="#302A4A"' : ''}/>`];
+  }).join('');
+
   const $ = (id) => document.getElementById(id);
   const lockedAt = Date.now();
 
   function tick() {
     const d = new Date();
     $('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    $('date').firstChild.textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + ' · Locked ';
+    $('date').firstChild.textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + ' · Hidden ';
     const m = Math.floor((Date.now() - lockedAt) / 60000);
     $('ago').textContent = m < 1 ? 'just now' : m === 1 ? '1 min ago' : m + ' min ago';
   }
@@ -264,6 +300,47 @@
     document.activeElement && document.activeElement.blur();
   }
   function resetIdle() { clearTimeout(idleTimer); idleTimer = setTimeout(sleep, 30000); }
+
+  // ---- "Good dog" button: pops up somewhere new now and then; a pat gets a reaction ----
+  const gd = $('gd'), scene = $('scene');
+  const REACTIONS = [['r-wag','r-happy'], ['r-hop','r-wag'], ['r-tongue','r-happy','r-wag'], ['r-tilt','r-perk'], ['r-woof','r-perk','r-wag']];
+  let gdHide, gdNext;
+  function placeGd() {
+    if (document.body.classList.contains('awake')) return scheduleGd();
+    const w = 150, h = 48, m = 32;
+    let x, y, tries = 0;
+    do {   // keep clear of the centre column, the top bar and the edges
+      x = m + Math.random() * (innerWidth - w - 2 * m);
+      y = 96 + Math.random() * (innerHeight - h - 96 - m);
+      tries++;
+    } while (Math.abs(x + w / 2 - innerWidth / 2) < Math.min(340, innerWidth * 0.28) && tries < 30);
+    gd.style.left = x + 'px'; gd.style.top = y + 'px';
+    gd.classList.add('show');
+    clearTimeout(gdHide); gdHide = setTimeout(() => { gd.classList.remove('show'); scheduleGd(); }, 9000);
+  }
+  function scheduleGd() { clearTimeout(gdNext); gdNext = setTimeout(placeGd, 8000 + Math.random() * 10000); }
+  setTimeout(placeGd, 1500);
+
+  function react() {
+    const r = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
+    scene.classList.remove(...REACTIONS.flat()); void scene.offsetWidth;
+    scene.classList.add(...r);
+    setTimeout(() => scene.classList.remove(...r), 1700);
+    const box = scene.getBoundingClientRect();
+    for (let i = 0; i < 5; i++) {
+      const hEl = document.createElement('div'); hEl.className = 'heart';
+      hEl.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.6 1.1 4.4 2.6h2C13.8 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+      hEl.style.left = (box.left + box.width * (0.35 + Math.random() * 0.3)) + 'px';
+      hEl.style.top = (box.top + box.height * 0.2) + 'px';
+      hEl.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+      hEl.style.animationDelay = (i * 90) + 'ms';
+      document.body.appendChild(hEl); setTimeout(() => hEl.remove(), 2000 + i * 90);
+    }
+    gd.classList.remove('show'); clearTimeout(gdHide); scheduleGd();
+  }
+  gd.addEventListener('pointerdown', (e) => e.stopPropagation());
+  gd.addEventListener('keydown', (e) => e.stopPropagation());
+  gd.addEventListener('click', (e) => { e.stopPropagation(); react(); });
 
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') return sleep();
